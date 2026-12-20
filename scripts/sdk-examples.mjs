@@ -1,5 +1,35 @@
 /** These examples use generic SDK operations, not subject-specific renderers. */
 export const sdkExamples={
+  pwm33:{title:'PWM：改占空比，周期不变',controls:[
+    {key:'duty',label:'占空比',unit:'%',min:0,max:100,value:25,step:5},
+    {key:'volts',label:'高电平电压',unit:'V',kind:'select',min:3.3,max:12,value:12,step:.1,options:[{label:'3.3 V',value:3.3},{label:'5 V',value:5},{label:'12 V',value:12}]}
+  ],derive:{average:'volts*duty/100'},blocks:[{type:'figure',title:'PWM 波形',height:210,
+    html:'<div class="pwm-layout"><div id="pwm-wave"></div><div id="pwm-readouts"></div></div>',
+    css:'.pwm-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,23%);gap:12px;align-items:center}#pwm-wave{min-width:0;border:1px solid var(--vie-stroke);border-radius:12px;background:var(--vie-plot,var(--vie-layer));padding:5px}#pwm-readouts{min-width:0}#pwm-readouts .vie-sdk-readouts{grid-template-columns:1fr;margin:0}@media(max-width:530px){.pwm-layout{grid-template-columns:minmax(0,1fr);gap:7px}#pwm-readouts .vie-sdk-readouts{grid-template-columns:repeat(3,minmax(0,1fr))}#pwm-readouts dd{font-size:14px}#pwm-readouts .vie-sdk-readouts>div{padding-inline:6px}}',
+    bindings:{duty:'duty',volts:'volts',average:'average'},js:`
+const left=40,right=528,high=35,low=142,period=(right-left)/2;
+VIE.svg({root:'#pwm-wave',width:544,height:175,title:'两个固定周期的 PWM 波形',draw:({g,state})=>{
+  const r=Number(state.duty)/100||0, on=period*r, volts=Number(state.volts)||12;
+  for(let i=0;i<=6;i++){const x=left+i*period/3;g.line({from:[x,high],to:[x,low],tone:'muted',opacity:i%3===0?.32:.15,strokeWidth:1});}
+  for(let i=0;i<=4;i++){const y=high+i*(low-high)/4;g.line({from:[left,y],to:[right,y],tone:'muted',opacity:i===4?.48:.20,strokeWidth:1});}
+  const points=[];
+  if(r===0||r===1){const y=r===0?low:high;points.push([left,y],[right,y]);}
+  else {points.push([left,high]);for(let i=0;i<2;i++){const x=left+period*i;points.push([x+on,high],[x+on,low],[x+period,low]);if(!i)points.push([x+period,high]);}}
+  if(r>0)for(let i=0;i<2;i++)g.rect({at:[left+i*period,high],width:on,height:low-high,fill:'primary',stroke:'none',opacity:.13}).element.setAttribute('data-pwm-pulse',String(i));
+  g.curve({points,tone:'primary',strokeWidth:3});
+  if(r>0&&r<1){const y=low-r*(low-high);g.line({from:[left,y],to:[right,y],tone:'accent',strokeWidth:1.5,dash:[5,4]});
+    g.circle({at:[left+on,high],radius:4,fill:'primary',stroke:'bg',strokeWidth:1.3});
+    if(r>=.1)g.label({at:[left+on,high-17],text:r.toFixed(2)+' ms',anchor:'middle',bold:true});
+  }
+  g.label({at:[left-7,high],text:volts+' V',anchor:'end'});g.label({at:[left-7,low],text:'0 V',anchor:'end'});
+  g.label({at:[left,low+16],text:'0',anchor:'start'});g.label({at:[left+period,low+16],text:'1 ms',anchor:'middle'});
+  g.label({at:[right,low+16],text:'2 ms',anchor:'end'});
+}});
+VIE.ui.readouts({root:'#pwm-readouts',label:'当前波形读数',items:[
+  {id:'average',label:'平均电压',value:s=>(Number(s.average)+1e-10).toFixed(2),unit:'V',primary:true},
+  {id:'period',label:'周期',value:1,unit:'ms'},
+  {id:'on',label:'导通时间',value:s=>(Number(s.duty)/100).toFixed(2),unit:'ms'}
+]});`}]},
   parameters:{title:'紧凑参数与图形联动',controls:[{key:'width',label:'宽度',unit:'px',min:40,max:300,value:160,step:1},{key:'height',label:'高度',unit:'px',min:40,max:160,value:80,step:1}],blocks:[{type:'figure',title:'拖动或输入尺寸，观察面积变化',height:320,html:'<div id="parameter-plot"></div>',bindings:{width:'width',height:'height'},js:`VIE.svg({root:'#parameter-plot',width:520,height:280,draw:({g,state})=>{
 g.rect({at:[90,45],width:state.width,height:state.height,fill:'primary'});
 g.dimension({from:[90,220],to:[90+state.width,220],offset:0,label:'宽 '+state.width+' px',tone:'muted'});

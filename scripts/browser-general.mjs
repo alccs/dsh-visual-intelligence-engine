@@ -14,7 +14,7 @@ function evaluate(code){const r=spawnSync(binary,[...base,'eval','--stdin'],{cwd
 function check(name,code){assert.equal(evaluate(code),true,name);checks.push({name,passed:true});console.log('PASS '+name);}
 function ref(role,name){const state=run('snapshot','-i');const found=Object.entries(state.refs??{}).find(([_,v])=>v.role===role&&v.name===name);if(!found)throw Error('Missing '+role+' '+name);return '@'+found[0];}
 function click(name){run('click',ref('button',name));}
-function slider(name,key){run('focus',ref('slider',name));run('press',key);}
+function slider(name,key){run('click',ref('slider',name));run('press',key);}
 function topic(name){run('click','[data-demo-topic="'+name+'"]');run('snapshot','-i');}
 const frames='await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);';
 try{
@@ -38,8 +38,9 @@ try{
   run('screenshot','--full',("screenshots/general-binary-desktop-"+VERSION+".png"));
   topic('rgb');slider('红色通道','End');slider('绿色通道','Home');slider('蓝色通道','Home');
   check('custom RGB sliders publish pure-red input values',`VIEDemo.context.figures.block2.state.r===255&&VIEDemo.context.figures.block2.state.g===0&&VIEDemo.context.figures.block2.state.b===0`);
+  evaluate("(()=>{const d=document.getElementById('draft');d.value='已有草稿';d.focus();d.setSelectionRange(0,d.value.length);})()");
   click('带参数继续提问');
-  check('follow-up contains actual state without generated source',`document.getElementById('draft').value.includes('"r":255')&&!document.getElementById('draft').value.includes('getElementById')`);
+  check('follow-up contains actual state, preserves a selected draft, and does not insert JSON',`(()=>{const draft=document.getElementById('draft').value;return draft.includes('已有草稿')&&draft.includes('沿用上图「')&&draft.includes('红色通道 R 255')&&draft.includes('绿色通道 G 0')&&!draft.includes('"r":')&&!draft.includes('getElementById');})()`);
   run('screenshot','--full',("screenshots/general-rgb-desktop-"+VERSION+".png"));
   check('messages with a different sender are ignored',`(()=>{const f=document.querySelector('iframe'),channel=f.srcdoc.match(/"channel":"([^"]+)"/)[1],before=JSON.stringify(VIEDemo.context);dispatchEvent(new MessageEvent('message',{source:window,data:{v:1,channel,type:'state',value:{forged:true}}}));return before===JSON.stringify(VIEDemo.context)})()`);
   for(const width of [390,320]){

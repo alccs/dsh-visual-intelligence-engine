@@ -19,6 +19,8 @@ window.__ModuleLoader__.load({id:'dsh-visual-interactive-engine',factory:(requir
 /* @include shared/control-presentation.js */
 /* @include view/generated.js */
 /* @include view/checkpoints.js */
+/* @include view/assessment-state.js */
+/* @include view/assessment.js */
 /* @include view/chart.js */
 /* @include view/mode.js */
 /* @include view/markup.js */
@@ -44,6 +46,128 @@ const parse=source=>{const p=new VIEStream();p.push(source);return p;};
 const finalized=source=>{const p=parse(source);p.finish();return p;};
 const copyValue=value=>JSON.parse(JSON.stringify(value));
 
+/** Deliberately separate the editable follow-up from diagnostic/checkpoint context. */
+const FOLLOW_UP_FIELDS = Object.freeze({
+  starts:['蜗杆头数','头'],wheelTeeth:['蜗轮齿数','齿'],inputSpeed:['设定输入转速','rad/s'],
+  amplitudeA:['波 A 振幅'],amplitudeB:['波 B 振幅'],phaseDegrees:['相位差','°'],frequencyHz:['频率','Hz'],
+  magnitude:['向量长度'],angle:['角度','°'],r:['红色通道 R'],g:['绿色通道 G'],b:['蓝色通道 B'],
+  psc:['预分频 PSC'],arr:['自动重装载 ARR'],voltage:['电压','V'],resistance:['电阻','Ω'],
+  numerator:['分子'],denominator:['分母'],a:['A'],op:['运算']
+});
+const FOLLOW_UP_LABS = Object.freeze({
+  bitwise:['a','b','op'],timer:['psc','arr'],ohm:['voltage','resistance'],fraction:['numerator','denominator'],
+  probability:['selected'],vector:['magnitude','angle']
+});
+function briefFollowUpLabel(value,limit=42){
+  if(typeof value!=='string')return '';
+  return Array.from(value.replace(/[\p{Cc}\p{Cf}\s]+/gu,' ').replace(/[「」<>]/g,'').trim()).slice(0,limit).join('');
+}
+function briefFollowUpValue(value){
+  if(typeof value==='number'&&Number.isFinite(value))return String(Number(value.toPrecision(12)));
+  if(typeof value==='boolean')return value?'开':'关';
+  if(typeof value==='string'&&value.length<=42&&/^[\p{L}\p{N}_.+\/°Ω% -]+$/u.test(value))return briefFollowUpLabel(value);
+  return '';
+}
+function sceneFollowUp(store,title,visualId,visualRevision){
+  const notes=new Map(),state=store.parser.scene.state,nodes=[...store.parser.scene.nodes.values()];
+  const add=(key,label,value,unit='',literalLabel=false)=>{
+    const text=literalLabel?briefFollowUpLabel(value):briefFollowUpValue(value),name=briefFollowUpLabel(label,28),u=briefFollowUpLabel(unit,12);
+    if(text&&name&&!notes.has(key))notes.set(key,name+' '+text+(u?(['°','%','×'].includes(u)?u:' '+u):''));
+  };
+  const field=(key,raw)=>/^teeth\d$/.test(key)?['第 '+(Number(key.at(-1))+1)+' 齿轮齿数','齿']:raw===undefined?FOLLOW_UP_FIELDS[key]??[key]:[raw];
+  const numericControl=(key,label,control,value)=>{
+    const toggle=control.kind==='toggle',toggleValue=value===1?'开':value===0?'关':undefined;
+    if(control.options?.length)add(key,label,control.options.find(option=>Object.is(option.value,value))?.label,'',true);
+    else add(key,label,toggle?toggleValue:value,toggle?'':control.unit);
+  };
+  for(const node of nodes){
+    const p=node.props;
+    if(!['Slider','NumberInput','Toggle','SegmentedControl'].includes(node.type)||!store.parser.modified.has(p.bind))continue;
+    numericControl(p.bind,p.label||p.bind.split('/').at(-1),{...p,kind:node.type==='Toggle'?'toggle':undefined},state[p.bind]);
+  }
+  for(const node of nodes){
+    if(!own(store.localState,node.id)||store.figureErrors[node.id])continue;
+    const p=node.props,saved=store.localState[node.id],local=(key,label,value,unit,literalLabel)=>add(node.id+':'+key,label,value,unit,literalLabel);
+    try{
+      if(node.type==='Chart'){
+        const values=validateChartState(p,store.local(node.id));
+        const controls=p.controls.filter(c=>!Object.is(values[c.key],c.value));
+        for(const c of controls)numericControl(c.bind??node.id+':'+c.key,c.label||c.key,c,values[c.key]);
+      }else if(node.type==='Flow'){
+        const {history,choice,presentation}=validateFlowState(p,saved);
+        if(presentation!=='guided'||(history.length===1&&!choice))continue;
+        local('current','当前步骤',p.nodes.find(n=>n.id===history.at(-1))?.label,'',true);
+        if(choice)local('next','所选分支',p.nodes.find(n=>n.id===choice)?.label,'',true);
+      }else if(node.type==='InteractiveScene'){
+        const current=validateExperimentSnapshot(p,saved);
+        if(p.template==='process'){
+          if(current.index!==0||current.history.length>1)local('step','当前步骤',p.parameters.nodes[current.index]?.label,'',true);
+          continue;
+        }
+        if(p.template==='planetary'){
+          const name={'ring-fixed':'齿圈固定','sun-fixed':'太阳轮固定','carrier-fixed':'行星架固定'}[current.case];
+          local('case','工况',name);
+        }
+        for(const [key,value] of Object.entries(current.inputs)){
+          if(key==='inputSpeed'||p.template==='geartrain'&&/^teeth\d$/.test(key))continue;
+          const [label,unit]=field(key);local(key,label,value,unit);
+        }
+        if(p.template==='geartrain')effectiveExperimentParameters(p,current.inputs).teeth.forEach((value,i)=>{
+          const [label,unit]=field('teeth'+i);local('teeth'+i,label,value,unit);
+        });
+        if(['planetary','gears','geartrain','worm'].includes(p.template)){
+          local('speed','设定输入转速',current.inputs.inputSpeed??p.parameters.inputSpeed,'rad/s');
+          local('direction','输入方向',current.direction===1?'设定方向':'反向');
+          if(current.phase!==0)local('phase','当前转角',current.phase,'rad');
+        }
+        if(current.rate!==1)local('rate','播放速度',current.rate,'×');
+      }else if(node.type==='GenerativeFigure'){
+        const values=validateFigureState(saved);
+        // Only copy scalar, declared model state which changed; arbitrary objects, renderer
+        // diagnostics, source, and linked controls already represented above stay out.
+        for(const [key,value] of Object.entries(values)){
+          if(!own(p.state,key)||own(p.bindings??{},key)||!/^[A-Za-z][A-Za-z0-9_]{0,23}$/.test(key)||
+             /(?:error|warn|debug|source|code|diagnostic|token|secret|html|script|url)/i.test(key)||Object.is(value,p.state[key]))continue;
+          local(key,['r','g','b'].every(k=>own(p.state,k))&&['r','g','b'].includes(key)?FOLLOW_UP_FIELDS[key][0]:key,value);
+        }
+      }else if(node.type==='InteractiveLab'){
+        for(const key of FOLLOW_UP_LABS[p.kind]??[]){
+          const [label,unit]=field(key,p.kind==='bitwise'?({a:'A',b:'B',op:'运算'})[key]:undefined);
+          if(key==='selected'){
+            if(Array.isArray(saved.selected)&&saved.selected.every(v=>Number.isInteger(v)&&v>=1&&v<=6))
+              local(key,'已选结果',saved.selected.length?saved.selected.join(' / '):'未选');
+          }else local(key,label,saved[key],unit);
+        }
+      }else if(node.type==='CanTimingLab'){
+        if(!plain(saved.values))continue;
+        const values=normalizeCanPreset(saved.values);
+        const alternative=saved.scheme==='B';
+        local('scheme','当前方案',alternative?'B':'A');
+        local('clock','时钟',values.clockMHz,'MHz');
+        local('prescaler','预分频',values.prescaler);
+        local('bs1','BS1',alternative?values.compareBs1:values.bs1,'TQ');
+        local('bs2','BS2',alternative?values.compareBs2:values.bs2,'TQ');
+        local('sjw','SJW',values.sjw,'TQ');
+      }
+    }catch{/* Stale or incompatible preview state is not suitable for handoff. */}
+  }
+  if(!notes.size)return '';
+  const allowedId=typeof visualId==='string'&&/^visual-[\w-]{1,60}$/.test(visualId);
+  const ref=allowedId&&Number.isSafeInteger(visualRevision)&&visualRevision>1?'（'+visualId+'，修订 '+visualRevision+'）':'';
+  const visible=[];
+  for(const note of notes.values()){
+    if(visible.length>=8||visible.join('；').length+note.length>250)break;
+    visible.push(note);
+  }
+  const caption=briefFollowUpLabel(title,60)||'当前图解';
+  return '沿用上图「'+caption+'」：'+visible.join('；')+(visible.length<notes.size?'；其余参数未列出':'')+ref+'。';
+}
+function sceneGenerationLabel(statuses){
+  return Object.values(statuses).some(status=>status==='preview'||status==='ready')
+    ?'图解预览 · 仍在生成…':'正在生成图解…';
+}
+
+
 class SceneStore {
   constructor(source=''){
     this.source='';this.parser=new VIEStream();this.version=0;
@@ -54,6 +178,11 @@ class SceneStore {
   getVersion(){return this.version;}
   snapshot(){return {...this.parser.snapshot(),revision:this.revision,storeError:this.lastError};}
   context(){const summary=this.parser.interactionContext(),experiments={},figures={};for(const node of this.parser.scene.nodes.values()){if(node.type==='InteractiveScene')experiments[node.id]=experimentContext(node.props,this.localState[node.id]);if(node.type==='Chart')figures[node.id]={title:node.props.title,state:this.local(node.id)??validateChartState(node.props)};if(node.type==='GenerativeFigure')figures[node.id]={title:node.props.title,state:this.local(node.id)??node.props.state};}return {...summary,revision:this.revision,interactiveState:copyValue(this.localState),experiments,figures,figureErrors:{...this.figureErrors},figureStatuses:{...this.figureStatuses},figureMetrics:copyValue(this.figureMetrics),figureWarnings:copyValue(this.figureWarnings??{})};}
+  setSourceError(message){
+    const next=String(message??'').slice(0,300);
+    if(this.lastError===next)return;
+    this.lastError=next;this.emit();
+  }
   setFigureError(nodeId,message){const status=message?'error':'loading';if(this.figureErrors[nodeId]===(message||undefined)&&this.figureStatuses[nodeId]===status)return;if(message){this.figureErrors[nodeId]=String(message).slice(0,1200);}else{delete this.figureErrors[nodeId];delete this.figureMetrics[nodeId];}this.figureStatuses[nodeId]=status;this.emit();}
   setFigureWarnings(nodeId,value){const next=cleanFigureWarnings(value);this.figureWarnings??=Object.create(null);if(JSON.stringify(this.figureWarnings[nodeId]??[])===JSON.stringify(next))return;this.figureWarnings[nodeId]=next;this.emit();}
   setFigureProgress(nodeId,status,metrics={}){if(!['waiting','preview','ready'].includes(status))return;if(this.figureStatuses[nodeId]==='ready'&&status!=='ready')return;const clean={};for(const key of ['previewMs','readyMs','visibleMs'])if(Number.isFinite(metrics[key])&&metrics[key]>=0)clean[key]=metrics[key];if(this.figureStatuses[nodeId]===status&&JSON.stringify(this.figureMetrics[nodeId])===JSON.stringify(clean))return;this.figureStatuses[nodeId]=status;this.figureMetrics[nodeId]=clean;if(status==='ready')delete this.figureErrors[nodeId];this.emit();}
@@ -82,7 +211,7 @@ class SceneStore {
     if(this.source && source.startsWith(this.source) && !this.parser.finished){
       this.parser.push(source.slice(this.source.length));
       this.localState=this.reconcileLocal(this.parser);
-      this.source=source;this.revision++;this.emit();return true;
+      this.source=source;this.lastError=null;this.revision++;this.emit();return true;
     }
     const sameScene=this.parser.scene.id!==null&&getId(source)===this.parser.scene.id;
     const priorValues=sameScene?this.modifiedValues():{};
@@ -304,11 +433,15 @@ function createVIEBridge(SceneStore, capacity=96) {
   };
   let storage;try{storage=window.localStorage;}catch{}
   const checkpoints=createCheckpointRepository(storage);
-  if(typeof window.addEventListener==='function')window.addEventListener('pagehide',()=>{for(const item of persistence.values())item.flush();});
+  const assessments=createAssessmentRepository(storage);
+  if(typeof window.addEventListener==='function'){
+    window.addEventListener('pagehide',()=>{for(const item of persistence.values())item.flush();});
+    window.addEventListener('storage',assessments.onStorage);
+  }
   const sceneKey = (sessionId,callId) => JSON.stringify([String(sessionId??''),String(callId??'')]);
   const notify = () => {for(const callback of watchers)callback();};
   return {
-    sceneKey,
+    sceneKey,assessments,
     setReporter(fn){if(reporter!==fn)sentReports.clear();reporter=fn;sendReports();},
     getStore(key,source='') {
       if(stores.has(key)) {
@@ -921,6 +1054,7 @@ function mountVisualAnimation(root, spec, initial={}){
 /** VIE React renderer; React provided by embedding DSH runtime. */
 function makeReactView(React, core) {
   const h=React.createElement;
+  const AssessmentView=createAssessmentView(React,core.assessments??createAssessmentRepository());
   function useSvgScope(){const ref=React.useRef(null);if(ref.current===null)ref.current='vie-svg-'+(++svgScopeSequence);return ref.current;}
   const plotCache=new Map();
   function cachedFunctionPlot(expr,variables,options={}){
@@ -1040,6 +1174,11 @@ function makeReactView(React, core) {
       case 'Flow':case 'RelationGraph':case 'Timeline':case 'Diagram':case 'Animation':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:p.title},h(GenericVisual,{key:n.id,kind:n.type,config:p,values:env.values,nodeId:n.id,store:env.store}));
       case 'Chart':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:p.title},h(ChartView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
       case 'GenerativeFigure':return h(FigureView,{key:n.id,config:p,nodeId:n.id,store:env.store,inputActions:env.inputActions});
+      case 'Assessment': {
+        const version=assessmentVersion(p.questions);
+        return h(AssessmentView,{key:n.id+':'+version,version,config:p,nodeId:n.id,sceneKey:env.callId,
+          store:env.store,inputActions:env.inputActions,pending:env.pending});
+      }
       case 'InteractiveScene':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:p.title||'交互场景'},h(ExperimentView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
       case 'InteractiveLab':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:'交互实验'},h(SemanticView,{key:n.id,kind:p.kind,nodeId:n.id,store:env.store}));
       case 'CanTimingLab':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:'CAN 采样点'},h(CanView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
@@ -1055,7 +1194,7 @@ function makeReactView(React, core) {
       ]);
       case 'Slider':case 'NumberInput':case 'Toggle':case 'SegmentedControl':{
         const lower=p.min??0,upper=p.max??100,active=Number.isFinite(value)?value:lower;
-        const label=h('span',{className:'vie-control-label',key:'label'},[h('span',{key:'a'},p.label??''),(n.type!=='Slider'||p.format&&p.format!=='number')&&h('b',{key:'b'},(n.type==='Toggle'?(active?'开':'关'):n.type==='SegmentedControl'?(p.options.find(o=>o.value===active)?.label??fmt(active)):fmt(active,p.format))+(p.unit?' '+p.unit:''))]);
+        const label=h('span',{className:'vie-control-label',key:'label'},[h('span',{key:'a'},p.label??''),(n.type!=='Slider'||p.format&&p.format!=='number')&&h('b',{key:'b'},(n.type==='Toggle'?(active?'开':'关'):n.type==='SegmentedControl'?(p.options.find(o=>o.value===active)?.label??(fmt(active)+(p.unit?' '+p.unit:''))):fmt(active,p.format)+(p.unit?' '+p.unit:'')))]);
         if(n.type==='SegmentedControl')return h('section',{className:'vie-control',key:n.id},[label,h('div',{key:'choices',className:'vie-segmented',role:'group','aria-label':p.label},p.options.map(o=>h('button',{key:o.value,type:'button','aria-pressed':active===o.value,onClick:()=>env.set(p.bind,o.value)},o.label)))]);
         const numeric=()=>h(ParameterNumber,{key:'number',value:active,min:lower,max:upper,step:p.step??1,label:(p.label??n.id)+(n.type==='Slider'?' 数值':''),onCommit:v=>env.set(p.bind,v)});
         if(n.type==='NumberInput')return h('section',{className:'vie-control',key:n.id},[label,numeric()]);
@@ -1147,7 +1286,7 @@ function makeReactView(React, core) {
       ])
     ]);
   }
-  function Scene({source='',title='Visual Interactive Engine · 交互画面',callId='local',inputActions=null}){
+  function Scene({source='',title='',callId='local',inputActions=null,pending=false,showGenerationStatus=false,visualId,visualRevision}){
     const [copyStatus,setCopyStatus]=React.useState('');
     const storeRef=React.useRef(null),controlRoot=React.useRef(null),controlPresentation=React.useRef(null);
     if(storeRef.current===null)storeRef.current=core.getSceneStore?core.getSceneStore(callId,source):new core.SceneStore(source);
@@ -1156,27 +1295,45 @@ function makeReactView(React, core) {
     // renderer never mutates parser state while React is rendering.
     const subscribe=React.useCallback(callback=>store.subscribe(callback),[store]);
     const getVersion=React.useCallback(()=>store.getVersion(),[store]);
-    React.useSyncExternalStore(subscribe,getVersion,()=>0);
+    const version=React.useSyncExternalStore(subscribe,getVersion,()=>0);
     React.useLayoutEffect(()=>{
-      try{store.updateSource(source);}catch(error){console.warn('[VIE] invalid streamed source',error);}
+      try{store.updateSource(source);}catch(error){console.warn('[VIE] invalid streamed source',error);store.setSourceError(error?.message??String(error));}
     },[store,source]);
     React.useEffect(()=>{const presentation=installControlPresentation(controlRoot.current);controlPresentation.current=presentation;return()=>{presentation.dispose();controlPresentation.current=null;};},[]);
     React.useLayoutEffect(()=>controlPresentation.current?.refresh());
-    const env={...store.snapshot(),store,inputActions,
+    const env={...store.snapshot(),store,inputActions,callId,pending,
       set:(path,value)=>{try{store.set(path,value);}catch(e){console.warn('[VIE] invalid input',e);}},
       reset:path=>{try{store.reset(path);}catch(e){console.warn('[VIE] invalid reset',e);}}
     };
+    const contextTitle=title||env.tree.find(n=>n.props?.title)?.props.title||'当前图解';
+    const readFollowUp=()=>!pending&&store.source===source&&!store.lastError&&store.parser.snapshot().complete
+      ?sceneFollowUp(store,contextTitle,visualId,visualRevision):'';
+    const followUp=React.useMemo(()=>(store.parser.modified.size||Object.keys(store.localState).length)?readFollowUp():'',
+      [version,pending,contextTitle,visualId,visualRevision]);
     return h('div',{ref:controlRoot,className:'vie-shell','data-vie-surface':callId},[
+      showGenerationStatus?h('p',{key:'generation',className:'vie-generation-status',role:'status'},sceneGenerationLabel(store.figureStatuses)):null,
       h('div',{className:'vie-body'+(['story-scene','document-scene'].includes(env.id)?' vie-body--article':''),key:'body'},[
-        env.tree.length?env.tree.map(n=>nodeView(n,env)):h('div',{className:'vie-empty',key:'empty'},
-          env.errors.length?'无法呈现该界面，请检查诊断信息。':'正在生成界面…'),
-        (store.parser.modified.size||Object.keys(store.localState).length||Object.keys(store.figureErrors).length)?h('div',{key:'context',className:'vie-context-row'},[
-          inputActions?.insertText&&h('button',{key:'insert',type:'button',className:'vie-context-button',onClick:()=>{const text='请结合当前交互参数继续解释：'+JSON.stringify(store.context());try{const applied=inputActions.insertText(text,inputActions.captureInsertion());setCopyStatus(applied?'参数已放入提问框，可补充问题后发送':'提问框已变化，请重试');}catch{setCopyStatus('暂时无法插入，请复制当前参数');}}},'带参数继续提问'),
+        env.tree.length?env.tree.map(n=>nodeView(n,env)):h('div',{className:'vie-empty',key:'empty'},[
+          (env.errors.length||env.storeError)?'无法呈现该界面，请检查诊断信息。':'正在生成界面…',
+          env.storeError?h('p',{className:'vie-empty-detail',key:'detail'},env.storeError):null
+        ]),
+        followUp?h('div',{key:'context',className:'vie-context-row'},[
+          inputActions?.insertText&&typeof inputActions.captureInsertion==='function'&&h('button',{key:'insert',type:'button',className:'vie-context-button',onClick:()=>{
+            const text=readFollowUp();
+            if(!text){setCopyStatus('图解参数已变化，请重新选择后再试');return;}
+            try{
+              const insertion=inputActions.captureInsertion();
+              // Collapse the saved range after the selection so existing draft text survives.
+              const applied=inputActions.insertText((insertion.end>0?'\n':'')+text+'\n',{...insertion,start:insertion.end});
+              setCopyStatus(applied?'参数已放入草稿，编辑后可手动发送':'提问框已变化，请重试');
+            }catch{setCopyStatus('暂时无法插入，请复制当前参数');}
+          }},'带参数继续提问'),
           h('button',{key:'copy',type:'button',className:'vie-context-button',onClick:async()=>{
-            const summary=JSON.stringify(store.context());
+            const text=readFollowUp();
+            if(!text){setCopyStatus('图解参数已变化，请重新选择后再试');return;}
             try{
               if(typeof navigator==='undefined'||!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
-              await navigator.clipboard.writeText('当前交互场景状态：'+summary);
+              await navigator.clipboard.writeText(text);
               setCopyStatus('已复制，可粘贴给 AI');
             }catch{setCopyStatus('复制失败，请使用浏览器的复制功能');}
           }},'复制当前参数'),
@@ -1203,7 +1360,8 @@ const inject=['slots','uiConversation'];
 
 function createViews(React,bridge){
   /* @include view/command.js */
-  const View=makeReactView(React,{VIEStream,SceneStore,evaluate,derivedValue,interpolateText,getSceneStore:(key,source)=>bridge.getStore(key,source)});
+  const View=makeReactView(React,{VIEStream,SceneStore,evaluate,derivedValue,interpolateText,
+    assessments:bridge.assessments,getSceneStore:(key,source)=>bridge.getStore(key,source)});
 
   function VIEToolView(props){
     const raw=typeof props.useToolCallArgumentsPartial==='function'?props.useToolCallArgumentsPartial():'';
@@ -1251,7 +1409,7 @@ function createViews(React,bridge){
         }catch{}
       }
     }
-    if(!kind){try{const args=decoder.completedObject();if(args?.spec&&!args?.kind){const spec=JSON.parse(args.spec);fastSource=spec.blocks?documentSceneSource(spec):storySceneSource(spec);}}catch{}}
+    if(!kind){try{const args=decoder.completedObject();if(args?.spec&&!args?.kind){const spec=JSON.parse(args.spec);fastSource=spec.blocks?sourceFromArguments({spec:args.spec},documentPreview.current):storySceneSource(spec);}}catch{}}
     if(VISUAL_KINDS.includes(kind)){
       try{const args=decoder.completedObject();if(args?.spec){fastSource=visualSceneSource(kind,JSON.parse(args.spec),{state:args.state===undefined?{}:JSON.parse(args.state),derive:args.derive===undefined?{}:JSON.parse(args.derive)});}}catch{}
     }
@@ -1276,7 +1434,7 @@ function createViews(React,bridge){
     const isShown=React.useCallback(()=>bridge.isShown(key),[bridge,key]);
     const published=React.useSyncExternalStore(subscribe,isShown,()=>false);
     if(published){
-      return React.createElement('span',{className:'vie-published-marker',role:'status'},'交互界面已在回答中显示');
+      return React.createElement('span',{className:'vie-published-marker',role:'status'},'图解已加入回答');
     }
     if(settled&&meta.valid===false){
       return React.createElement('div',{className:'vie-error',role:'alert'},[
@@ -1288,8 +1446,9 @@ function createViews(React,bridge){
       ]);
     }
     const source=settled?(meta.source??''):(fastSource||preview);
-    const caption=settled?meta?.caption:(decoder.completedObject()?.caption??'');
-    const visual=React.createElement(View,{key,source,title:settled?meta.title:'Visual Interactive Engine · 交互画面',callId:key,inputActions:props.inputActions});
+    const caption=settled?meta?.caption:documentPreview.current.waitingQuestions?'':(decoder.completedObject()?.caption??'');
+    const visual=React.createElement(View,{key,source,title:settled?meta.title:'Visual Interactive Engine · 交互画面',
+      callId:key,inputActions:props.inputActions,pending:!settled,visualId:meta?.visualId,visualRevision:meta?.revision});
     if(typeof caption!=='string'||!caption.trim())return visual;
     return React.createElement('div',{className:'vie-annotated-surface','data-vie-surface':true},
       visual,React.createElement('p',{className:'vie-figure-caption'},caption.slice(0,140))); 
@@ -1315,7 +1474,7 @@ function createViews(React,bridge){
     return React.createElement('section',{className:'vie-tail','data-vie-turn-tail':true},scenes.map(item=>
       React.createElement('div',{className:'vie-tail-item',key:item.callId},[
         React.createElement('div',{key:'label',className:'vie-tail-label'},item.title),
-        React.createElement(View,{key:'scene',source:item.source,title:item.title,callId:bridge.sceneKey(sessionId,item.callId),inputActions:props.inputActions}),
+        React.createElement(View,{key:'scene',source:item.source,title:item.title,callId:bridge.sceneKey(sessionId,item.callId),inputActions:props.inputActions,visualId:item.visualId,visualRevision:item.revision}),
         item.caption?React.createElement('p',{key:'caption',className:'vie-figure-caption'},item.caption):null
       ])
     ));
@@ -1324,8 +1483,10 @@ function createViews(React,bridge){
     const items=props.node?.data?.items??[],signature=items.map(x=>x.callId+':'+(x.latestCallId??'')).join('|');
     React.useEffect(()=>{const keys=items.flatMap(x=>[bridge.sceneKey(props.sessionId,x.callId),...x.latestCallId?[bridge.sceneKey(props.sessionId,x.latestCallId)]:[]]);keys.forEach(k=>bridge.show(k));return ()=>keys.forEach(k=>bridge.hide(k));},[props.sessionId,signature]);
     return React.createElement('section',{className:'vie-answer','data-vie-answer':true},items.map(item=>React.createElement('div',{key:item.callId,'data-vie-answer-item':item.callId},[
-      item.source?React.createElement(View,{key:'view',source:item.source,title:item.title,callId:bridge.sceneKey(props.sessionId,item.callId),inputActions:props.inputActions}):null,
-      item.pending?React.createElement('p',{key:'pending',className:'vie-generation-status',role:'status'},item.source?'图解已可操作，正在补充解释…':'正在生成图解…'):null,
+      item.source?React.createElement(View,{key:'view',source:item.source,title:item.title,
+        callId:bridge.sceneKey(props.sessionId,item.callId),inputActions:props.inputActions,pending:item.pending||item.interrupted,
+        showGenerationStatus:item.pending&&!item.waitingQuestions,visualId:item.visualId,visualRevision:item.revision}):null,
+      !item.source&&item.pending&&!item.waitingQuestions?React.createElement('p',{key:'pending',className:'vie-generation-status',role:'status'},sceneGenerationLabel({})):null,
       item.interrupted?React.createElement('p',{key:'partial',role:'status'},'本次生成已停止；已完成的内容保留。'):null,
       item.repairError?React.createElement('p',{key:'repair-error',className:'vie-error',role:'alert'},'修订失败，已保留原图：'+item.repairError):null,
       item.error?React.createElement('p',{key:'error',className:'vie-error',role:'alert'},item.error):null,
@@ -1361,7 +1522,7 @@ function apply(ctx){
   ctx.uiConversation.events.register(createVIETurnDefinition());
   ctx.uiConversation.events.register(createVIEAnswerDefinition());
   ctx.uiConversation.events.register(createVIEFlowDefinition());
-  ctx.uiConversation.events.register(createVIEProseDefinition());
+  registerVIEProseFallback(ctx);
   if(ctx.uiConversation.views?.register){
     ctx.uiConversation.events.register(createVIEGalleryDefinition());
     ctx.uiConversation.views.register(createVIEGalleryViewDefinition());

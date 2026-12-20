@@ -27,7 +27,7 @@ try{
  click('.vie-sdk-toolbar button');
  pass('generic authored CSS cannot replace the engine toolbar skin',b.ev('VIEDemo.context.figures.block1.state.radius==="10px"&&VIEDemo.context.figures.block1.state.background!=="rgb(255, 0, 0)"'));
  mount(figure('<svg viewBox="0 0 300 150"><text id="clipped-label" x="-15" y="55">Clipped</text><text id="one" x="90" y="90">Overlap</text><text id="two" x="90" y="90">Overlap</text></svg>'),'layout-evidence');b.run('wait','iframe[data-vie-ready="true"]');b.frames();
- pass('layout reports contain a stable target, bounds and viewport',b.ev('__reports.some(r=>r.warnings?.some(w=>w.target?.id==="clipped-label"&&Number.isFinite(w.target.bounds.x)&&w.viewport.width>0))'));
+ pass('layout reports contain a stable target, bounds and viewport',b.ev('(async()=>{for(let i=0;i<48;i++){if(__reports.some(r=>r.warnings?.some(w=>w.target?.id==="clipped-label"&&Number.isFinite(w.target.bounds.x)&&w.viewport.width>0)))return true;await new Promise(r=>setTimeout(r,50));}return false})()'));
  b.run('screenshot','--full',path.join(b.root,'screenshots/layout-evidence-'+VERSION+'.png'));
  b.ev('VIEDemo.select("shared-stages")');b.run('wait','iframe[data-vie-ready="true"]');b.run('set','viewport','390','1000');b.frames();
  pass('the shared diagram and stage controls fit a narrow viewport',b.ev('document.documentElement.scrollWidth<=innerWidth&&document.querySelector("iframe").dataset.vieReady==="true"'));

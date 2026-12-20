@@ -44,6 +44,9 @@ tests/*
 !tests/shared-stages.test.mjs
 !tests/field-repair.test.mjs
 !tests/performance.test.mjs
+!tests/parameter-layout.test.mjs
+!tests/mobile.test.mjs
+!tests/assessment.test.mjs
 
 # Reviewed docs and examples; generated diagnostics are local.
 docs/*
@@ -69,6 +72,9 @@ screenshots/*
 !screenshots/sdk-*.png
 !screenshots/progressive-final-*.png
 
+# These three rules override the allowlists above. A public Git checkout
+# therefore contains neither tests/ nor docs/*.md; both ship in the source
+# ZIP. Removing the overrides is a 0.33.0 change, not a 0.32.1 patch.
 /docs/**/*.md
 /screenshots/
 /tests/

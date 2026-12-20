@@ -32,7 +32,7 @@ try{
   check('case tabs support keyboard navigation and named panels',`document.querySelector('[data-scene-case="sun-fixed"]').getAttribute('aria-selected')==='true'&&document.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby')===document.activeElement.id`);
   run('click','[data-scene-action="step"]');run('snapshot','-i');
   run('find','role','button','click','--name','带参数继续提问');
-  check('explicit continuation inserts current parameters into draft',`document.querySelector('#draft').value.includes('sun-fixed')&&document.querySelector('#draft').value.includes('0.261799')`);
+  check('explicit continuation inserts current parameters into draft',`(()=>{const draft=document.querySelector('#draft').value;return draft.includes('沿用上图「')&&draft.includes('太阳轮固定')&&draft.includes('0.261799')&&!draft.includes('"case":');})()`);
   evaluate(`VIEDemo.select('planetary')`);run('snapshot','-i');run('click','[data-scene-case="ring-fixed"]');
   run('click','[data-scene-action="play"]');
   check('play advances continuously and pause exports current phase',`(async()=>{await new Promise(r=>setTimeout(r,250));document.querySelector('[data-scene-action="play"]').click();return VIEDemo.context.experiments.experiment.state.phase>0&&!!document.querySelector('[aria-label="播放动画"]')})()`);

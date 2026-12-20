@@ -11,6 +11,14 @@ function vieNativeCard(meta,document){
           semanticGraphic(block); // The ordinary validator is also the adapter's authority.
           children.push({type:'chart',kind:block.kind==='bars'?'bar':'donut',categories:block.items.map(i=>i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(block.unit?{unit:block.unit}:{})});
         }else if(block.type==='learning'){
+          if(block.mode==='assessment'){
+            const {type,mode,...input}=block,assessment=validateAssessment(input);
+            if(assessment.answers){
+              const grade=gradeAssessment(assessment.questions,assessment.answers);
+              children.push({type:'metric',label:'正确率（%）',value:grade.percentage,caption:'答对 '+grade.correct+' · 答错 '+grade.incorrect+' · 不知道 '+grade.unknown});
+            }else children.push({type:'metric',label:'测验题数',value:assessment.questions.length,caption:'进入 VIE 图解作答，交卷后批改'});
+            continue;
+          }
           const lesson=validateLearningDefinition(block);
           if(lesson.stages?.length)children.push({type:'steps',items:lesson.stages.slice(0,6).map((s,i)=>({label:s.label,status:i===0?'current':'todo'}))});
           if(lesson.questions?.length||lesson.quiz)children.push({type:'metric',label:'练习题数',value:lesson.questions?.length??1,caption:'进入 VIE 图解作答'});

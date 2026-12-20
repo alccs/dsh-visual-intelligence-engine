@@ -16,4 +16,4 @@ dsh plugin --profile web add dsh-visual-interactive-engine
 
 固定 npm 版本时使用 `dsh-visual-interactive-engine@版本号`。本地开发版本不会自动上传 npm。Desktop profile 由应用管理，请使用桌面插件管理器安装。
 
-兼容范围以安装包内的 `package.json` 为准。开发与验证使用 Node.js 24，流程见 [版本管理](docs/VERSIONING.md)。
+兼容范围以安装包内的 `package.json` 为准。开发与验证使用 Node.js 24；版本与发版流程见源码交付包 `VIE-<version>-source.zip` 内的 `docs/VERSIONING.md`，可从 [GitHub Releases](https://github.com/alccs/dsh-visual-intelligence-engine/releases) 下载。公开 Git 检出不含 `docs/`，直接打开 `docs/*.md` 链接会 404。

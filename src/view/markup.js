@@ -39,22 +39,27 @@ function graphSVG(spec,selected,compact=false){
   }).join('');
   return svgOpen(W,H,spec.title).replace('class="vie-visual-svg"',`class="vie-visual-svg ${compact?'vie-visual-mobile-svg':'vie-visual-desktop-svg'}"`)+edgeHTML+vertices+'</svg>';
 }
-function shapeSVG(s,selected,index){
-  const c=color(s.tone),fill=s.fill===false?'none':bg(s.tone),sw=s.strokeWidth??1.8;
+function shapeSVG(s,selected){
+  const tone=Object.hasOwn(palette,s.tone)?s.tone:'primary',active=Boolean(s.id&&selected===s.id);
+  const c=color(tone),strength=active?18:tone==='muted'?5:10;
+  const fill=s.fill===false?'none':'color-mix(in srgb,'+c+' '+strength+'%,var(--vie-bg,#fff))';
+  const weight=s.strokeWidth??(tone==='muted'?1.1:s.k==='arrow'?2.2:1.7),sw=active?Math.max(weight,2.8):weight;
   let inner='';
-  const base=`stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"`;
+  const base=`stroke="${c}" stroke-width="${sw}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"`;
   if(s.k==='circle')inner=`<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${fill}" ${base}/>`;
   else if(s.k==='ellipse')inner=`<ellipse cx="${s.cx}" cy="${s.cy}" rx="${s.rx}" ry="${s.ry}" fill="${fill}" ${base}/>`;
   else if(s.k==='rect')inner=`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.rx??6}" ry="${s.ry??s.rx??6}" fill="${fill}" ${base}/>`;
-  else if(s.k==='line'||s.k==='arrow')inner=`<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" ${base} ${s.k==='arrow'?'marker-end="url(#vie-arrow-head)"':''}/>`;
+  else if(s.k==='line'||s.k==='arrow')inner=`<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" ${base} ${s.k==='arrow'?`marker-end="url(#vie-vector-tip-${tone})"`:''}/>`;
   else if(s.k==='polyline')inner=`<polyline points="${s.points.map(p=>p.join(',')).join(' ')}" fill="none" ${base}/>`;
   else if(s.k==='path')inner=`<path d="${esc(s.d)}" fill="${s.fill?fill:'none'}" ${base}/>`;
-  else inner=text(s.x,s.y,s.t,`fill="${c}" font-size="15" font-weight="560" text-anchor="${s.anchor??'start'}"`);
+  else inner=text(s.x,s.y,s.t,`font-size="15" font-weight="${active?670:tone==='muted'?500:590}" text-anchor="${s.anchor??'start'}" style="fill:${c};paint-order:stroke fill;stroke:var(--vie-bg,#fff);stroke-width:2.6px;stroke-linejoin:round"`);
   const label=s.label||s.t;
-  return s.id?label?`<g data-vie-item="${esc(s.id)}" data-vie-shape="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(label)}" class="vie-svg-item${selected===s.id?' is-active':''}">${inner}</g>`:`<g data-vie-shape="${esc(s.id)}">${inner}</g>`:inner;
+  return s.id?label?`<g data-vie-item="${esc(s.id)}" data-vie-shape="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(label)}" aria-pressed="${active}" class="vie-svg-item${active?' is-active':''}">${inner}</g>`:`<g data-vie-shape="${esc(s.id)}">${inner}</g>`:inner;
 }
 function diagramSVG(spec,selected){
-  return svgOpen(spec.width,spec.height,spec.title)+spec.shapes.map((s,i)=>shapeSVG(s,selected,i)).join('')+'</svg>';
+  const tones=[...new Set(spec.shapes.filter(s=>s.k==='arrow').map(s=>Object.hasOwn(palette,s.tone)?s.tone:'primary'))];
+  const tips=tones.length?'<defs>'+tones.map(tone=>`<marker id="vie-vector-tip-${tone}" markerWidth="8" markerHeight="8" refX="7.8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0.5L7.8 4L0 7.5L1.7 4Z" fill="${color(tone)}"/></marker>`).join('')+'</defs>':'';
+  return svgOpen(spec.width,spec.height,spec.title)+tips+spec.shapes.map(s=>shapeSVG(s,selected)).join('')+'</svg>';
 }
 /** Numeric state bindings resolve to bounded finite SVG coordinates only. */
 function resolveVisual(input,kind,values){

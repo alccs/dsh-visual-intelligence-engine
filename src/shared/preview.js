@@ -1,10 +1,22 @@
+function previewDocumentBlock(block) {
+  return block?.type==='learning'&&(block.questions||block.quiz&&!block.stages?.length)
+    ? {type:'text',body:'题组正在校验…'} : block;
+}
+
 /** Decode only complete document blocks. Incomplete executable strings never run. */
 class DocumentPreview {
   constructor(){this.reset();}
-  reset(){this.raw='';this.cursor=0;this.depth=0;this.quoted=false;this.escape=false;this.begin=-1;this.blocks=[];this.array=false;this.closed=false;this.source='';this.pendingDecoder=null;this.pendingStart=-1;this.pendingSignature='';}
+  reset(){this.raw='';this.bytes=0;this.cursor=0;this.depth=0;this.quoted=false;this.escape=false;this.begin=-1;this.blocks=[];this.array=false;this.closed=false;this.source='';this.pendingDecoder=null;this.pendingStart=-1;this.pendingSignature='';this.waitingQuestions=false;}
   update(raw){
-    if(typeof raw!=='string'||new TextEncoder().encode(raw).length>245760)return '';
-    if(!raw.startsWith(this.raw))this.reset();
+    if(typeof raw!=='string'||raw.length>245760)return '';
+    if(raw===this.raw)return this.source;
+    const append=raw.startsWith(this.raw),offset=append?this.raw.length:0;
+    const last=raw.charCodeAt(offset-1),first=raw.charCodeAt(offset);
+    const joinsPair=last>=0xd800&&last<=0xdbff&&first>=0xdc00&&first<=0xdfff;
+    const bytes=(append?this.bytes:0)+new TextEncoder().encode(raw.slice(joinsPair?offset-1:offset)).length-(joinsPair?3:0);
+    if(bytes>245760)return '';
+    if(!append)this.reset();
+    this.bytes=bytes;
     this.raw=raw;
     if(!this.array){
       const matches=raw.matchAll(/"blocks"\s*:\s*\[/g);let found=false;
@@ -23,7 +35,14 @@ class DocumentPreview {
       else if(c==='}'||c===']'){
         this.depth--;
         if(this.depth===2&&this.begin>=0){
-          try{const block=JSON.parse(raw.slice(this.begin,this.cursor+1));validateDocumentSpec({...this.header,blocks:[block]});this.blocks.push(block);changed=true;}catch{this.closed=true;}
+          try{
+            const block=JSON.parse(raw.slice(this.begin,this.cursor+1));
+            validateDocumentSpec({...this.header,blocks:[block]});
+            const preview=previewDocumentBlock(block);
+            if(preview!==block)this.waitingQuestions=true;
+            this.blocks.push(preview);
+            changed=true;
+          }catch{this.closed=true;}
           this.begin=-1;
         }
         if(this.depth<2)this.closed=true;
@@ -55,7 +74,14 @@ function sourceFromArguments(fields,documentPreview){
     if(!fields.kind){const source=documentPreview.update(specText);if(documentPreview.array)return source;}
     // Avoid reparsing a large unfinished JSON/code string for every token.
     if(!specText.trimEnd().endsWith('}'))return '';
-    try{const spec=JSON.parse(specText);return fields.kind?visualSceneSource(fields.kind,spec):spec.blocks?documentSceneSource(spec):storySceneSource(spec);}catch{}
+    try{
+      const spec=JSON.parse(specText);
+      if(fields.kind)return visualSceneSource(fields.kind,spec);
+      if(!Array.isArray(spec.blocks))return storySceneSource(spec);
+      const blocks=spec.blocks.map(previewDocumentBlock);
+      documentPreview.waitingQuestions=blocks.some((block,index)=>block!==spec.blocks[index]);
+      return documentSceneSource({...spec,blocks});
+    }catch{}
     return '';
   }
   if(fields.preset){try{return makePresetSource(fields.preset);}catch{}}

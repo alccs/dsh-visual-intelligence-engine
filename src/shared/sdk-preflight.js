@@ -48,6 +48,24 @@ function validateFigureReactivity(spec){
  let tree;try{tree=VIEAcorn.parse(js,{ecmaVersion:'latest',sourceType:'script'});}catch{return;}
  const member=n=>n?.type==='MemberExpression'&&!n.computed?n.property.name:null;
  const walk=(node,fn)=>{if(!node||typeof node!=='object')return;fn(node);for(const [key,value]of Object.entries(node)){if(['start','end','loc'].includes(key))continue;if(Array.isArray(value))value.forEach(n=>n?.type&&walk(n,fn));else if(value?.type)walk(value,fn);}};
+ // Strictly prove a constant single-SVG callback only. Complex code,
+ // external handlers and general dataflow are left to runtime verification.
+ const only=tree.body.length===1?tree.body[0]:null;
+ const direct=only?.type==='ExpressionStatement'?only.expression:only?.type==='VariableDeclaration'&&only.declarations.length===1?only.declarations[0].init:null;
+ if(direct?.type==='CallExpression'&&direct.callee?.object?.name==='VIE'&&member(direct.callee)==='svg'&&direct.arguments.length===1){
+  const options=direct.arguments[0],propName=p=>p?.type==='Property'&&!p.computed&&p.kind==='init'?(p.key.name??p.key.value):null;
+  const constant=n=>n?.type==='Literal'||n?.type==='UnaryExpression'&&['+','-'].includes(n.operator)&&n.argument?.type==='Literal'&&typeof n.argument.value==='number'
+    ||n?.type==='ArrayExpression'&&n.elements.every(constant)||n?.type==='ObjectExpression'&&n.properties.every(p=>propName(p)!==null&&constant(p.value));
+  if(options?.type==='ObjectExpression'&&options.properties.every(p=>propName(p)!=null&&(propName(p)==='draw'||constant(p.value)))){
+   const draw=options.properties.find(p=>propName(p)==='draw')?.value;
+   const onlyDraw=options.properties.filter(p=>propName(p)==='draw').length===1;
+   const graph=draw?.params?.[0]?.type==='ObjectPattern'?draw.params[0].properties.find(p=>propName(p)==='g')?.value:null;
+   const calls=draw?.body?.type==='BlockStatement'?draw.body.body.map(statement=>statement.type==='ExpressionStatement'?statement.expression:null):[draw?.body];
+   const fixed=n=>n?.type==='CallExpression'&&n.callee?.object?.name===graph?.name&&SVG_SDK_KINDS.includes(member(n.callee))&&n.arguments.length===1&&constant(n.arguments[0]);
+   const simpleParams=draw?.params?.length===1&&draw.params[0]?.properties?.every(p=>propName(p)!=null&&p.value?.type==='Identifier');
+   if(onlyDraw&&simpleParams&&graph?.type==='Identifier'&&!draw.async&&!draw.generator&&calls.length&&calls.every(fixed))fail();
+  }
+ }
  const helpers=new Set(),svgNames=new Set();let svg=false,reactive=false,uncertain=false;
  walk(tree,node=>{if(node.type==='FunctionDeclaration'&&node.id)helpers.add(node.id.name);if(node.type==='VariableDeclarator'&&node.id.type==='Identifier'&&node.init?.callee?.object?.name==='VIE'&&member(node.init.callee)==='svg')svgNames.add(node.id.name);if(node.type==='Identifier'&&node.name==='eval')uncertain=true;});
  walk(tree,node=>{

@@ -42,7 +42,7 @@ function figureBootstrap(config){
   document.addEventListener('click',event=>{const a=event.target.closest?.('a[href]');if(a&&!a.getAttribute('href').startsWith('#'))event.preventDefault();},true);
   applyTheme(config.theme);
   document.addEventListener('DOMContentLoaded',()=>{
-    const root=document.getElementById('vie-root'),controlPresentation=installControlPresentation(root);let frame=0,last='',lastAudit=-Infinity,layoutWarnings=[],minFont=14,auditTimer=0;
+    const root=document.getElementById('vie-root'),controlPresentation=installControlPresentation(root);let frame=0,last='',lastAudit=-Infinity,layoutWarnings=[],minFont=14,auditTimer=0,timelineOnly=false;
     window.addEventListener('pagehide',()=>controlPresentation.dispose(),{once:true});
     let staticFitInstalled=false;
     const fitStaticSvg=()=>{if(staticFitInstalled||!config.staticSvg||root.children.length!==1||root.firstElementChild.tagName.toLowerCase()!=='svg')return;
@@ -59,8 +59,15 @@ function figureBootstrap(config){
     const measure=(force=false)=>{const immediate=force===true;if(frame&&!immediate)return;if(frame){cancelAnimationFrame(frame);frame=0;}const run=()=>{frame=0;
       // scrollHeight includes positioned children; a small rounding allowance prevents
       // subpixel overflow from repeatedly adding/removing the Windows scrollbar gutter.
-      if(immediate||performance.now()-lastAudit>=250){lastAudit=performance.now();layoutWarnings=inspectFigureLayout(root);const fonts=[...root.querySelectorAll('svg text')].slice(0,200).filter(t=>t.textContent.trim()).map(t=>parseFloat(getComputedStyle(t).fontSize)*Math.hypot(t.getScreenCTM()?.a??1,t.getScreenCTM()?.b??0));minFont=fonts.length?Math.min(...fonts):14;}else if(!auditTimer)auditTimer=setTimeout(()=>{auditTimer=0;measure();},Math.max(1,251-(performance.now()-lastAudit)));
-      const value={height:Math.ceil(Math.max(root.getBoundingClientRect().height,root.scrollHeight))+2,width:document.documentElement.scrollWidth,viewport:innerWidth,minFont,layoutWarnings},signature=JSON.stringify(value);
+      if(immediate||performance.now()-lastAudit>=250){lastAudit=performance.now();layoutWarnings=inspectFigureLayout(root);
+        // The built-in transport already resets a lone timeline. Never hide the
+        // figure reset for compound views, shared inputs or custom controls.
+        const clock=root.querySelector('[data-vie-clock]');
+        timelineOnly=!!clock&&root.querySelectorAll('[data-vie-clock]').length===1&&
+          !root.querySelector('canvas,[contenteditable=true],[role=slider]')&&
+          [...root.querySelectorAll('button,input,select,textarea,[role=button]')].every(item=>clock.contains(item));
+        const fonts=[...root.querySelectorAll('svg text')].slice(0,200).filter(t=>t.textContent.trim()).map(t=>parseFloat(getComputedStyle(t).fontSize)*Math.hypot(t.getScreenCTM()?.a??1,t.getScreenCTM()?.b??0));minFont=fonts.length?Math.min(...fonts):14;}else if(!auditTimer)auditTimer=setTimeout(()=>{auditTimer=0;measure();},Math.max(1,251-(performance.now()-lastAudit)));
+      const value={height:Math.ceil(Math.max(root.getBoundingClientRect().height,root.scrollHeight))+2,width:document.documentElement.scrollWidth,viewport:innerWidth,minFont,layoutWarnings,timelineOnly},signature=JSON.stringify(value);
       if(signature!==last){last=signature;post('height',value);}
       if(phaseReady&&!readyMeaningful&&!failed&&probe().meaningful)reportReady({ok:true,preview:readyPreview});
     };if(immediate)run();else frame=requestAnimationFrame(run);};
@@ -112,6 +119,7 @@ function mountGeneratedFigure(frame,raw,options={}){
       return;
     }else if(type==='state'&&pendingState){pendingState=null;if(stateTimer){win.clearTimeout(stateTimer);stateTimer=0;}}
     if(type==='height'&&value&&[value.height,value.width,value.viewport].every(v=>typeof v==='number'&&Number.isFinite(v)&&v>=0)){
+      options.onTimelineOnly?.(value.timelineOnly===true);
       if(Array.isArray(value.layoutWarnings))options.onWarnings?.(cleanFigureWarnings(value.layoutWarnings));
       frame.dataset.vieSmallText=String(Number.isFinite(value.minFont)&&value.minFont>0&&value.minFont<11);
       if(Number.isFinite(value.minFont))frame.dataset.vieMinFont=String(value.minFont);

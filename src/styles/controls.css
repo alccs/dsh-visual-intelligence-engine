@@ -1,30 +1,48 @@
-/* A / neutral controls. Native views and opaque figures share this vocabulary.
-   Control colors are separate from semantic graph/data colors. */
-.vie-shell,[data-vie-runtime]{--vie-control-radius:10px;--vie-control-height:38px;--vie-control-compact:32px;--vie-control-gap:8px;--vie-control-primary:var(--vie-ink,#272c33);--vie-control-on-primary:var(--vie-bg,#fff);--vie-control-stroke:var(--vie-stroke,#e4e8ed);--vie-control-layer:color-mix(in srgb,var(--vie-ink,#272c33) 5%,var(--vie-bg,#fff));--vie-control-track:color-mix(in srgb,var(--vie-ink,#272c33) 12%,var(--vie-bg,#fff));--vie-control-focus:color-mix(in srgb,var(--vie-ink,#272c33) 65%,var(--vie-bg,#fff));--vie-control-thumb:#fff}
+/* Warm instrument surfaces, graphite in dark mode. The active blue is shared
+   across SDK and native controls, without changing semantic graph series tones. */
+.vie-shell,[data-vie-runtime]{
+  --vie-control-radius:10px;--vie-control-height:38px;--vie-control-compact:32px;--vie-control-gap:8px;
+  --vie-control-ink:#212522;--vie-control-muted:#56615c;--vie-control-primary:#275dc6;--vie-control-on-primary:#fff;
+  --vie-control-stroke:#d6dbd2;--vie-control-layer:#f2f3ef;--vie-control-surface:#fcfdfb;--vie-control-tint:#eaf0fd;
+  --vie-control-track:#889489;--vie-control-focus:#275dc6;--vie-control-thumb:#fff;
+  --vie-control-shadow:0 1px 2px #17233122;
+}
+/* Both selectors are needed: the renderer supplies [data-theme] directly on
+   the sandbox document, while Harness owns the surrounding theme. */
+:where([data-theme=dark],.dark) .vie-shell,.vie-shell[data-theme=dark],html[data-theme=dark] #vie-root{
+  --vie-control-ink:#eff3ee;--vie-control-muted:#b3bdb5;--vie-control-primary:#93b8ff;--vie-control-on-primary:#152740;
+  --vie-control-stroke:#424943;--vie-control-layer:#292e2b;--vie-control-surface:#222724;--vie-control-tint:#29384e;
+  --vie-control-track:#667368;--vie-control-focus:#93b8ff;--vie-control-thumb:#232925;
+  --vie-control-shadow:0 1px 3px #0005;
+}
 .vie-shell :where(button),[data-vie-runtime] :where(button){box-sizing:border-box;font:inherit;min-height:var(--vie-control-height);border-radius:var(--vie-control-radius);padding:7px 12px;cursor:pointer;touch-action:manipulation}
-.vie-shell :is(button.vie-button,button.vie-pill,button.vie-context-button,button.vie-can-tab,button.vie-scene-button),.vie-shell :is(.vie-visual-zoom,.vie-case-tabs,.vie-animation-controls,.vie-flow-footer,.vie-flow-roots,.vie-general-chart>header)>button,[data-vie-runtime] button{appearance:none;font:500 12px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-bg,#fff);color:var(--vie-ink,#272c33);padding:7px 12px;box-shadow:none;transition:background-color .12s,border-color .12s}
+.vie-shell :is(button.vie-button,button.vie-pill,button.vie-context-button,button.vie-can-tab,button.vie-scene-button),.vie-shell :is(.vie-visual-zoom,.vie-case-tabs,.vie-animation-controls,.vie-flow-footer,.vie-flow-roots,.vie-general-chart>header)>button,[data-vie-runtime] button{appearance:none;font:500 12px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-bg,#fff);color:var(--vie-control-ink,var(--vie-ink));padding:7px 12px;box-shadow:none;transition:background-color .12s,border-color .12s}
 .vie-shell :where(button):disabled,[data-vie-runtime] :where(button):disabled{cursor:default;opacity:.45}
 .vie-shell button:hover:not(:disabled),[data-vie-runtime] button:hover:not(:disabled){background:var(--vie-control-layer)}
-.vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:3px}
-.vie-shell :is(.vie-pill,.vie-button,.vie-context-button,.vie-flow-footer button,.vie-case-tabs button,.vie-scene-button):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:3px}
+.vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}
+.vie-shell :is(.vie-pill,.vie-button,.vie-context-button,.vie-flow-footer button,.vie-case-tabs button,.vie-scene-button):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}
 .vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next),.vie-sdk-transport button:first-child,[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next){background:var(--vie-control-primary);border-color:var(--vie-control-primary);color:var(--vie-control-on-primary)}
 .vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next):hover:not(:disabled),.vie-sdk-transport button:first-child:hover:not(:disabled),[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next):hover:not(:disabled){background:color-mix(in srgb,var(--vie-control-primary) 88%,var(--vie-control-on-primary));border-color:transparent}
 [data-vie-runtime] button[data-vie-button=ghost]{background:transparent;border-color:transparent;color:var(--vie-muted,#7d8794)}
 [data-vie-runtime] button[data-vie-button=ghost]:hover:not(:disabled){background:var(--vie-control-layer);color:var(--vie-ink)}
-.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:var(--vie-control-compact);font-size:12px;border-radius:var(--vie-control-radius);padding:5px 10px;color:var(--vie-muted)}
-.vie-shell .vie-segmented,.vie-shell .vie-flow-modes,[data-vie-runtime] .vie-learn-tabs{padding:3px;gap:3px;border-radius:10px;background:var(--vie-control-layer)}
-.vie-shell .vie-segmented button,.vie-shell .vie-flow-modes button,[data-vie-runtime] .vie-learn-tabs button{min-height:var(--vie-control-compact);padding:5px 10px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--vie-muted,#7d8794);font:500 12px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;box-shadow:none}
-.vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{background:var(--vie-bg,#fff);color:var(--vie-ink,#272c33);border-color:var(--vie-control-stroke);box-shadow:0 1px 3px #1420330a}
-.vie-shell .vie-case-tabs button[aria-selected=true],.vie-shell button.vie-can-tab.active,.vie-shell button.vie-pill.selected,[data-vie-runtime] .vie-sdk-toolbar button[aria-pressed=true]{background:var(--vie-control-layer);border-color:var(--vie-control-primary);color:var(--vie-ink,#272c33)}
-.vie-shell :is(select,input[type=number]),[data-vie-runtime] :is(select,input[type=number]){box-sizing:border-box;max-width:100%;min-width:0;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-bg,#fff);color:var(--vie-ink,#272c33);font:400 13px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:7px 10px;font-variant-numeric:tabular-nums}
+.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:var(--vie-control-compact);font-size:12px;border-radius:var(--vie-control-radius);padding:5px 9px;color:var(--vie-muted);border-color:transparent;background:transparent}
+.vie-shell .vie-figure-actions button:hover,.vie-shell .vie-context-row button:hover{color:var(--vie-ink);background:var(--vie-control-layer)}
+.vie-shell .vie-context-row{gap:4px;margin:0}
+.vie-shell .vie-context-row button:first-child:not(:only-of-type){color:var(--vie-ink);background:var(--vie-control-layer)}
+@media(pointer:coarse){.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:44px}}
+.vie-shell .vie-segmented,.vie-shell .vie-flow-modes,[data-vie-runtime] .vie-learn-tabs{padding:3px;gap:3px;border:1px solid var(--vie-control-stroke);border-radius:11px;background:var(--vie-control-layer)}
+.vie-shell .vie-segmented button,.vie-shell .vie-flow-modes button,[data-vie-runtime] .vie-learn-tabs button{min-height:var(--vie-control-compact);padding:5px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--vie-control-muted,var(--vie-muted));font:500 12px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;box-shadow:none}
+.vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{background:var(--vie-control-surface);color:var(--vie-control-primary);border-color:color-mix(in srgb,var(--vie-control-primary) 32%,var(--vie-control-stroke));box-shadow:var(--vie-control-shadow);font-weight:650}
+.vie-shell .vie-case-tabs button[aria-selected=true],.vie-shell button.vie-can-tab.active,.vie-shell button.vie-pill.selected,[data-vie-runtime] .vie-sdk-toolbar button[aria-pressed=true]{background:var(--vie-control-tint);border-color:var(--vie-control-primary);color:var(--vie-control-primary);font-weight:650}
+.vie-shell :is(select,input[type=number]),[data-vie-runtime] :is(select,input[type=number]){box-sizing:border-box;max-width:100%;min-width:0;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-control-surface);color:var(--vie-control-ink);font:500 13px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;padding:7px 10px;font-variant-numeric:tabular-nums}
 .vie-shell input[type=number],[data-vie-runtime] input[type=number]{appearance:textfield;-moz-appearance:textfield}
 .vie-shell input[type=number]::-webkit-inner-spin-button,.vie-shell input[type=number]::-webkit-outer-spin-button,[data-vie-runtime] input[type=number]::-webkit-inner-spin-button,[data-vie-runtime] input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
 .vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;width:100%;max-width:min(100%,240px);height:24px;min-height:24px;padding:0;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;accent-color:var(--vie-control-primary)}
-.vie-shell input[type=range]::-webkit-slider-runnable-track,[data-vie-runtime] input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:999px;background:linear-gradient(to right,var(--vie-control-primary) var(--vie-range-fill,0%),var(--vie-control-track) var(--vie-range-fill,0%))}
-.vie-shell input[type=range]::-moz-range-track,[data-vie-runtime] input[type=range]::-moz-range-track{height:4px;border-radius:999px;background:var(--vie-control-track)}
-.vie-shell input[type=range]::-moz-range-progress,[data-vie-runtime] input[type=range]::-moz-range-progress{height:4px;border-radius:999px;background:var(--vie-control-primary)}
-.vie-shell input[type=range]::-webkit-slider-thumb,[data-vie-runtime] input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;border:1px solid var(--vie-control-stroke);background:var(--vie-control-thumb);box-shadow:0 1px 4px #10182826}
-.vie-shell input[type=range]::-moz-range-thumb,[data-vie-runtime] input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;border:1px solid var(--vie-control-stroke);background:var(--vie-control-thumb);box-shadow:0 1px 4px #10182826}
+.vie-shell input[type=range]::-webkit-slider-runnable-track,[data-vie-runtime] input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--vie-control-primary) var(--vie-range-fill,0%),var(--vie-control-track) var(--vie-range-fill,0%))}
+.vie-shell input[type=range]::-moz-range-track,[data-vie-runtime] input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--vie-control-track)}
+.vie-shell input[type=range]::-moz-range-progress,[data-vie-runtime] input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--vie-control-primary)}
+.vie-shell input[type=range]::-webkit-slider-thumb,[data-vie-runtime] input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-6px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}
+.vie-shell input[type=range]::-moz-range-thumb,[data-vie-runtime] input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}
 .vie-shell :is(input[type=range],input[type=number],select):disabled,[data-vie-runtime] :is(input[type=range],input[type=number],select):disabled{opacity:.45;cursor:default}
 .vie-shell :is(input[type=checkbox],input[type=radio]),[data-vie-runtime] :is(input[type=checkbox],input[type=radio]){accent-color:var(--vie-control-primary)}
 .vie-shell input[type=checkbox][role=switch],[data-vie-runtime] input[type=checkbox][role=switch]{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;width:34px;height:20px;min-width:34px;min-height:20px;padding:0;margin:0;border:0;border-radius:999px;background:var(--vie-control-track);cursor:pointer;vertical-align:middle}
@@ -32,17 +50,23 @@
 .vie-shell input[type=checkbox][role=switch]:checked,[data-vie-runtime] input[type=checkbox][role=switch]:checked{background:var(--vie-control-primary)}
 .vie-shell input[type=checkbox][role=switch]:checked::before,[data-vie-runtime] input[type=checkbox][role=switch]:checked::before{transform:translateX(14px);background:var(--vie-control-on-primary)}
 .vie-shell input[type=checkbox][role=switch]:disabled,[data-vie-runtime] input[type=checkbox][role=switch]:disabled{opacity:.45;cursor:default}
-.vie-sdk-viewport{max-width:100%;overflow:auto;overscroll-behavior:contain;border-radius:12px}
+.vie-sdk-viewport{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border-radius:10px}
+.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}
+.vie-sdk-viewport .vie-sdk-svg[data-vie-compact=true] text{paint-order:stroke fill;stroke:var(--vie-bg);stroke-width:2px;stroke-linejoin:round}
+[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child){border-color:transparent;background:var(--vie-control-layer)}
+[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child):hover{border-color:var(--vie-control-stroke)}
+@media(max-width:420px){[data-vie-runtime]{padding:10px}}
 .vie-sdk-viewport[data-vie-pannable=true]::after{content:'左右滑动查看完整图形';display:block;position:sticky;left:0;width:100%;font-size:12px;color:var(--vie-muted,#718096);padding:4px 0;text-align:center}
 .vie-sdk-transport{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-top:12px}
+.vie-sdk-transport[data-vie-clock]{padding-top:10px;border-top:1px solid var(--vie-control-stroke)}
 .vie-sdk-transport input[type=range]{flex:1 1 140px;min-width:80px;max-width:100%}
 .vie-shell .vie-animation-controls>input[type=range]{max-width:100%}
 .vie-sdk-canvas{display:block;max-width:100%}
 .vie-sdk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-block:10px}
-.vie-sdk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px;margin:10px 0}
-.vie-sdk-readouts>div{min-width:0;border:1px solid var(--vie-stroke);border-radius:var(--vie-control-radius);padding:10px 12px;background:var(--vie-bg,#fff)}
-.vie-sdk-readouts dt{font-size:12px;color:var(--vie-muted,#718096);overflow-wrap:anywhere}
-.vie-sdk-readouts dd{margin:4px 0 0;font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere}
+.vie-sdk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:8px;margin:12px 0 4px}
+.vie-sdk-readouts>div{min-width:0;border:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent);border-radius:11px;padding:9px clamp(8px,2vw,13px);background:var(--vie-control-layer)}
+.vie-sdk-readouts dt{font-size:12px;line-height:1.35;color:var(--vie-control-muted);overflow-wrap:anywhere}
+.vie-sdk-readouts dd{margin:3px 0 0;color:var(--vie-control-ink);font-size:clamp(17px,3.8vw,22px);line-height:1.22;font-variant-numeric:tabular-nums;font-weight:665;letter-spacing:-.022em;overflow-wrap:anywhere}
 [data-vie-runtime] .vie-question-option{min-height:44px;padding:10px 12px;border-radius:var(--vie-control-radius);font-size:14px;text-align:left}
 [data-vie-runtime] .vie-question-option:disabled{opacity:1}
 [data-vie-runtime] .vie-question-option.is-correct{border-color:var(--vie-secondary);background:color-mix(in srgb,var(--vie-secondary) 12%,var(--vie-bg))}
@@ -50,19 +74,72 @@
 [data-vie-runtime] .vie-question-progress{accent-color:var(--vie-control-primary)}
 .vie-sdk-3d{position:relative;width:100%;max-width:100%;overflow:hidden;border-radius:12px;background:var(--vie-layer,#f4f6fa)}.vie-sdk-3d canvas{display:block;width:100%;height:100%;max-width:100%}
 @media(pointer:coarse){.vie-shell,[data-vie-runtime]{--vie-control-height:44px;--vie-control-compact:44px}}
+
+.vie-assessment {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--vie-control-stroke);
+  border-radius: 14px;
+  color: var(--vie-ink);
+  background: var(--vie-bg);
+  overflow-wrap: anywhere;
+}
+.vie-assessment :is(header, .vie-assessment-actions) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--vie-control-gap);
+}
+.vie-assessment header { justify-content: space-between; }
+.vie-assessment h3 { margin: 0; font-size: 16px; }
+.vie-assessment header span { color: var(--vie-muted); font-size: 13px; }
+.vie-assessment progress { display: block; width: 100%; height: 5px; margin: 12px 0 16px; accent-color: var(--vie-control-primary); }
+.vie-assessment fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.vie-assessment legend { max-width: 100%; padding: 0 0 8px; font-weight: 600; }
+.vie-assessment-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 5px 0;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--vie-control-radius);
+  cursor: pointer;
+}
+.vie-assessment-choice:has(input:checked), .vie-assessment-choice:hover {
+  background: var(--vie-control-layer);
+  border-color: var(--vie-control-stroke);
+}
+.vie-assessment-choice input { flex: none; margin: 0; }
+.vie-assessment-actions { margin-top: 14px; }
+.vie-assessment > button { margin-top: 12px; }
+.vie-assessment-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 12px 0 0; }
+.vie-assessment-metrics div { padding: 8px 4px; border-radius: var(--vie-control-radius); background: var(--vie-control-layer); text-align: center; }
+.vie-assessment-metrics dt { color: var(--vie-muted); font-size: 12px; }
+.vie-assessment-metrics dd { margin: 0; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.vie-assessment-score { margin: 10px 0; }
+.vie-assessment-review { margin: 10px 0; padding: 0; list-style: none; }
+.vie-assessment-review li { border-top: 1px solid var(--vie-control-stroke); }
+.vie-assessment-review summary { cursor: pointer; padding: 9px 0; }
+.vie-assessment-review summary strong { margin-inline-start: 12px; }
+.vie-assessment-review details p { margin: 4px 0 8px; }
+.vie-assessment-draft { display: grid; gap: 6px; margin-top: 12px; }
+.vie-assessment-draft textarea { box-sizing: border-box; width: 100%; resize: vertical; font: inherit; color: inherit; background: var(--vie-bg); }
 @media(max-width:440px){.vie-sdk-transport{gap:6px}.vie-sdk-transport button{flex:1}.vie-sdk-transport input[type=range]{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.vie-shell input[role=switch]::before,[data-vie-runtime] input[role=switch]::before{transition:none}}
 
 /* Parameter tracks stay compact; playback timelines keep their own flex layout. */
 .vie-shell .vie-control{width:100%;max-width:340px;align-self:center}
-.vie-shell .vie-parameter-panel,.vie-shell .vie-general-chart-controls{container:vie-parameters / inline-size;width:100%;min-width:0;margin:8px auto 0}
+.vie-shell .vie-parameter-panel,.vie-shell .vie-general-chart-controls{container:vie-parameters / inline-size;width:100%;min-width:0;margin:3px auto 0}
 .vie-shell .vie-parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;align-items:start;gap:16px 24px;width:100%;max-width:704px;margin-inline:auto}
 .vie-shell .vie-parameter-grid[data-count="1"]{grid-template-columns:minmax(0,340px)}
 .vie-shell .vie-parameter-fields{display:grid;grid-template-columns:minmax(0,240px) 72px;align-items:center;gap:8px;width:100%;min-width:0}
 .vie-shell .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,240px) 72px auto}
 .vie-shell .vie-parameter-fields input[type=range]{max-width:240px;min-width:0}
 .vie-shell .vie-parameter-fields .vie-parameter-number{width:72px;min-width:0;text-align:right;padding-inline:8px}
-.vie-shell .vie-parameter-unit{font-size:12px;color:var(--vie-muted);max-width:48px;overflow-wrap:anywhere}
+.vie-shell .vie-parameter-unit{font-size:12px;line-height:1.2;color:var(--vie-control-muted);max-width:48px;overflow-wrap:anywhere}
 .vie-shell .vie-parameter-more{margin:12px auto 0;max-width:704px}
 .vie-shell .vie-parameter-more summary{width:max-content;max-width:100%;cursor:pointer;color:var(--vie-muted);font-size:12px;padding:6px 0}
 .vie-shell .vie-parameter-more[open]>.vie-parameter-grid{margin-top:10px}
@@ -71,3 +148,22 @@
 .vie-mobile-gallery{width:100%;max-width:100%;min-width:0;padding:16px;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
 .vie-mobile-gallery>header{margin-bottom:16px}.vie-mobile-gallery>header h3{margin:0 0 8px}.vie-mobile-gallery>header p{font-size:13px;color:var(--dsw-alias-text-secondary,#777980)}
 .vie-mobile-gallery select{max-width:100%;min-height:44px;border:1px solid var(--dsw-alias-border-l2,#e7e7e9);border-radius:10px;padding:8px;background:var(--dsw-alias-background-primary,#fff);color:inherit;font:inherit}
+
+/* Guide local controls toward the graph; do not style the Harness composer. */
+.vie-shell :is(.vie-parameter-panel,.vie-general-chart-controls) .vie-control-label{font-weight:650;color:var(--vie-control-ink);line-height:1.35}
+.vie-shell .vie-parameter-panel:not(:only-child){padding-block:11px 8px;border-top:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent)}
+.vie-shell .vie-parameter-fields .vie-parameter-number{font-weight:630;font-size:15px}
+.vie-shell :is(.vie-parameter-fields,.vie-general-chart-controls) input[type=number]:focus-visible,[data-vie-runtime] input[type=number]:focus-visible{border-color:var(--vie-control-primary)}
+.vie-shell :is(.vie-segmented,.vie-flow-modes) button:hover:not(:disabled):not([aria-pressed=true]),[data-vie-runtime] .vie-learn-tabs button:hover:not(:disabled):not([aria-selected=true]){color:var(--vie-control-ink);background:color-mix(in srgb,var(--vie-control-ink) 8%,transparent)}
+.vie-shell :is(.vie-figure-actions,.vie-context-row) button:active:not(:disabled),[data-vie-runtime] button:active:not(:disabled){outline-offset:1px}
+.vie-shell :is(.vie-figure-actions,.vie-context-row) button:focus-visible,[data-vie-runtime] .vie-sdk-transport button:focus-visible{z-index:1}
+.vie-shell .vie-parameter-more summary:focus-visible,.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}
+.vie-sdk-readouts>div[data-vie-tone=primary]{background:var(--vie-control-tint);border-color:color-mix(in srgb,var(--vie-control-primary) 12%,var(--vie-control-stroke))}
+.vie-sdk-readouts>div[data-vie-tone=primary] dd{color:var(--vie-control-primary)}
+.vie-sdk-readouts dd :is(small,.vie-sdk-unit){display:inline-block;margin-inline-start:.25em;font-size:.63em;font-weight:550;letter-spacing:0;color:var(--vie-control-muted)}
+@media(pointer:coarse){[data-vie-runtime] .vie-sdk-transport input[type=range]{height:44px;min-height:44px}}
+@media(forced-colors:active){
+  .vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:auto;accent-color:Highlight}
+  .vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline-color:Highlight}
+  .vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{border-color:Highlight;box-shadow:none}
+}

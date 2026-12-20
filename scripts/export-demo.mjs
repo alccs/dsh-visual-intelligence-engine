@@ -9,6 +9,7 @@ import {flowExample} from './flow-examples.mjs';
 import {examples} from './general-examples.mjs';
 import {changeComparison} from './change-comparison-example.mjs';
 import {learningLesson} from './learning-examples.mjs';
+import {assessmentLesson} from './assessment-examples.mjs';
 import {compactExamples} from './compact-examples.mjs';
 import {linkedMotion} from './visual-examples.mjs';
 import {reactiveWave} from './reactive-examples.mjs';
@@ -27,14 +28,14 @@ const html=`<!doctype html>
 </style></head><body><main><header class="top"><div><div class="brand">VIE ${VERSION} · 交互解释</div><h1>看见关系，动手理解</h1></div><button id="theme" type="button" aria-label="切换深色外观">深色外观</button></header>
 <nav class="topics" aria-label="通用生成示例"></nav><details id="optional-components" class="demo-tools"><summary>可选预制组件示例</summary><nav id="legacy-topics" class="topics" aria-label="可选组件示例"></nav></details><div class="question"><p id="question"></p></div><p class="intro" id="intro"></p><div id="stage"></div><article data-native-explanation id="native-explanation"></article>
 <div class="followup"><label for="draft">继续提问 · 操作后可把当前参数带入这里</label><textarea id="draft" placeholder="试试调整参数，再点击“带参数继续提问”…"></textarea></div>
-<details class="demo-tools"><summary>演示与复核</summary><div class="buttons"><button id="stream" type="button">重放生成过程</button><button id="remount" type="button">重新挂载当前画面</button></div><p>此离线文件使用插件的实际渲染器。重新挂载保留本页内的编辑；刷新页面恢复初始场景。没有联网生成或自动发送。</p><details><summary>查看当前场景定义</summary><pre id="source"></pre></details></details><p class="fine">教学参数与理想模型 · 适用范围见各画面说明</p></main>
+<details class="demo-tools"><summary>演示与复核</summary><div class="buttons"><button id="stream" type="button">重放生成过程</button><button id="remount" type="button">重新挂载当前画面</button></div><p>此离线文件使用插件的实际渲染器。浏览器可用时会保存测验答卷。演示中的生成结果使用本地样例。</p><details><summary>查看当前场景定义</summary><pre id="source"></pre></details></details><p class="fine">教学参数与理想模型 · 适用范围见各画面说明</p></main>
 <!-- React and ReactDOM licenses: ${read('node_modules/react/LICENSE').replace(/--/g,'—')} -->
 <script>${scriptSafe(read('node_modules/react/umd/react.production.min.js'))}</script>
 <script>${scriptSafe(read('node_modules/react-dom/umd/react-dom.production.min.js'))}</script>
 <script>window.__VIE_CHUNKS__=new Map();window.__ModuleLoader__={load:({chunk,factory})=>{if(chunk){__VIE_CHUNKS__.set(chunk,{factory});return;}const require=name=>{if(name==='react')return window.React;throw Error('Unknown import '+name)};require.async=async spec=>{const chunk=__VIE_CHUNKS__.get((spec.startsWith('./')?spec.slice(2):spec));if(!chunk)throw Error('Unknown chunk '+spec);return chunk.exports??=chunk.factory();};window.VIEPlugin=factory(require)}};</script>
 <script>${scriptSafe(read('package/lib/client.three.js'))}</script>
 <script>${scriptSafe(client)}</script>
-<script>window.VIESharedStages=${scriptSafe(JSON.stringify(sharedStageDocument))};window.VIEControlsA=${scriptSafe(JSON.stringify(controlsA))};window.VIESDKExamples=${scriptSafe(JSON.stringify(sdkExamples))};window.VIEWideFlowExample=${scriptSafe(JSON.stringify(wideFlowExample))};window.VIEFlowExample=${scriptSafe(JSON.stringify(flowExample))};window.VIELearningLesson=${scriptSafe(JSON.stringify(learningLesson))};window.VIEExamples=${scriptSafe(JSON.stringify({...examples,changeComparison}))};window.VIECompact=${scriptSafe(JSON.stringify(compactExamples))};window.VIEReactive=${scriptSafe(JSON.stringify(reactiveWave))};window.VIELinkedMotion=${scriptSafe(JSON.stringify(linkedMotion))};window.VIEHistory=${scriptSafe(JSON.stringify(syntheticHistory))};window.VIEProgressiveI2C=${scriptSafe(JSON.stringify(progressiveI2C))};</script><script>${scriptSafe(read('scripts/demo-app.js'))}</script></body></html>`;
+<script>window.VIEAssessmentLesson=${scriptSafe(JSON.stringify(assessmentLesson))};window.VIESharedStages=${scriptSafe(JSON.stringify(sharedStageDocument))};window.VIEControlsA=${scriptSafe(JSON.stringify(controlsA))};window.VIESDKExamples=${scriptSafe(JSON.stringify(sdkExamples))};window.VIEWideFlowExample=${scriptSafe(JSON.stringify(wideFlowExample))};window.VIEFlowExample=${scriptSafe(JSON.stringify(flowExample))};window.VIELearningLesson=${scriptSafe(JSON.stringify(learningLesson))};window.VIEExamples=${scriptSafe(JSON.stringify({...examples,changeComparison}))};window.VIECompact=${scriptSafe(JSON.stringify(compactExamples))};window.VIEReactive=${scriptSafe(JSON.stringify(reactiveWave))};window.VIELinkedMotion=${scriptSafe(JSON.stringify(linkedMotion))};window.VIEHistory=${scriptSafe(JSON.stringify(syntheticHistory))};window.VIEProgressiveI2C=${scriptSafe(JSON.stringify(progressiveI2C))};</script><script>${scriptSafe(read('scripts/demo-app.js'))}</script></body></html>`;
 fs.mkdirSync(path.join(root,'dist'),{recursive:true});
 const file=path.join(root,'dist',("VIE-Interactive-"+VERSION+".html"));
 fs.writeFileSync(file,html);console.log(file+' ('+Buffer.byteLength(html)+' bytes)');

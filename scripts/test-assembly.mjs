@@ -1,4 +1,5 @@
 import {VERSION} from './version-info.mjs';
+import {assessmentLesson} from './assessment-examples.mjs';
 /** Replay through actual Harness Conversation/Chat assembly and grouping source. */
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import assert from 'node:assert/strict';
 import {createRequire,registerHooks} from 'node:module';import {pathToFileURL} from 'node:url';
@@ -21,7 +22,7 @@ const {toolDefinition}=await load('ui-chat/src/client/conversation-nodes/tool.ts
 const {turnProcessDefinition}=await load('ui-chat/src/client/conversation-nodes/turn-process.ts');
 const {messageDefinition}=await load('ui-chat/src/client/conversation-nodes/message.ts');
 const c={TextEncoder,console};c.window={__ModuleLoader__:{load:({factory})=>factory(()=>({}))}};
-vm.runInNewContext(fs.readFileSync(path.join(root,'package/lib/client.js'),'utf8').replace('exports.name=name;','globalThis.probe={createVIETurnDefinition,createVIEProseDefinition,createVIEAnswerDefinition,flow:typeof createVIEFlowDefinition===\'function\'?createVIEFlowDefinition:null};exports.name=name;'),c);
+vm.runInNewContext(fs.readFileSync(path.join(root,'package/lib/client.js'),'utf8').replace('exports.name=name;','globalThis.probe={createVIETurnDefinition,createVIEProseDefinition,registerVIEProseFallback,createVIEAnswerDefinition,documentSceneSource,flow:typeof createVIEFlowDefinition===\'function\'?createVIEFlowDefinition:null};exports.name=name;'),c);
 const events=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/placement-history.json'),'utf8'));
 const definitions=[assistantDefinition,toolDefinition,turnProcessDefinition,messageDefinition,c.probe.createVIEAnswerDefinition(),...(c.probe.flow?[c.probe.flow()]:[])];
 function engine(){return new ConversationNodeAssembler({entries:()=>definitions,fallbackEntry:()=>undefined},{entries:()=>[chatViewDefinition]},{entries:()=>[processGroupDefinition],forTarget:()=>processGroupDefinition});}
@@ -86,6 +87,74 @@ function checkCompleted(a,label){
 const finalLive=engine();finalLive.activateTarget('chat');for(const event of real){finalLive.append({event});finalLive.flush();}checkCompleted(finalLive,'real contact EMF final collapsed view retains each prose segment exactly once');
 const finalCold=engine();finalCold.activateTarget('chat');finalCold.replaceWindow(real.map(event=>({event})),false);finalCold.flush();checkCompleted(finalCold,'cold history final collapsed view uses native Markdown prose in original order');
 const finalPage=engine();finalPage.activateTarget('chat');finalPage.replaceWindow(real.filter(e=>e.seq>=50).map(event=>({event})),true);finalPage.flush();finalPage.prepend(real.filter(e=>e.seq<50).map(event=>({event})),false);finalPage.flush();checkCompleted(finalPage,'prepending real contact EMF history does not duplicate final prose');
+
+const [pastLesson,newLesson]=assessmentLesson;
+const assessmentSource=document=>{
+  c.assessmentDocument=JSON.stringify(document);
+  return vm.runInNewContext('probe.documentSceneSource(JSON.parse(assessmentDocument))',c);
+};
+const quizCall={type:'tool-call',id:'assessment-next',name:'vie_explain',arguments:JSON.stringify({document:newLesson.document})};
+const intro=pastLesson.heading;
+const lessonEvents=[
+  e('turn/start',200,1),e('step/start',201,1),call('assessment-past',202,1),
+  result('assessment-past',203,1,{source:assessmentSource(pastLesson.document)}),e('step/end',204,1),e('step/start',205,2),
+  e('assistant/live-chunk',206,2,{chunk:{type:'text-delta',index:0,text:intro}}),
+  e('assistant/live-chunk',207,2,{chunk:{type:'tool-call-delta',index:1,id:quizCall.id,name:quizCall.name,argumentsDelta:quizCall.arguments}}),
+  {...e('assistant/message',208,2,{message:{role:'assistant',id:'assessment-prose',content:[{type:'text',text:intro},quizCall]}}),surfaceOp:'append'},
+  e('tool/call',209,2,{callId:quizCall.id,name:quizCall.name,arguments:quizCall.arguments}),
+  result(quizCall.id,210,2,{source:assessmentSource(newLesson.document)}),e('step/end',211,2),
+  e('step/start',212,3),prose('答齐后确认交卷。',213,3),e('step/end',214,3),e('turn/end',215,3)
+];
+function checkLesson(assembly,live,label){
+  const snapshot=assembly.get('chat');
+  const nodes=snapshot.order.map(key=>snapshot.nodes.get(key));
+  const spec=nodes.find(node=>node.kind==='turn-process')?.data;
+  const reading=nodes.filter(node=>node.visibility==='visible'&&(live||!processMember(node,spec,true,false,undefined,outside)));
+  const sequence=reading.flatMap(node=>{
+    if(node.kind==='vie-flow-answer')return [node.data.items[0].callId];
+    if(node.kind==='assistant-step'&&node.data.blocks.some(block=>block.kind==='text'&&block.text.includes(intro)))return ['lesson-prose'];
+    return [];
+  });
+  assert.deepEqual(sequence,['assessment-past','lesson-prose','assessment-next'],label);
+  checks.push({name:label,passed:true});
+}
+const liveLesson=engine();liveLesson.activateTarget('chat');
+for(const event of lessonEvents.slice(0,-1)){liveLesson.append({event});liveLesson.flush();}
+checkLesson(liveLesson,true,'live assessment keeps prose before its streamed tool call');
+liveLesson.append({event:lessonEvents.at(-1)});liveLesson.flush();
+checkLesson(liveLesson,false,'closing the lesson does not move or duplicate its prose');
+const coldLesson=engine();coldLesson.activateTarget('chat');
+coldLesson.replaceWindow(lessonEvents.filter(event=>event.type!=='assistant/live-chunk').map(event=>({event})),false);coldLesson.flush();
+checkLesson(coldLesson,false,'durable assessment history keeps review, lesson and quiz order');
+
+// Harness rc.3 preserves native response rows itself once foldedReplies is available.
+const nativeDefinitions=definitions.filter(definition=>definition.kind!=='vie-flow-prose');
+let settingsValue,settingsChanged;
+c.probe.registerVIEProseFallback({
+ uiConversation:{events:{register(definition){
+  nativeDefinitions.push(definition);
+  return ()=>nativeDefinitions.splice(nativeDefinitions.indexOf(definition),1);
+ }}},
+ inject(dependencies,bind){
+  assert.deepEqual(Array.from(dependencies),['configForms']);
+  bind({configForms:{get:()=>({
+   getSnapshot:()=>({value:settingsValue}),
+   subscribe(listener){settingsChanged=listener;return ()=>{};}
+  })},effect:effect=>effect()});
+ }
+});
+assert.ok(nativeDefinitions.some(definition=>definition.kind==='vie-flow-prose'),'legacy export while the setting is unavailable');
+for(const foldedReplies of ['all','final']){
+ settingsValue={foldedReplies};
+ settingsChanged();
+ assert.ok(!nativeDefinitions.some(definition=>definition.kind==='vie-flow-prose'),'native host respects '+foldedReplies+' without VIE copies');
+}
+const nativeReplies=new ConversationNodeAssembler({entries:()=>nativeDefinitions,fallbackEntry:()=>undefined},
+ {entries:()=>[chatViewDefinition]},{entries:()=>[processGroupDefinition],forTarget:()=>processGroupDefinition});
+nativeReplies.activateTarget('chat');
+nativeReplies.replaceWindow(lessonEvents.filter(event=>event.type!=='assistant/live-chunk').map(event=>({event})),false);
+nativeReplies.flush();
+checkLesson(nativeReplies,true,'host that keeps native replies shows each response once, with cards still interleaved');
 hook.deregister();
 fs.writeFileSync(path.join(root,'docs/validation/chat-assembly.json'),JSON.stringify({version:VERSION,engine:'real Harness source ConversationNodeAssembler + ChatSnapshotBuilder + ProcessState',source:vendor,checks:checks.length,results:checks,layout:live,externalModelRequests:0,fullGUI:false},null,2));
 console.log(checks.map(c=>'PASS '+c.name).join('\n'));

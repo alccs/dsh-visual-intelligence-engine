@@ -2,9 +2,28 @@
 .vie-shell{--vie-primary:#4d82d6;--vie-secondary:#149f91;--vie-accent:#d58b16;--vie-warning:#cf6854;--vie-radius:12px;--vie-gap:12px;--vie-blue:var(--vie-primary);--vie-green:var(--vie-secondary);--vie-amber:var(--vie-accent);font-size:14px;line-height:1.6}
 .vie-shell{--vie-muted:#626874}
 :where([data-theme=dark],.dark) .vie-shell{--vie-muted:#aeb8c8}
-.vie-figure-actions{display:flex;flex:0 0 auto;gap:8px;flex-wrap:wrap;justify-content:flex-start;align-items:center;width:100%;min-width:0}.vie-generated-heading{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;flex-wrap:nowrap;padding:16px 14px 10px}.vie-generated-heading h3{min-width:0;max-width:100%;overflow-wrap:anywhere}.vie-figure-actions button{position:static;float:none;flex:0 0 auto;margin:0;min-width:44px;min-height:32px;white-space:nowrap}
+/* Keep the diagram in the reading flow; controls flank its title rather than
+   occupying a full row. The expanded dialog has its own, sticky header. */
+.vie-figure-actions{display:flex;flex:0 1 auto;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:100%;min-width:0;margin-inline-start:auto}
+.vie-generated-heading{flex-direction:row;align-items:center;gap:4px 14px;flex-wrap:wrap;padding:10px 14px 2px}
+.vie-generated-heading h3{flex:1 1 8em;min-width:0;max-width:100%;overflow-wrap:anywhere;font-weight:650;letter-spacing:-.014em}
+.vie-figure-actions button{position:static;float:none;flex:0 0 auto;margin:0;min-width:44px;min-height:32px;white-space:nowrap}
+.vie-body:has(> .vie-native-frame:only-child){padding:0;border:0;background:transparent}
+.vie-body--article:has(> .vie-generated-figure,.vie-native-frame){padding-inline:0}
+.vie-body :is(.vie-generated-figure,.vie-native-frame):not(.vie-figure-expanded){
+  border-color:color-mix(in srgb,var(--vie-stroke) 70%,transparent);
+  background:transparent;
+}
+.vie-body .vie-figure-hint{margin:4px 14px 8px;line-height:1.5}
+.vie-body .vie-figure-hint[data-vie-waiting]{margin:8px 14px 0}
+.vie-body .vie-figure-hint[data-vie-waiting]::before{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;margin-inline-end:7px;border-radius:50%;background:currentColor}
+.vie-shell .vie-figure-expanded .vie-generated-heading h3{flex:none}
+.vie-body .vie-figure-expanded .vie-figure-actions{margin-inline-start:0}
+
 /* Harness-owned windows/panes can expand without setting any VIE expansion class. */
 [data-windows-titlebar] .vie-generated-heading,[data-sidebar-right-panel='fullscreen'] .vie-generated-heading{padding-top:max(16px,var(--dsh-windows-titlebar-height,40px))}
+[data-sidebar-right-panel='fullscreen'] .vie-generated-heading{flex-direction:column;align-items:stretch}
+[data-sidebar-right-panel='fullscreen'] .vie-generated-heading h3{flex:none}
 .vie-figure-viewport{width:100%;overflow:auto;scrollbar-width:none}.vie-figure-viewport::-webkit-scrollbar{display:none}.vie-figure-viewport:focus-visible{outline:2px solid var(--vie-primary)}
 .vie-figure-expanded{position:fixed;inset:max(96px,env(safe-area-inset-top,0px)) 12px 12px;z-index:1200;overflow:auto;background:var(--vie-bg,#fff);box-shadow:0 0 0 100vmax #0008;scrollbar-width:none}
 .vie-figure-expanded .vie-generated-heading{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;background:var(--vie-bg,#fff);padding:16px}
@@ -13,7 +32,7 @@
 .vie-figure-expanded .vie-figure-actions button{position:static;float:none;flex:0 0 auto;max-width:100%;margin:0}
 .vie-figure-expanded::-webkit-scrollbar{display:none}.vie-figure-hint{color:var(--vie-muted);font-size:12px;margin:0 0 8px}
 .vie-native-frame{min-width:0;max-width:100%;border:1px solid var(--vie-stroke);border-radius:var(--vie-radius);background:var(--vie-bg)}
-.vie-native-frame>.vie-generated-heading{padding:10px 12px 4px}
+.vie-native-frame>.vie-generated-heading{padding:8px 12px 0}
 .vie-native-frame>.vie-visual-host{padding:12px;box-sizing:border-box}
 .vie-native-frame .vie-general-chart{border:0}
 [data-windows-titlebar] .vie-native-frame>.vie-generated-heading,[data-sidebar-right-panel='fullscreen'] .vie-native-frame>.vie-generated-heading{padding-top:max(16px,var(--dsh-windows-titlebar-height,40px))}

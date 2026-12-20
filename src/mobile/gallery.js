@@ -3,10 +3,10 @@ const VIE_GALLERY_TARGET='vie-gallery';
 function createVIEGalleryDefinition(){
   const update=(ctx,match)=>{
     const event=match.event,meta=event.data.meta,old=ctx.state;
+    const revision=vieResultRevision(meta);
+    if(old?.revision>revision)return old;
     const valid=meta.valid===true&&event.data.message?.isError!==true&&typeof meta.source==='string'&&new TextEncoder().encode(meta.source).length<=LIMITS.bytes;
     if(!valid)return old?{...old,error:'修订未提交，保留原图。'}:{anchor:event.seq,callId:match.id,title:String(meta.title??'VIE 图解').slice(0,100),source:'',error:'图形参数需要修复。'};
-    const revision=Number.isSafeInteger(meta.revision)?meta.revision:1;
-    if(old?.revision>revision)return old;
     return {anchor:old?.anchor??event.seq,callId:old?.callId??String(meta.anchorCallId??event.data.message?.source?.callId??match.id),title:String(meta.title??'VIE 图解').slice(0,100),source:meta.source,revision,caption:String(meta.caption??'').slice(0,140)};
   };
   return {kind:'vie-gallery-item',target:VIE_GALLERY_TARGET,
@@ -23,7 +23,8 @@ function createVIEGalleryViewDefinition(){
   },isActive:items=>items.length>0};
 }
 function createVIEGallery(React,bridge){
-  const View=makeReactView(React,{VIEStream,SceneStore,evaluate,derivedValue,interpolateText,getSceneStore:(key,source)=>bridge.getStore(key,source)});
+  const View=makeReactView(React,{VIEStream,SceneStore,evaluate,derivedValue,interpolateText,
+    assessments:bridge.assessments,getSceneStore:(key,source)=>bridge.getStore(key,source)});
   const empty=[];
   return function VIEGallery(props){
     const items=props.useConversation(value=>value.views.get(VIE_GALLERY_TARGET)??empty);

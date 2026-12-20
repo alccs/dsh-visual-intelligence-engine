@@ -38,7 +38,7 @@ try{
   set('inputSpeed',1);run('click','[data-scene-action="play"]');
   check('play advances and pause records the current state',`(async()=>{await new Promise(r=>setTimeout(r,160));document.querySelector('[data-scene-action="play"]').click();return VIEDemo.context.experiments.experiment.state.phase>0&&!!document.querySelector('[aria-label="播放动画"]')})()`);
   run('find','role','button','click','--name','带参数继续提问');
-  check('draft insertion contains the actual geartrain inputs',`document.querySelector('#draft').value.includes('geartrain')&&document.querySelector('#draft').value.includes('teeth')`);
+  check('draft insertion contains the actual geartrain inputs',`(()=>{const draft=document.querySelector('#draft').value;return draft.includes('沿用上图「')&&draft.includes('齿轮齿数')&&draft.includes('1 rad/s')&&!draft.includes('"teeth":');})()`);
   run('click','[data-demo-topic="worm"]');run('snapshot','-i');set('starts',4);set('wheelTeeth',60);
   check('worm controls update the ideal reduction and wheel geometry',`VIEDemo.context.experiments.experiment.derived.transmissionRatio===15&&document.querySelectorAll('.vie-scene-readout strong')[2].textContent==='15.00'`);
   run('screenshot','--full',("screenshots/worm-desktop-"+VERSION+".png"));

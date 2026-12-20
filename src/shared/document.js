@@ -1,5 +1,6 @@
 /** Topic-independent document and generated-figure contract. No topic allowlist. */
 /* @include shared/learning.js */
+/* @include shared/assessment.js */
 function documentVisualUnits(document){
   try{document=normalizeLearningDocumentAlias(document);}catch{}
   if(!document||document.controls?.length||isLearningQuestionGroup(document.blocks))return 1;
@@ -88,6 +89,10 @@ function validateDocumentSpec(input){
   const blocks=input.blocks.map((raw,index)=>{try{
     let block=raw;
     if(block?.type==='learning'){
+      if(block.mode==='assessment'){
+        const {type,mode,...assessment}=block;
+        return {type,mode,...validateAssessment(assessment)};
+      }
       const lesson=validateLearningDefinition(block);
       block={type:'figure',title:lesson.title,html:'<div id="vie-lesson"></div>',js:'VIE.mountLearning('+JSON.stringify({...lesson,root:'#vie-lesson'})+');'};
     }
@@ -164,8 +169,8 @@ function documentSceneSource(input){
   for(const [key,expr]of Object.entries(spec.derive??{}))events.push({v:1,op:'state.derive',path:'/derived/'+key,expr});
   if(spec.layout==='grid')events.push({v:1,op:'node.put',id:'document-grid',order:0,type:'Row',props:{}});
   spec.blocks.forEach((block,i)=>{
-    const {type,...data}=block;
-    const nodeType=type==='text'?'Text':type==='figure'?'GenerativeFigure':type==='chart'?'Chart':type==='experiment'?'InteractiveScene':data.kind;
+    const {type,mode,...data}=block;
+    const nodeType=type==='text'?'Text':type==='figure'?'GenerativeFigure':type==='chart'?'Chart':type==='experiment'?'InteractiveScene':type==='learning'?'Assessment':data.kind;
     const props=type==='visual'?data.spec:data;
     events.push({v:1,op:'node.put',id:'block'+(i+1),order:i,...(spec.layout==='grid'?{parent:'document-grid'}:{}),type:nodeType,props});
   });

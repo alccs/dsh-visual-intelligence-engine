@@ -20,7 +20,7 @@ try{
  b.run('wait','iframe[data-vie-ready="true"]');
  pass('connectors attach to transformed geometry rather than copied coordinates',Number(frameRead('attr','[data-vie-primitive=arrow] line','x2'))===295);
  b.enter();b.run('click','[data-vie-action="move"]');b.main();b.frames();
- pass('local control updates anchored line and readout together',Number(frameRead('attr','[data-vie-primitive=arrow] line','x1'))===180&&frameRead('text','.vie-sdk-readouts dd')==='60 px');
+ pass('local control updates anchored line and readout together',Number(frameRead('attr','[data-vie-primitive=arrow] line','x1'))===180&&/^60\s*px$/.test(frameRead('text','.vie-sdk-readouts dd')));
  pass('toolbar exposes state using shared accessible controls',frameRead('attr','[data-vie-action=move]','aria-pressed')==='true');
  for(const width of [1280,390,320]){
   b.run('set','viewport',String(width),'1000');b.frames();

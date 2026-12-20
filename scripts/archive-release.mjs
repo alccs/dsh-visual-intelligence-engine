@@ -32,8 +32,11 @@ export function archiveRelease(root=ROOT,{directory=path.resolve(root,'../releas
   try{
     for(const name of Object.keys(files))fs.copyFileSync(path.join(dist,name),path.join(temp,name),fs.constants.COPYFILE_EXCL);
     const git=args=>{const result=spawnSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true});return result.status===0?result.stdout.trim():null;};
-    const commit=git(['rev-parse','HEAD']),status=git(['status','--porcelain','--untracked-files=no']);
-    const manifest={version,name:metadata.name,createdAt:new Date().toISOString(),gitCommit:commit,sourceDirty:status===null?null:status.length>0,verification:{hash:gate.verificationHash,sourceChecks:gate.sourceChecks??0,nodeTests:gate.nodeTests,browserScripts:gate.browserScripts,hostScripts:gate.hostScripts,scope:gate.scope??'local-full'},files};
+    const commit=git(['rev-parse','HEAD']),tags=git(['tag','--points-at','HEAD']),status=git(['status','--porcelain','--untracked-files=all']);
+    const changed=status===null?null:status.split('\n').filter(Boolean);
+    const baseTag=tags===null?null:(tags.split('\n').map(line=>line.trim()).filter(Boolean)[0]??null);
+    const deliverySource=status===null?'unknown':changed.length===0?'committed':'uncommitted-working-tree';
+    const manifest={version,name:metadata.name,createdAt:new Date().toISOString(),gitCommit:commit,baseTag,workingTreeChangedFiles:changed===null?null:changed.map(line=>line.slice(3)),deliverySource,sourceDirty:changed===null?null:changed.length>0,verification:{hash:gate.verificationHash,sourceChecks:gate.sourceChecks??0,nodeTests:gate.nodeTests,browserScripts:gate.browserScripts,hostScripts:gate.hostScripts,scope:gate.scope??'local-full'},files};
     fs.writeFileSync(path.join(temp,'manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
     fs.renameSync(temp,target);
   }finally{if(path.dirname(temp)===releaseRoot&&fs.existsSync(temp))fs.rmSync(temp,{recursive:true});}

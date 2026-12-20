@@ -11,7 +11,7 @@ const tap=present.length?run(['--test','--test-reporter=tap',...PUBLIC_TESTS]):'
 if(tap&&(!/# fail 0/.test(tap)||!/# skipped 0/.test(tap)))throw Error('Every public test must pass');
 if(!present.length)console.log('Public Git scope: source smoke checks and browser checks; Node regression material is not included.');
 run(['scripts/export-demo.mjs']);const testedHash=verificationHash(root);
-const browsers=['sdk','preview','preview-audit','session-fixes','quality','command-feedback','responsive','controls','render-repair','031','0311','0312','0313','0315'];
+const browsers=['sdk','preview','preview-audit','session-fixes','quality','command-feedback','responsive','controls','render-repair','031','0311','0312','0313','0315','assessment'];
 for(const name of browsers)run(['scripts/browser-'+name+'.mjs']);
 if(verificationHash(root)!==testedHash)throw Error('Sources changed during public verification');
 fs.writeFileSync(path.join(root,'docs/validation/release-gate.json'),JSON.stringify({version:VERSION,scope:present.length?'public-regression':'public-source',passed:true,sourceChecks:sourceCheckCount,nodeTests:Number(tap.match(/# pass (\d+)/)?.[1]??0),browserScripts:browsers.length,hostScripts:0,verificationHash:testedHash,externalModelRequests:0},null,2)+'\n');

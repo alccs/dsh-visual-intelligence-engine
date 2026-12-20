@@ -31,8 +31,13 @@ try{
  const baseline=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/payload-baseline.json'),'utf8'));
  evaluate(`VIEDemo.setSource(VIE.documentSceneSource(${JSON.stringify(baseline)}),'payload-baseline')`);run('snapshot','-i');
  check('free-code payload baseline really executes through the same production renderer',`(async()=>{${frames}return document.querySelector('iframe').dataset.vieReady==='true'&&!document.querySelector('.vie-generated-error')})()`);
- const snapshot=run('snapshot','-i'),slider=Object.entries(snapshot.refs??{}).find(([_,v])=>v.role==='slider'&&v.name==='斜率 k');assert.ok(slider,'baseline slider missing');run('focus','@'+slider[0]);run('press','End');run('snapshot','-i');
- check('payload baseline slider supports the same parameter change',`VIEDemo.context.figures.block1.state.k===3`);
+ const snapshot=run('snapshot','-i'),frame=Object.entries(snapshot.refs??{}).find(([_,v])=>v.role?.toLowerCase()==='iframe');
+ assert.ok(frame,'baseline iframe missing');run('frame','@'+frame[0]);
+ run('wait','#slope');run('click','#slope');run('press','End');
+ const control=run('get','value','#slope');
+ assert.equal(Number(control.value??control),3,'actual sandbox slider receives End');
+ run('frame','main');
+ check('payload baseline slider supports the same parameter change',`(async()=>{for(let n=0;n<80;n++){if(VIEDemo.context.figures.block1.state.k===3)return true;await new Promise(r=>setTimeout(r,25));}return false})()`);
  check('unclosed generated code does not create an executable iframe',`(async()=>{VIEDemo.preview({text:k=>k==='spec'?' {"title":"Incomplete code","blocks":[{"type":"figure","title":"x","html":"<div/>","js":"throw new Error(':undefined,value:()=>undefined,complete:()=>false,closed:()=>false},'incomplete-script');${frames}return document.querySelector('iframe')?.dataset.vieReady==='false'&&!document.querySelector('.vie-generated-error')})()`);
  check('normal examples have no runtime page errors',`!document.querySelector('.vie-generated-error')&&!document.querySelector('.vie-error')`);
  const errors=run('errors').errors??[];assert.equal(errors.length,0,JSON.stringify(errors));

@@ -2,6 +2,8 @@
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {browserDriver} from './browser-driver.mjs';import {sdkExamples} from './sdk-examples.mjs';import {VERSION} from './version-info.mjs';
 const b=browserDriver('0313'),checks=[],layouts=[];
 const pass=(name,ok)=>{assert.ok(ok,name);checks.push(name);console.log('PASS '+name);};
+const box=selector=>{const info=b.run('get','box',selector);return info.box??info;};
+const insideX=(outer,inner)=>Number.isFinite(outer.x)&&Number.isFinite(inner.x)&&inner.width>0&&inner.x>=outer.x-1&&inner.x+inner.width<=outer.x+outer.width+1;
 const rect='[data-vie-primitive="rect"] rect',range='#stage input[type=range][aria-label="宽度"]',number='#stage input[type=number][aria-label="宽度 数值"]';
 const attr=(selector,name)=>{b.enter();const v=b.value(b.run('get','attr',selector,name));b.main();return v;};
 const mount=(document,id)=>{b.ev('VIEDemo.setSource(VIE.documentSceneSource('+JSON.stringify(document)+'),'+JSON.stringify(id)+')');b.run('wait','iframe[data-vie-ready="true"]');b.run('snapshot','-i');b.frames();};
@@ -20,7 +22,9 @@ try{
  pass('real pointer drag updates rectangle and numeric mirror',size>100&&Number(attr(rect,'width'))===size&&b.ev('Number(document.querySelector('+JSON.stringify(number)+').value)')===size);
  b.run('click','.vie-generated-figure .vie-figure-actions button:last-child');b.frames();pass('figure reset restores all associated numeric fields',Number(attr(rect,'width'))===160&&b.ev('document.querySelector('+JSON.stringify(number)+').value')==='160');
  for(const width of [760,390,320]){b.run('set','viewport',String(width),'1200');b.frames();const m=metrics();layouts.push(m);pass('compact controls fit the container at '+width,m.columns===(m.panelWidth<=600?1:2)&&m.below&&m.within&&!m.overflow&&m.ranges.every(w=>w>100&&w<=240));}
- b.run('screenshot','--full',path.join(b.root,'screenshots/parameters-mobile-'+VERSION+'.png'));
+ b.ev('document.querySelector("#stage").scrollIntoView({block:"start"});true');b.ev('(async()=>{await new Promise(r=>setTimeout(r,450));return true})()');b.frames();b.run('wait','iframe[data-vie-ready="true"]');b.enter();b.run('wait','svg.vie-sdk-svg');
+ pass('320 px keeps the area label inside the actual diagram viewport',insideX(box('.vie-sdk-viewport'),box('[data-vie-primitive="label"] text')));
+ b.main();b.run('screenshot','--full',path.join(b.root,'screenshots/parameters-mobile-'+VERSION+'.png'));
  b.run('set','viewport','1080','1200');const single=JSON.parse(JSON.stringify(sdkExamples.parameters));single.controls=single.controls.slice(0,1);delete single.blocks[0].bindings.height;single.blocks[0].state={height:80};mount(single,'single-parameter');
  pass('single parameter is centered instead of spanning the whole card',(()=>{const m=metrics();return m.columns===1&&m.center<2&&m.ranges[0]<=240;})());
  const four=JSON.parse(JSON.stringify(sdkExamples.parameters));four.controls.push({key:'alpha',label:'不透明度',min:.1,max:1,value:1,step:.1},{key:'choice',label:'样式',kind:'select',min:1,max:2,value:1,step:1,options:[{label:'实线',value:1},{label:'虚线',value:2}]});four.blocks[0].bindings={...four.blocks[0].bindings,alpha:'alpha',choice:'choice'};mount(four,'four-parameters');

@@ -8,9 +8,9 @@ Document fields: caption, type, title, controls, derive, layout, blocks
 
 ## learning
 
-Fields: type, title, key, legend, note, stages, quiz, questions, baseHtml, baseMobileHtml, readouts
+Fields: type, title, key, legend, note, stages, quiz, questions, baseHtml, baseMobileHtml, readouts, mode, answers
 
-Shared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Prefer questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises: one card, progress, score, locked answer, next, results and restart. Correct is zero-based. stages:[{label,title?,caption?,html,mobileHtml?}] contains freely drawn SVG/HTML. Optional quiz:{question,options:[{label,feedback}],correct:1}; correct is required and zero-based. Stages, quiz or questions required. Use theme tokens; do not repeat the outer title.
+Shared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. Stages, quiz or questions required. For no-hints or final grading use learning {mode:"assessment",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.
 
 ## graphic
 

@@ -19,20 +19,48 @@ function installGraphicsRuntime(api) {
     const viewport=document.createElement('div');viewport.className='vie-sdk-viewport';viewport.tabIndex=0;viewport.setAttribute('aria-label',options.title??'交互示意图，可横向平移查看');root.append(viewport);
     const el=(tag,attrs={},parent)=>{const node=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))node.setAttribute(k,String(v));parent?.append(node);return node;};
     const svg=el('svg',{viewBox:'0 0 '+width+' '+height,role:'img','aria-label':options.title??'交互示意图',class:'vie-sdk-svg'},viewport);
-    svg.style.width='100%';svg.style.display='block';svg.style.minWidth=Math.min(width,width*12/14)+'px';
+    svg.style.width='100%';svg.style.display='block';svg.style.minWidth='0';
     const defs=el('defs',{},svg),markerId='vie-sdk-arrow-'+(++sequence);
     el('path',{d:'M0 0L7 3.5L0 7Z',fill:'context-stroke'},el('marker',{id:markerId,viewBox:'0 0 7 7',refX:6.5,refY:3.5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'},defs));
     const labels=[],connectors=new Set(),stops=[];let scheduled=0,redrawFrame=0,drawn=false,disposed=false,objectSequence=0;
     const overlap=(a,b)=>a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom+3&&a.bottom>b.top-3;
-    const layout=()=>{if(disposed)return;for(const connector of connectors)connector.refresh();viewport.dataset.viePannable=String(viewport.scrollWidth>viewport.clientWidth+2);const placed=[],box=svg.getBoundingClientRect();let conflicts=0;
-      for(const item of labels){if(!item.node.isConnected)continue;const {x,y}=item;let accepted=false;
+    // Small diagrams should show the entire relation, not a horizontal slice.
+    // Scale geometry and type independently. Dense/transformed diagrams retain
+    // their original pan surface; a failed fit is never allowed to clip labels.
+    const place=(live,fit,minWidth)=>{
+      const targetWidth=fit?'0px':minWidth+'px';
+      if(svg.style.minWidth!==targetWidth)svg.style.minWidth=targetWidth;
+      const placed=[],box=svg.getBoundingClientRect();let conflicts=0;
+      const floor=fit&&box.width?12.15*width/box.width:0;
+      for(const {node} of live){
+        const base=Number(node.getAttribute('font-size'))||14;
+        if(base<floor)node.style.fontSize=floor+'px';
+        else if(node.style.fontSize)node.style.removeProperty('font-size');
+      }
+      for(const item of live){const {x,y}=item;let accepted=false;
         for(const [dx,dy]of [[0,0],[0,-17],[0,17],[22,-17],[-22,-17],[22,17],[-22,17],[0,-34],[0,34]]){
           item.node.setAttribute('x',x+dx);item.node.setAttribute('y',y+dy);const b=item.node.getBoundingClientRect();
           if(b.left>=box.left+2&&b.right<=box.right-2&&b.top>=box.top+2&&b.bottom<=box.bottom-2&&!placed.some(p=>overlap(p,b))){accepted=true;placed.push(b);break;}
         }
         if(!accepted){item.node.setAttribute('x',x);item.node.setAttribute('y',y);placed.push(item.node.getBoundingClientRect());conflicts++;}
       }
-      const minSize=Math.min(14,...labels.filter(l=>l.node.isConnected).map(l=>Number(l.node.getAttribute('font-size'))||14));svg.style.minWidth=Math.min(width,width*12/minSize)+'px';svg.dataset.vieLabelConflicts=String(conflicts);return conflicts;
+      return conflicts;
+    };
+    const layout=()=>{
+      if(disposed)return;
+      for(const connector of connectors)connector.refresh();
+      const live=labels.filter(item=>item.node.isConnected);
+      const minSize=Math.min(14,...live.map(({node})=>Number(node.getAttribute('font-size'))||14));
+      const minWidth=Math.min(width,width*12/minSize);
+      const space=viewport.clientWidth;
+      const fit=space>0&&space<minWidth&&width<=720&&space>=width*.37&&
+        live.length<=6&&svg.childElementCount<=25&&live.every(({node})=>node.parentNode.parentNode===svg);
+      let conflicts=place(live,fit,minWidth);
+      if(fit&&conflicts)conflicts=place(live,false,minWidth);
+      viewport.dataset.viePannable=String(viewport.scrollWidth>space+2);
+      svg.dataset.vieCompact=String(fit&&!conflicts);
+      svg.dataset.vieLabelConflicts=String(conflicts);
+      return conflicts;
     };
     const schedule=()=>{if(disposed||scheduled)return;scheduled=requestAnimationFrame(()=>{scheduled=0;layout();});};
     const observer=new ResizeObserver(schedule);observer.observe(viewport);
@@ -120,7 +148,7 @@ function installGraphicsRuntime(api) {
     const request=()=>{if(!frame&&wanted&&!disposed&&api.visible)frame=requestAnimationFrame(tick);};
     const tick=now=>{frame=0;if(disposed||!wanted||!api.visible){last=null;return;}const delta=last===null?0:Math.min(100,Math.max(0,now-last));last=now;elapsed+=delta;if(options.loop===false&&elapsed>=duration){elapsed=duration;wanted=false;}render(delta);request();};
     const controller={play(){if(disposed)return;wanted=true;last=null;sync();persist(true);request();},pause(){wanted=false;cancel();sync();persist(true);},reset(){wanted=false;elapsed=0;cancel();render(0);},step(ms=duration/24){wanted=false;cancel();elapsed=Math.max(0,elapsed+number(ms));if(options.loop===false)elapsed=Math.min(duration,elapsed);render(0);},snapshot};
-    if(options.controls!==false){const host=rootOf(options.root),wrap=document.createElement('div');wrap.className='vie-sdk-transport';const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);wrap.append(b);return b;};const play=button('播放',()=>wanted?controller.pause():controller.play());button('单步',()=>controller.step());button('复位',()=>controller.reset());const range=document.createElement('input');range.type='range';range.min='0';range.max='100';range.step='.1';range.value='0';range.setAttribute('aria-label','动画进度');range.addEventListener('input',()=>{wanted=false;cancel();elapsed=Number(range.value)*duration/100;render(0);});wrap.append(range);host.append(wrap);transport={wrap,play,range};}
+    if(options.controls!==false){const host=rootOf(options.root),wrap=document.createElement('div');wrap.className='vie-sdk-transport';wrap.dataset.vieClock='true';const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);wrap.append(b);return b;};const play=button('播放',()=>wanted?controller.pause():controller.play());play.dataset.vieButton='primary';button('单步',()=>controller.step());button('复位',()=>controller.reset()).title='暂停动画并回到起点，保留其他参数';const range=document.createElement('input');range.type='range';range.min='0';range.max='100';range.step='.1';range.value='0';range.setAttribute('aria-label','动画进度');range.addEventListener('input',()=>{wanted=false;cancel();elapsed=Number(range.value)*duration/100;render(0);});wrap.append(range);host.append(wrap);transport={wrap,play,range};}
     const stop=listen('vie:visibilitychange',()=>{cancel();request();});
     controller.dispose=ownDispose(()=>{disposed=true;wanted=false;cancel();stop();transport?.wrap.remove();});render(0);request();return controller;
   };

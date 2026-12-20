@@ -14,8 +14,20 @@ function installFigureUI(api){
   readouts(options={}){
    const items=itemsOf(options.items,24),root=rootOf(options.root),element=document.createElement('dl'),rows=new Map();let disposed=false;
    element.className='vie-sdk-readouts';element.setAttribute('aria-label',text(options.label??'当前读数'));
-   const set=(id,patch={})=>{const row=rows.get(id);if(!row)throw Error('VIE.ui.readouts: unknown item');row.config={...row.config,...patch};row.label.textContent=text(row.config.label??id);const value=typeof row.config.value==='function'?row.config.value(api.state):row.config.value;row.value.textContent=text(value??'—')+(row.config.unit?' '+text(row.config.unit):'');};
-   for(const item of items){const wrap=document.createElement('div'),label=document.createElement('dt'),value=document.createElement('dd');wrap.append(label,value);element.append(wrap);rows.set(item.id,{config:{...item},label,value});}
+   const set=(id,patch={})=>{
+    const row=rows.get(id);if(!row)throw Error('VIE.ui.readouts: unknown item');row.config={...row.config,...patch};
+    row.label.textContent=text(row.config.label??id);
+    const value=typeof row.config.value==='function'?row.config.value(api.state):row.config.value;
+    row.number.textContent=text(value??'—');
+    row.unit.textContent=row.config.unit?' '+text(row.config.unit):'';row.unit.hidden=!row.config.unit;
+    if(row.config.primary===true)row.wrap.dataset.vieTone='primary';else delete row.wrap.dataset.vieTone;
+   };
+   for(const item of items){
+    const wrap=document.createElement('div'),label=document.createElement('dt'),value=document.createElement('dd');
+    const number=document.createElement('span'),unit=document.createElement('small');
+    number.className='vie-sdk-readout-value';unit.className='vie-sdk-readout-unit';
+    value.append(number,unit);wrap.append(label,value);element.append(wrap);rows.set(item.id,{config:{...item},label,number,unit,wrap});
+   }
    const draw=()=>{if(disposed)return;try{for(const id of rows.keys())set(id);}catch(error){api.reportError(error);}};
    root.append(element);draw();const stop=api.onState(draw,{immediate:false});const dispose=api.onDispose(()=>{disposed=true;stop();rows.clear();element.remove();});return {element,set,dispose};
   }

@@ -189,6 +189,7 @@ const LIMITS = Object.freeze({bytes: 262144, line: 65536, events: 300, nodes: 80
  * meaningful renderer/runtime consumer before it can be listed here. */
 const COMPONENT_CATALOG=Object.freeze({
   Chart:{props:['title','x','y','series','controls','inputs','regions','note'],description:'General formula/data chart with local controls and region fills; no generated code required'},
+  Assessment:{props:['title','questions','answers'],description:'Deferred question set or scored answer sheet using validated question and answer data'},
   GenerativeFigure:{props:['title','html','css','js','height','state','bindings','preview'],description:'Topic-independent generated HTML/CSS/JS, isolated iframe; SVG/Canvas/WebGL and custom interaction, not bound to experiment templates'},
   Column:{props:[],description:'Vertical layout'}, Row:{props:['role'],description:'Horizontal layout; role parameters groups compact controls below a graphic'},
   Split:{props:['ratio'],description:'Responsive text / visual split layout'},
@@ -276,6 +277,7 @@ function validateEvent(event) {
   if(!ALLOWED.has(type)) error('Unsupported component: '+type);
   const props=shared(event.props??{});
   if(type==='Chart')return {v:1,op:'node.put',id:id(event.id),type,props:validateChartSpec(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
+  if(type==='Assessment')return {v:1,op:'node.put',id:id(event.id),type,props:validateAssessment(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='GenerativeFigure')return {v:1,op:'node.put',id:id(event.id),type,props:validateFigureDefinition(props,true),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='InteractiveScene'){
     return {v:1,op:'node.put',id:id(event.id),type,props:validateExperimentSpec(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};

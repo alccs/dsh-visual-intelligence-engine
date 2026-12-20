@@ -18,6 +18,16 @@ export async function sourceChecks(root){
  check('unused controls return a structured advisory',()=>{assert.equal(unused.meta.valid,true,unused.note);assert.equal(unused.meta.warnings?.[0]?.code,'VIE_UNUSED_CONTROL');assert.equal(unused.meta.warnings[0].path,'controls[0]');});
  check('dsh-go receives a bounded chart while WebUI keeps its source',()=>{const meta=h.tool.output.presentationMeta({},unused);assert.equal(meta.source,unused.meta.source);assert.equal(meta['dsh-go/view'].children[0].type,'chart');assert.ok(Buffer.byteLength(JSON.stringify(meta['dsh-go/view']))<=8192);});
  check('native mode declaration is optional for desktop dependencies',()=>{assert.equal(pkg.dshGo.v,1);assert.ok(pkg.dshGo.contributes.panels.some(p=>p.id==='vie-modes'));assert.ok(!pkg.peerDependencies['@dsh-go/plugin-kit']);});
+ const assessment=await run({blocks:[{type:'learning',mode:'assessment',title:'测验',questions:[
+   {question:'1 + 1 等于多少？',options:[{label:'2'},{label:'3'},{label:'不知道'}],correct:0,unknown:2}
+ ]}]});
+ check('deferred questions have a native view and a bounded mobile preview',()=>{
+   assert.equal(assessment.meta.valid,true,assessment.note);
+   const card=assessment.meta.source.trim().split('\n').map(JSON.parse).find(node=>node.type==='Assessment');
+   assert.ok(card);
+   assert.equal(card.props.answers,undefined);
+   assert.equal(assessment.meta['dsh-go/view'].children[0].label,'测验题数');
+ });
  const invalid=await run({blocks:[{type:'figure',html:'<svg/>',js:'const = ;'}]});
  check('script syntax failure is not reported as rendering success',()=>{assert.equal(invalid.meta.valid,false);assert.equal(invalid.meta.errorCode,'VIE_SCRIPT_SYNTAX');assert.equal(invalid.meta.source,'');});
  return checks;

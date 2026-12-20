@@ -1,18 +1,55 @@
 /** One chronological Chat node per logical visual, alongside native assistant prose. */
 const VIE_FLOW_KIND='vie-flow-answer';
+/** Harness with a foldedReplies setting already owns intermediate reply visibility. */
+function registerVIEProseFallback(ctx){
+  const register=()=>ctx.uiConversation.events.register(createVIEProseDefinition());
+  let disposeFallback=register();
+  ctx.inject?.(['configForms'],scope=>{
+    const settings=scope.configForms.get('ui-chat');
+    return scope.effect(()=>{
+      const sync=()=>{
+        const replies=settings.getSnapshot().value?.foldedReplies;
+        if(replies==='all'||replies==='final'){
+          disposeFallback?.();
+          disposeFallback=null;
+        }else if(!disposeFallback)disposeFallback=register();
+      };
+      const unsubscribe=settings.subscribe(sync);
+      sync();
+      return ()=>unsubscribe();
+    });
+  });
+}
 /** Publish only public prose outside the completed-process disclosure.
  * Reuse Harness's assistant-step renderer (Markdown/math/links), never VIE text.
  * Original events remain intact in the diagnostic process transcript.
  */
 function createVIEProseDefinition(){
+  function update(context,match){
+    const state=context.state??{};
+    const event=match.event;
+    if(event.type==='llm/retry')return {};
+    if(event.type==='assistant/live-chunk')return {...state,firstText:state.firstText??event.seq};
+    return {...state,settled:event.seq};
+  }
   return {kind:'vie-flow-prose',target:'chat',
-    match(event){return event.type==='assistant/message'&&Number.isSafeInteger(event.data?.turn)&&Number.isSafeInteger(event.data?.step)?{id:event.data.turn+':'+event.data.step,role:'start'}:null;},
-    start(_ctx,match){return {seq:match.event.seq};},
-    update(_ctx,match){return {seq:match.event.seq};},
-    publication:()=> 'immediate',
+    match(event){
+      if(!Number.isSafeInteger(event.data?.turn)||!Number.isSafeInteger(event.data?.step))return null;
+      const chunk=event.data.chunk;
+      if(event.type==='assistant/message'||event.type==='llm/retry'||
+        event.type==='assistant/live-chunk'&&chunk?.type==='text-delta'&&chunk.text?.trim()){
+        return {id:event.data.turn+':'+event.data.step,role:'start'};
+      }
+      return null;
+    },
+    start(context,match){return update({...context,state:undefined},match);},update,
+    publication:match=>match.event.type==='assistant/live-chunk'?'animation-frame':'immediate',
     buildViewNode(context){
       const loc=context.start?.location??context.matches[0]?.location,turn=loc?.turn;
       const hidden=()=>context.current?.get('chat')?{...context.current.get('chat'),visibility:'hidden'}:null;
+      // The native response is visible while the turn runs. Its replacement for
+      // collapsed history keeps the first text anchor, even if a later tool
+      // call streamed before the enclosing assistant message settled.
       if(loc?.kind!=='step'||turn?.status!=='closed')return hidden();
       if(turn.data?.get(VIE_TURN_KIND)?.flow!==true)return hidden();
       const data=loc.step.data.get('assistant-step');
@@ -23,7 +60,9 @@ function createVIEProseDefinition(){
       if(!answer&&turn.steps.at(-1)?.step===data.step&&!data.blocks.some(b=>b.kind==='tool-call'))return hidden();
       const blocks=data.blocks.filter(b=>b.kind==='text'&&b.text?.trim());
       if(!blocks.length)return hidden();
-      return {key:context.key,id:context.id,kind:'assistant-step',target:'chat',anchorSeq:context.state.seq-0.02,location:loc,groupTree:'turn',visibility:'visible',data:{...data,blocks}};
+      const seq=context.state?.firstText??context.state?.settled;
+      if(seq===undefined)return hidden();
+      return {key:context.key,id:context.id,kind:'assistant-step',target:'chat',anchorSeq:Math.max(0,seq-0.02),location:loc,groupTree:'turn',visibility:'visible',data:{...data,blocks}};
     }
   };
 }
@@ -49,10 +88,12 @@ function createVIEFlowDefinition(){
     const s=old?{...old}:{anchor:event.seq,callId:call.id,raw:'',name:call.name,decoder:new IncrementalToolArguments({fields:['source','spec','document','kind','preset','placement','query','templateId','parameters','visualId','changes']}),preview:new DocumentPreview(),item:null};
     if(call.result){
       const meta=event.data.meta,latestCallId=String(event.data.message?.source?.callId??call.id);
+      const revision=vieResultRevision(meta);
+      if(s.item?.revision>revision)return s;
       if(effectiveVIEPlacement(meta)!=='flow'){s.item=null;return s;}
       const valid=meta.valid===true&&event.data.message?.isError!==true&&typeof meta.source==='string'&&new TextEncoder().encode(meta.source).length<=LIMITS.bytes;
       if(!valid&&s.item?.source&&!s.item.pending){s.item={...s.item,latestCallId,repairError:String(meta.error??'修订失败').slice(0,500)};return s;}
-      s.item={callId:s.callId,latestCallId,visualId:meta.visualId,source:valid?meta.source:'',title:String(meta.title??'交互解释').slice(0,120),caption:String(meta.caption??'').slice(0,140),pending:false,...valid?{}:{error:String(meta.error??meta.errors?.[0]??'图解校验失败').slice(0,500)}};
+      s.item={callId:s.callId,latestCallId,visualId:meta.visualId,source:valid?meta.source:'',title:String(meta.title??'交互解释').slice(0,120),caption:String(meta.caption??'').slice(0,140),pending:false,...valid?{revision}:{error:String(meta.error??meta.errors?.[0]??'图解校验失败').slice(0,500)}};
       return s;
     }
     s.name=call.name??s.name;if(!VIE_TOOL_NAMES.has(s.name))return s;
@@ -62,7 +103,7 @@ function createVIEFlowDefinition(){
     if(fields.placement&&fields.placement!=='flow'||fields.visualId||fields.changes){s.item=null;return s;}
     const source=sourceFromArguments(fields,s.preview);
     // An echoed completed call must not overwrite a terminal validated result.
-    if(!s.item||s.item.pending)s.item={callId:s.callId,source,title:s.preview.title??'交互解释',pending:true};
+    if(!s.item||s.item.pending)s.item={callId:s.callId,source,title:s.preview.title??'交互解释',pending:true,waitingQuestions:s.preview.waitingQuestions};
     return s;
   }
   return {kind:VIE_FLOW_KIND,target:'chat',

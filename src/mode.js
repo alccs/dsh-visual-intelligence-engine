@@ -23,7 +23,7 @@ function createVIEMode(defaultMode='auto',snapshot={},persist=()=>{}){
     subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},
     get:agent=>sessions.get(typeof agent==='string'?agent:agent?.session?.id)??global,
     snapshot:()=>({global,sessions:Object.fromEntries(sessions)}),
-    set(mode,sessionId){if(!VIE_MODES.includes(mode)||sessionId!==undefined&&(typeof sessionId!=='string'||!sessionId||sessionId.length>200))throw Error('Use auto, on, study or off with a valid session');const before=new Map(sessions),prior=global;try{if(sessionId){sessions.delete(sessionId);sessions.set(sessionId,mode);while(sessions.size>256)sessions.delete(sessions.keys().next().value);}else global=mode;persist({global,sessions:Object.fromEntries(sessions)});}catch(error){global=prior;sessions.clear();for(const [id,value]of before)sessions.set(id,value);throw error;}for(const fn of listeners)try{fn();}catch{}}
+    set(mode,sessionId){if(!VIE_MODES.includes(mode)||sessionId!==undefined&&(typeof sessionId!=='string'||!sessionId||sessionId.length>200))throw Error('Use auto, on, study or off with a valid session');const before=new Map(sessions),prior=global;try{if(sessionId){sessions.delete(sessionId);sessions.set(sessionId,mode);while(sessions.size>256)sessions.delete(sessions.keys().next().value);}else global=mode;persist({global,sessions:Object.fromEntries(sessions)});}catch(error){global=prior;sessions.clear();for(const [id,value]of before)sessions.set(id,value);try{persist({global:prior,sessions:Object.fromEntries(before)});}catch{}throw error;}for(const fn of listeners)try{fn();}catch{}}
   };
 }
 async function installVIESessionMode(ctx,defaultMode='auto',feedback){
@@ -48,7 +48,12 @@ async function installVIESessionMode(ctx,defaultMode='auto',feedback){
     const {z}=await import('zod');
     ctx.inject?.(['sessionProjections','commands'],scope=>scope.sessionProjections.register({key:'dsh-vie:mode',stateVersion:2,stateSchema:z.object({sessionId:z.string(),pending:z.boolean(),status:z.string()}),init:header=>({sessionId:header.id,pending:false,status:''}),apply:(state,event)=>{
     if(event.type==='command/run'&&event.data?.name==='vie'&&event.data.args?.trim().startsWith('__render ')){try{const r=JSON.parse(event.data.args.trim().slice(9));return {...state,status:r.status==='error'?'图形运行需要修复':r.status==='ready'?'主图已就绪':state.status};}catch{return state;}}
-    if(event.type==='user/message'&&visualIntent(event.data?.message??event.data).active&&mode.get(state.sessionId)!=='off')return {...state,status:'正在准备主图…'};
+    if(event.type==='user/message'){
+      const message=event.data?.message??event.data,intent=visualIntent(message),setting=mode.get(state.sessionId);
+      const userText=(message.content??[]).find(part=>part.type==='text')?.text??'';
+      const show=intent.active&&setting!=='off'&&!(setting==='auto'&&intent.presentation==='definition')&&!/(?:^|\n)[ \t]*(?:沿用上图|基于上图|根据上图的当前参数)[「（(:：\s]/.test(userText.trim());
+      return {...state,status:show?'正在准备主图…':''};
+    }
     if(event.type==='tool/call'&&VIE_NAMES.has(event.data?.name))return {...state,status:'正在绘制…'};
     if(event.type==='tool/result'&&event.data?.meta?.kind==='vie')return {...state,status:event.data.meta.valid?'图形已提交':'图形参数需要修复'};
     if(event.type==='turn/end')return {...state,status:event.data?.reason?.reason?.kind==='hook'&&event.data.reason.reason.reason?.includes('VIE_REQUEST_TIMEOUT')?'出图请求超时，已停止；可降低推理档位重试。':''};
