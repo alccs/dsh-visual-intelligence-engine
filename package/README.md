@@ -1,4 +1,4 @@
-# dsh-Visual-Interactive-Engine 0.33.1
+# dsh-Visual-Interactive-Engine 0.33.2
 
 通用可视化与本地交互，图文结合可视化交互。
 

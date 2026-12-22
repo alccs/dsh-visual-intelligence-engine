@@ -129,7 +129,7 @@ dsh plugin --profile web add dsh-visual-interactive-engine
 dsh plugin --profile web add "<下载路径>/dsh-visual-interactive-engine-X.Y.Z.tgz"
 ```
 
-重启承载 Web UI 的 Harness 进程。支持 DSH 0.2（≥0.2.1-rc.2）和 DSH 0.3（≥0.3.0-rc.3）。Node.js 版本须满足宿主要求；通过 npm 运行 DSH 0.3.0-rc.3 时，使用 24.22.3 及以上的 24.x，或 26.13.1 及以上。
+重启承载 Web UI 的 Harness 进程。支持 DSH ≥0.2.1-rc.2（不设上限版本限制）。Node.js 版本须满足宿主要求；通过 npm 运行 DSH 0.3.0-rc.3 及以上时，使用 24.22.3 及以上的 24.x，或 26.13.1 及以上。
 
 安装详情与排障见 [安装指南](INSTALL.md)，安装包校验值见 各版本 Release 附件中的 SHA256SUMS.txt。
 
