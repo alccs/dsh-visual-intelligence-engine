@@ -38,7 +38,9 @@ try{
  pass('theme change redraws without losing shared parameters',Number(attr('#draws','data-count'))>count&&width()===state.size);
  b.ev('VIEDemo.remount()');b.run('wait','iframe[data-vie-ready="true"]');
  pass('remount restores geometry from the saved shared state',width()===state.size&&center()===40+state.size/2);
- b.run('click','.vie-generated-figure .vie-figure-actions button:last-child');b.frames();
+  pass('collapsed figure hides redundant reset',b.ev('document.querySelector(".vie-generated-figure > header .vie-figure-actions").children.length===1'));
+ b.run('click','.vie-generated-figure > header button[aria-expanded="false"]');b.frames();
+ b.run('click','.vie-figure-expanded > header button[title="恢复整幅图的初始状态"]');b.run('wait','iframe[data-vie-ready="true"]');b.run('click','.vie-figure-expanded > header button[aria-expanded="true"]');b.frames();b.frames();
  pass('reset returns controls, rectangle and derived center to initial values',width()===80&&center()===80&&b.ev('Number(document.querySelector("#stage input[type=range]").value)')===80);
  click('#redraw');pass('explicit redraw clears old objects and keeps current geometry',width()===80&&(html('#plot').match(/data-vie-primitive=/g)??[]).length===4);
  const beforeDispose=Number(attr('#draws','data-count'));click('#dispose');b.run('focus','#stage input[type=range]');b.run('press','End');b.frames();click('#redraw');

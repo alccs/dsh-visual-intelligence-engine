@@ -3,9 +3,11 @@ function layoutFlow(spec){
   const nodes=spec.nodes,byId=new Map(nodes.map((n,i)=>[n.id,i])),next=new Map(nodes.map(n=>[n.id,[]]));
   for(const e of spec.edges)next.get(e.from).push(e.to);
   let tick=0;const indices=new Map(),low=new Map(),stack=[],active=new Set(),components=[];
-  function visit(id){indices.set(id,tick);low.set(id,tick++);stack.push(id);active.add(id);for(const to of next.get(id)){if(!indices.has(to)){visit(to);low.set(id,Math.min(low.get(id),low.get(to)));}else if(active.has(to))low.set(id,Math.min(low.get(id),indices.get(to)));}if(low.get(id)===indices.get(id)){const part=[];let x;do{x=stack.pop();active.delete(x);part.push(x);}while(x!==id);components.push(part.sort((a,b)=>byId.get(a)-byId.get(b)));}}
+  function visit(id){indices.set(id,tick);low.set(id,tick++);stack.push(id);active.add(id);for(const to of next.get(id)){if(!indices.has(to)){visit(to);low.set(id,Math.min(low.get(id),low.get(to)));}else if(active.has(to))low.set(id,Math.min(low.get(id),indices.get(to)));}if(low.get(id)===indices.get(id)){const part=[];let x;do{x=stack.pop();active.delete(x);part.push(x);}while(x!==id);components.push(part);}}
   nodes.forEach(n=>{if(!indices.has(n.id))visit(n.id);});
-  const group=new Map();components.forEach((c,i)=>c.forEach(id=>group.set(id,i)));
+  // Inside a cycle follow the declared traversal, so shuffled nodes don't turn
+  // forward transitions into extra returns. A root still starts at its first node.
+  const group=new Map();components.forEach((c,i)=>c.sort((a,b)=>indices.get(a)-indices.get(b)).forEach(id=>group.set(id,i)));
   const outgoing=components.map(()=>new Set()),incoming=components.map(()=>0),base=components.map(()=>0);
   for(const e of spec.edges){const a=group.get(e.from),b=group.get(e.to);if(a!==b&&!outgoing[a].has(b)){outgoing[a].add(b);incoming[b]++;}}
   const roots=components.filter((_,i)=>incoming[i]===0).map(c=>c[0]).sort((a,b)=>byId.get(a)-byId.get(b));
@@ -25,7 +27,12 @@ function validateFlowState(spec,input){
 }
 /** Freeze the mode default into durable results; explicit per-figure choice wins. */
 function flowPresentationSource(source,mode){
-  return source.split('\n').map(line=>{if(!line.trim())return line;const e=JSON.parse(line);if(e.op==='node.put'&&e.type==='Flow'&&e.props?.presentation===undefined)e.props={...e.props,presentation:mode==='study'?'guided':'overview'};return JSON.stringify(e);}).join('\n');
+  const lines=source.split('\n').map(line=>line.trim()?JSON.parse(line):line);
+  const hasProse=mode==='study'&&lines.some(e=>e?.op==='node.put'&&e.type==='Text'&&typeof e.props?.body==='string'&&e.props.body.trim());
+  return lines.map(e=>{if(typeof e==='string')return e;if(mode==='study'&&(e.op==='surface.begin'||e.op==='surface.end')){
+    if(e.id==='article-scene')e.id='study-article-scene';
+    else if(e.id==='document-scene'&&hasProse)e.id='study-document-scene';
+  }if(e.op==='node.put'&&e.type==='Flow'&&e.props?.presentation===undefined)e.props={...e.props,presentation:mode==='study'?'guided':'overview'};return JSON.stringify(e);}).join('\n');
 }
 /** Wide classification trees can reflow as nested groups; never duplicate DAG merges or flatten cycles. */
 function wideFlowTree(spec){

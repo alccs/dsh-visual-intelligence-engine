@@ -1,0 +1,54 @@
+/** Independent numerical learning regression: source validation and Chrome DOM. */
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {pathToFileURL} from 'node:url';
+import {browserDriver} from './browser-driver.mjs';
+const root=path.resolve(import.meta.dirname,'..'),out=path.join(root,'.validation'),checks=[];
+const source=fs.readFileSync(path.join(root,'src/shared/learning.js'),'utf8'),view=fs.readFileSync(path.join(root,'src/view/learning.js'),'utf8');
+const {validateLearningDefinition:validate,gradeNumericExercise:grade,parseNumericAnswer:parse}=new Function(source+';return {validateLearningDefinition,gradeNumericExercise,parseNumericAnswer};')();
+const pass=(name,value)=>{assert.ok(value,name);checks.push(name);console.log('PASS '+name)};
+const numeric={question:'请填写三项的数值',fields:[{label:'相位',answer:-60,unit:'°'},{label:'零相位',answer:0,unit:'°'},{label:'电压',answer:1,unit:'V',tolerance:.1}],explanation:'相位注意正负号，电压允许 0.1 V 误差。'};
+const lesson={type:'learning',title:'数值练习',numeric};
+const parsed=validate(lesson);pass('numeric schema normalizes default tolerance and preserves exact zero',parsed.numeric.fields[0].tolerance===0&&parsed.numeric.fields[1].answer===0);
+pass('legacy scored choices retain zero-based answer',validate({questions:[{question:'Which?',options:[{label:'A'},{label:'B'}],correct:0}]}).questions[0].correct===0);
+pass('legacy stage-only lesson remains supported',validate({stages:[{label:'one',html:'<svg></svg>'}]}).stages.length===1);
+for(const [name,extra] of [['quiz',{quiz:{question:'Q',options:[{label:'A'},{label:'B'}],correct:0}}],['questions',{questions:[{question:'Q',options:[{label:'A'},{label:'B'}],correct:1}]}],['stages',{stages:[{html:'<svg></svg>'}]}]]){let bad=false;try{validate({...lesson,...extra})}catch{bad=true}pass('numeric cannot be mixed with '+name,bad)}
+for(const f of [{label:'a',answer:NaN},{label:'a',answer:1,tolerance:-1},{label:'',answer:0},{label:'a',answer:'2'},{label:'a',answer:2,extra:true}])assert.throws(()=>validate({numeric:{question:'Q',fields:[f]}}));pass('invalid numeric fields rejected',true);
+for(const s of ['-60','−60','－６０'])pass('accepted negative '+s,parse(s)===-60);
+pass('zero and signed zero accepted',parse('0')===0&&parse('-0')===0&&parse('0E-9999')===0);
+pass('engineering decimals/exponents allowed',parse('.5e-6')===5e-7);
+pass('reject blank, sign-only, infinity, arithmetic, unit text, overflow, underflow', ['','-','NaN','Infinity','2+3','−60°','1E99','1E-9999','1 2','1,2'].every(value=>parse(value)===null));
+pass('blank differs from zero and makes whole submission incomplete',grade(parsed.numeric,['−60','','1'])===null);
+pass('tolerance boundary inclusive',grade(parsed.numeric,['−60','0','1.1']).every(x=>x.correct)&&grade(parsed.numeric,['−60','0','0.9']).every(x=>x.correct));
+pass('sign and outside tolerance graded incorrectly',!grade(parsed.numeric,['60','0','1.10001'])[0].correct&&!grade(parsed.numeric,['−60','0','1.10001'])[2].correct);
+const js=source+'\n'+view+'\nwindow.VIE={state:{},setState(v){this.state=v;window.dispatchEvent(new CustomEvent("vie:statechange"))}};const lesson='+JSON.stringify(lesson)+';let current;window.remount=(next=lesson)=>{current?.dispose();current=mountLearning({...next,root:"#stage"})};window.remount();';
+const file=path.join(out,'numeric-exercise-source.html');fs.writeFileSync(file,'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{font:14px/1.6 system-ui,sans-serif;margin:12px;--vie-bg:#fff;--vie-ink:#222;--vie-layer:#f5f5f5;--vie-stroke:#d9d9d9;--vie-muted:#626874;--vie-primary:#346cc2}#stage{max-width:720px;margin:auto}button{font:inherit;padding:4px 12px;border:1px solid var(--vie-stroke);border-radius:9px;background:var(--vie-bg)}</style><main id="stage"></main><script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>','utf8');
+let b,report={};
+try{
+ b=browserDriver('numeric-regression');b.run('--executable-path',process.env.VIE_CHROME??'C:/Program Files/Google/Chrome/Application/chrome.exe','--allow-file-access','open',pathToFileURL(file).href);
+ b.run('set','viewport','390','900');
+ b.run('wait','.vie-numeric-input');
+ const snap=()=>b.ev('(()=>{const f=document.querySelector("form");return {values:[...f.querySelectorAll("input")].map(i=>i.value),disabled:f.querySelector(".vie-numeric-check").disabled,body:f.innerText,results:[...f.querySelectorAll(".vie-numeric-result")].map(n=>({hidden:n.hidden,text:n.textContent})),explain:f.querySelector(".vie-numeric-explanation").hidden,scroll:document.documentElement.scrollWidth,width:innerWidth}})()');
+ const nth=n=>'.vie-numeric-row:nth-of-type('+n+') input';
+ const fill=(i,v)=>b.run('fill',nth(i),v);
+ let s=snap();pass('all blank, button disabled, answers/feedback not exposed',s.disabled&&s.values.every(x=>x==='')&&s.results.every(x=>x.hidden&&!x.text)&&s.explain&&!s.body.includes('-60'));
+ b.ev('document.querySelector("form").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));true');
+ pass('forced submit while blank does not reveal answers',snap().results.every(x=>x.hidden&&!x.text));
+ fill(1,'60');b.ev('VIE.setState({});true');pass('late initial empty parent state cannot erase first local value',snap().values[0]==='60');
+ b.run('click','.vie-numeric-row:nth-of-type(1) .vie-numeric-sign');b.ev('window.oldNumericState=structuredClone(VIE.state);true');
+ pass('mobile sign button toggles positive 60 to -60',snap().values[0]==='-60');
+ fill(2,'0');b.ev('VIE.setState(window.oldNumericState);true');pass('older state echo cannot erase second value',snap().values[0]==='-60'&&snap().values[1]==='0');pass('zero is accepted but final blank still disables submit',snap().disabled&&snap().values[1]==='0');
+ fill(3,'1.1');pass('valid values enable check without instant grade',!snap().disabled&&snap().results.every(x=>x.hidden));
+ b.run('click','.vie-numeric-check');pass('checks all three values including negative, zero, tolerance boundary',snap().body.includes('答对 3 / 3')&&!snap().explain);
+ b.ev('window.remount();true');pass('remount preserves explicitly submitted answers',snap().body.includes('答对 3 / 3'));
+ fill(3,'1.10001');pass('editing clears stale result and answer explanation',snap().results.every(x=>x.hidden&&!x.text)&&snap().explain);
+ b.run('click','.vie-numeric-check');pass('out-of-tolerance feedback correct',snap().body.includes('答对 2 / 3')&&snap().body.includes('参考值：1 V'));
+ pass('each submitted field describes only its own feedback; incorrect state is accessible',b.ev('(()=>{const f=[...document.querySelectorAll(".vie-numeric-input")];return new Set(f.map(x=>x.getAttribute("aria-describedby"))).size===3&&f.every(x=>document.getElementById(x.getAttribute("aria-describedby"))?.closest(".vie-numeric-row")===x.closest(".vie-numeric-row"))&&f[2].getAttribute("aria-invalid")==="true"})()'));
+ b.run('screenshot','--full',path.join(out,'numeric-exercise-390.png'));
+ b.run('set','viewport','320','900');b.frames();s=snap();pass('320px no horizontal overflow',s.scroll<=320);b.run('screenshot','--full',path.join(out,'numeric-exercise-320.png'));
+ b.ev('window.remount({...lesson,numeric:{...lesson.numeric,fields:lesson.numeric.fields.map((f,i)=>i===0?{...f,answer:45}:f)}});true');s=snap();pass('changed numerical exercise cannot restore stale answer or feedback',s.values.every(x=>x==='')&&s.disabled&&s.explain);
+ pass('fresh draft has no stale feedback or invalid markers',b.ev('[...document.querySelectorAll(".vie-numeric-input")].every(x=>!x.hasAttribute("aria-describedby")&&!x.hasAttribute("aria-invalid"))'));
+ const errors=b.run('errors');pass('no uncaught browser errors',!errors.errors?.length);
+ report={passed:true,checks,fixture:file,scope:'source modules in headless browser; not live DSH desktop'};
+}finally{try{b?.close()}catch{}fs.writeFileSync(path.join(out,'numeric-exercise-report.json'),JSON.stringify({...report,checks},null,2))}

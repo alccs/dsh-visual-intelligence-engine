@@ -1,14 +1,14 @@
 {
-  "version": "0.33.2",
+  "version": "0.35.0",
   "uncompressedBytes": {
-    "client": 840106,
+    "client": 1015571,
     "threeChunk": 681953,
-    "host": 600445
+    "host": 776279
   },
   "promptCharacters": {
-    "entry": 376,
-    "study": 620,
-    "primaryTool": 3928
+    "entry": 196,
+    "study": 395,
+    "primaryTool": 6600
   },
   "modelLatencyMeasured": false
 }

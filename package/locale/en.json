@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "dsh-Visual-Interactive-Engine",
-    "description": "General interactive graphics with explanations in native Harness prose."
+    "description": "VIE adds graphics and local interaction to chat when helpful. Automatic selects Standard or Study for each turn. Standard naturally combines prose and visuals without forcing graphics; Study provides step-by-step explanations, interaction, and practice as appropriate. Off stops new graphics while keeping existing ones."
   }
 }

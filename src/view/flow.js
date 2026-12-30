@@ -7,35 +7,151 @@ function wrappedText(x,y,label,width,fontSize=13,maxLines=3,extra=''){
   const step=fontSize*1.23,top=y-(lines.length-1)*step/2;
   return `<text font-size="${fontSize}" text-anchor="middle" ${extra}>${lines.map((value,i)=>`<tspan x="${x}" y="${(top+i*step).toFixed(2)}">${esc(value)}</tspan>`).join('')}</text>`;
 }
-/** Rank by declared edges, never by the authoring array. SVG keeps full labels in accessible names. */
-function flowSVG(spec,selected,compact=false){
-  const graph=layoutFlow(spec),horizontal=spec.layout==='horizontal'||!compact&&spec.layout!=='vertical'&&graph.rows.length===spec.nodes.length&&spec.nodes.length<=4;
-  const columns=Math.max(...graph.rows.map(r=>r.length)),margin=compact?20:30,h=compact?78:60,gap=compact?50:54;
-  const nodeWidth=horizontal?(compact?118:142):columns===1?(compact?246:280):(compact?Math.max(84,Math.min(110,(320-margin*2-(columns-1)*12)/columns)):Math.max(154,Math.min(194,(680-margin*2-(columns-1)*24)/columns)));
-  const W=horizontal?Math.max(compact?320:680,graph.rows.length*(nodeWidth+26)+margin*2-26):Math.max(compact?320:680,columns*nodeWidth+(columns-1)*(compact?12:24)+margin*2);
-  const H=horizontal?Math.max(160,columns*(h+gap)+margin*2-gap):graph.rows.length*(h+gap)+margin*2-gap;
-  const locations=new Map(),tones=new Map();
-  graph.rows.forEach((row,r)=>row.forEach((id,i)=>{const w=horizontal?nodeWidth:row.length===1?(compact?246:280):Math.max(compact?84:154,Math.min(compact?144:194,(W-margin*2-(row.length-1)*(compact?12:24))/row.length));const x=horizontal?(W-graph.rows.length*w-(graph.rows.length-1)*26)/2+r*(w+26):(W-row.length*w-(row.length-1)*(compact?12:24))/2+i*(w+(compact?12:24));const y=horizontal?(H-row.length*h-(row.length-1)*gap)/2+i*(h+gap):margin+r*(h+gap);locations.set(id,{x,y,w,h});tones.set(id,row.length>1?['primary','secondary','accent'][i%3]:'muted');}));
-  const edges=spec.edges.map((edge,i)=>{
-    const a=locations.get(edge.from),b=locations.get(edge.to),ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
-    let path,lx,ly,lw=compact?72:116;
-    if(edge.from===edge.to){const x=a.x+a.w,reach=Math.max(8,Math.min(compact?42:68,W-x-6));path=`M${x} ${ay-14}C${x+reach} ${ay-52} ${x+reach} ${ay+52} ${x} ${ay+14}`;lx=x+reach*.5;ly=ay;lw=Math.min(lw,Math.max(28,reach));}
-    else if(graph.ranks[edge.to]<=graph.ranks[edge.from]){const rail=8+(i%3)*5;path=`M${a.x} ${ay}H${rail}V${by}H${b.x}`;lx=rail+Math.min(lw/2,32);ly=(ay+by)/2;lw=compact?60:86;}
-    else if(horizontal){const sx=a.x+a.w,ex=b.x,mx=(sx+ex)/2;path=`M${sx} ${ay}H${mx}V${by}H${ex}`;lx=mx;ly=(ay+by)/2-9;lw=compact?62:96;}
-    else{const sy=a.y+a.h,ey=b.y,middle=(sy+ey)/2;path=`M${ax} ${sy}V${middle}H${bx}V${ey}`;lx=ax===bx?ax+Math.min(lw/2+6,78):bx;ly=middle-8;}
-    const label=edge.label?`<g class="vie-flow-edge-label"><title>${esc(edge.label)}</title>${wrappedText(lx,ly,edge.label,lw,compact?11:11.5,2,'fill="var(--vie-muted,#788698)" stroke="var(--vie-bg,#fff)" stroke-width="3" paint-order="stroke" stroke-linejoin="round"')}</g>`:'';
-    return `<path data-vie-flow-edge="${i}" ${edge.from===edge.to?'data-vie-self-loop="true"':''} d="${path}" fill="none" stroke="var(--vie-flow-line,#bdc9dc)" stroke-width="1.5" stroke-linejoin="round" ${edge.kind==='line'?'':'marker-end="url(#vie-arrow-head)"'}><title>${esc(edge.label??'')}</title></path>${label}`;
-  }).join('');
-  const cards=spec.nodes.map(n=>{const r=locations.get(n.id),tone=n.role&&n.role!=='default'&&n.role!=='neutral'?roleTone[n.role]:tones.get(n.id),active=n.id===selected;return `<g data-vie-item="${esc(n.id)}" data-vie-flow-rank="${graph.ranks[n.id]}" tabindex="0" role="button" aria-pressed="${active}" aria-label="${esc(n.label)}" class="vie-svg-item${active?' is-active':''}"><title>${esc(n.label)}</title><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="11" fill="${bg(tone)}" stroke="${active?color(tone):'var(--vie-stroke,#dce2eb)'}" stroke-width="${active?2:1.2}"/>${wrappedText(r.x+r.w/2,r.y+r.h/2+4,n.label,r.w,compact?12:14,3,`font-weight="600" fill="${tone==='muted'?'var(--vie-ink,#35435a)':color(tone)}"`)}</g>`;}).join('');
-  return svgOpen(W,H,spec.title).replace('class="vie-visual-svg"',`class="vie-visual-svg vie-flow-svg ${compact?'vie-visual-mobile-svg':'vie-visual-desktop-svg'}" style="min-width:${W}px"`)+edges+cards+'</svg>';
+/** A colour is a label attribute only when stated, never a guess about status. */
+const flowHues={红:'#dc4444',绿:'#129856',黄:'#e1a600',蓝:'#327bdc',橙:'#e37526',紫:'#8852c7',red:'#dc4444',green:'#129856',yellow:'#e1a600',blue:'#327bdc',orange:'#e37526',purple:'#8852c7'};
+function flowHue(node,nodes){
+  if(node.role&&node.role!=='default')return null;
+  const match=node.label.trim().toLowerCase().match(/^(red\b|green\b|yellow\b|blue\b|orange\b|purple\b|[红绿黄蓝橙紫])(.)?/u);
+  if(!match)return null;
+  const [,name,suffix]=match;
+  // A shared noun distinguishes parallel colour names from unrelated words.
+  if(name.length===1&&suffix&&!/[色\s\d，：、:]/u.test(suffix)&&!nodes.some(n=>n!==node&&n.label[0]!==name&&flowHues[n.label[0]]&&n.label[1]===suffix))return null;
+  return flowHues[name];
 }
+const flowCharWidth=ch=>/\s/u.test(ch)?.35:/[il.,'|!]/u.test(ch)?.38:/[0-9a-z]/u.test(ch)?.66:/[A-Z]/u.test(ch)?.85:1.05;
+function flowLines(label,width,size){
+  const lines=[];let line='',used=0;
+  for(const ch of label??''){
+    const w=flowCharWidth(ch)*size;
+    if(line&&used+w>width){lines.push(line);line='';used=0;}
+    line+=ch;used+=w;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+function flowText(lines,x,y,size,attrs){
+  const top=y-(lines.length-1)*size*.65+size*.34;
+  return `<text font-size="${size}" text-anchor="middle" ${attrs}>${lines.map((s,i)=>`<tspan x="${x}" y="${(top+i*size*1.3).toFixed(2)}">${esc(s)}</tspan>`).join('')}</text>`;
+}
+/** Consecutive ranks share a gap. Non-adjacent edges get exterior lanes with
+ * their own label space, so an arrow never doubles back through a node. */
+function flowSVG(spec,selected,compact=false){
+  const {rows,ranks}=layoutFlow(spec),columns=Math.max(...rows.map(r=>r.length));
+  const links=spec.edges.map((e,i)=>({...e,i,fromRank:ranks[e.from],toRank:ranks[e.to]}));
+  const outside=links.filter(e=>e.toRank!==e.fromRank+1),inside=links.filter(e=>e.toRank===e.fromRank+1);
+  const font=compact?12:14,small=12,step=16,margin=compact?8:14;
+  const gaps=rows.slice(1).map((_,r)=>Math.max(34,...inside.filter(e=>e.fromRank===r).map(e=>Math.min(140,Math.ceil(Array.from(e.label??'').reduce((sum,ch)=>sum+flowCharWidth(ch)*small,0))+20))));
+  const gapTotal=gaps.reduce((a,b)=>a+b,0);
+  const horizontal=!compact&&spec.layout!=='vertical'&&columns===1&&
+    (spec.layout==='horizontal'||rows.length<=4&&gapTotal+rows.length*108<=620);
+  const railSpace=horizontal||!outside.length?0:20+12*(outside.length-1);
+  const W=horizontal?Math.max(640,rows.length*108+gapTotal+margin*2):Math.max(compact?256:640,columns*(compact?86:156)+railSpace+margin*2);
+  const content=W-railSpace-margin*2,locations=new Map(),tones=new Map();
+  const cardWidth=horizontal?Math.min(154,(content-gapTotal)/rows.length):0;
+  let x=(W-cardWidth*rows.length-gapTotal)/2;
+  rows.forEach((row,r)=>row.forEach((id,i)=>{
+    const space=content/row.length,w=horizontal?cardWidth:Math.min(space-(row.length>1?10:0),row.length===1?(compact?194:258):192);
+    const node=spec.nodes.find(n=>n.id===id),hue=flowHue(node,spec.nodes);
+    const lines=flowLines(node.label,w-(hue?36:16),font);
+    locations.set(id,{cx:horizontal?x+w/2:margin+space*(i+.5),w,lines,hue,height:Math.max(compact?46:54,Math.ceil(lines.length*font*1.3)+20)});
+    tones.set(id,row.length>1?['primary','secondary','accent'][i%3]:'muted');
+    if(horizontal)x+=w+(gaps[r]??0);
+  }));
+  let y=margin;
+  if(horizontal){
+    const h=Math.max(...Array.from(locations.values(),a=>a.height),...inside.map(e=>flowLines(e.label,gaps[e.fromRank]-12,small).length*step*2+16));
+    for(const a of locations.values()){a.y=y;a.h=h;}
+    y+=h;
+    for(const e of outside){
+      e.lines=flowLines(e.label,W-2*margin,small);e.rail=y+24;e.ly=e.rail+15;e.lx=W/2;
+      y=e.rail+e.lines.length*step+6;
+    }
+  }else{
+    for(const [r,row] of rows.entries()){
+      // Enter a multi-column destination from above, clear of all siblings.
+      for(const e of outside.filter(e=>e.toRank===r&&row.length>1)){e.entry=y+4;y+=18;}
+      const h=Math.max(...row.map(id=>locations.get(id).height));
+      for(const id of row){const a=locations.get(id);a.y=y;a.h=h;}
+      y+=h;
+      for(const e of outside.filter(e=>e.fromRank===r)){
+        const a=locations.get(e.from);
+        e.lines=flowLines(e.label,content-16,small);e.lx=margin+content/2;
+        e.rail=y+16;e.ly=e.rail+8+e.lines.length*step/2;
+        y=e.rail+e.lines.length*step+12;
+      }
+      if(r===rows.length-1)continue;
+      const lanes=[];
+      for(const e of inside.filter(e=>e.fromRank===r)){
+        const a=locations.get(e.from),b=locations.get(e.to);
+        const width=content/Math.max(row.length,rows[r+1].length);
+        e.lx=row.length>rows[r+1].length?a.cx:b.cx;
+        e.lines=flowLines(e.label,width-12,small);
+        let lane=lanes.find(l=>l.every(other=>Math.abs(other.lx-e.lx)>=width-1));
+        if(!lane){lane=[];lanes.push(lane);}
+        lane.push(e);
+      }
+      y+=12;
+      for(const lane of lanes){
+        const h=Math.max(12,...lane.map(e=>e.lines.length*step+4));
+        for(const e of lane)e.ly=y+h/2;
+        y+=h;
+      }
+      y+=14;
+    }
+  }
+  const H=y+margin,labels=[];
+  const edges=links.map(e=>{
+    const a=locations.get(e.from),b=locations.get(e.to),ay=a.y+a.h/2,by=b.y+b.h/2,outer=outside.indexOf(e);
+    let path,tx,ty,angle;
+    if(outer>=0){
+      if(horizontal){
+        tx=b.cx-(e.from===e.to?18:0);ty=b.y+b.h;angle=-90;
+        path=`M${a.cx+(e.from===e.to?18:0)} ${ty}V${e.rail}H${tx}V${ty}`;
+        e.ly+=(e.lines.length-1)*step/2;
+      }else{
+        const rail=W-margin-outer*12;
+        path=`M${a.cx+a.w*.25} ${a.y+a.h}V${e.rail}H${rail}`;
+        if(e.entry!==undefined){
+          tx=b.cx+b.w*.25;ty=b.y;angle=90;path+=`V${e.entry}H${tx}V${ty}`;
+        }else{
+          tx=b.cx+b.w/2;ty=by;angle=180;path+=`V${ty}H${tx}`;
+        }
+      }
+    }else if(horizontal){
+      const start=a.cx+a.w/2;tx=b.cx-b.w/2;ty=ay;angle=0;
+      e.lines=flowLines(e.label,tx-start-12,small);e.lx=(start+tx)/2;e.ly=ay-8-e.lines.length*step/2;
+      path=`M${start} ${ay}H${tx}`;
+    }else{
+      tx=b.cx;ty=b.y;angle=90;
+      const start=a.y+a.h,bend=rows[e.fromRank].length>rows[e.toRank].length?ty-11:start+10;
+      path=`M${a.cx} ${start}V${bend}H${tx}V${ty}`;
+    }
+    if(e.label)labels.push(`<g class="vie-flow-edge-label" data-vie-edge-label="${e.i}"><title>${esc(e.label)}</title>${flowText(e.lines,e.lx,e.ly,small,'fill="var(--vie-ink,#35435a)" stroke="var(--vie-bg,#fff)" stroke-width="5" paint-order="stroke" stroke-linejoin="round"')}</g>`);
+    // Inline arrowheads also work when another SVG with the same defs is hidden.
+    const arrow=e.kind==='line'?'':`<path class="vie-flow-arrow" d="M-9 -4L0 0L-9 4Z" transform="translate(${tx} ${ty}) rotate(${angle})" fill="currentColor"/>`;
+    return `<g color="var(--vie-muted,#788698)"><path data-vie-flow-edge="${e.i}" ${e.from===e.to?'data-vie-self-loop="true"':''} ${outer>=0?'data-vie-outer-edge="true"':''} d="${path}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><title>${esc(e.label??'')}</title></path>${arrow}</g>`;
+  }).join('');
+  const cards=spec.nodes.map(n=>{
+    const a=locations.get(n.id),active=n.id===selected;
+    const tone=n.role&&n.role!=='default'?roleTone[n.role]:tones.get(n.id);
+    const ink=a.hue??color(tone),tinted=tone!=='muted'||!!a.hue;
+    const fill=a.hue?`color-mix(in srgb,${ink} 10%,var(--vie-bg,#fff))`:bg(tone);
+    const stroke=active?ink:tinted?`color-mix(in srgb,${ink} 55%,var(--vie-bg,#fff))`:'var(--vie-stroke,#dce2eb)';
+    const dot=a.hue?`<circle cx="${a.cx-a.w/2+15}" cy="${a.y+a.h/2}" r="5" fill="${ink}"/>`:'';
+    return `<g data-vie-item="${esc(n.id)}" data-vie-flow-rank="${ranks[n.id]}" tabindex="0" role="button" aria-pressed="${active}" aria-label="${esc(n.label)}" class="vie-svg-item${active?' is-active':''}"><title>${esc(n.label)}</title><rect x="${a.cx-a.w/2}" y="${a.y}" width="${a.w}" height="${a.h}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${active?2:1.2}"/>${dot}${flowText(a.lines,a.cx+(a.hue?8:0),a.y+a.h/2,font,'font-weight="600" fill="var(--vie-ink,#35435a)"')}</g>`;
+  }).join('');
+  const minWidth=columns>1||W>640?` style="min-width:${W}px"`:' style="min-width:0!important"';
+  return svgOpen(W,H,spec.title).replace('class="vie-visual-svg"',`class="vie-visual-svg vie-flow-svg ${compact?'vie-visual-mobile-svg':'vie-visual-desktop-svg'}"${minWidth}`)+edges+labels.join('')+cards+'</svg>';
+}
+
 function flowMarkup(spec,selected,input){
   const state=validateFlowState(spec,input),current=spec.nodes.find(n=>n.id===state.history.at(-1)),nodes=new Map(spec.nodes.map(n=>[n.id,n]));
-  const mode=`<div class="vie-flow-modes" role="group" aria-label="流程图阅读方式"><button type="button" data-vie-flow-action="overview" aria-pressed="${state.presentation==='overview'}">全景总览</button><button type="button" data-vie-flow-action="guided" aria-pressed="${state.presentation==='guided'}">逐步引导</button></div>`;
+  const navigable=state.presentation==='guided'||spec.presentation==='guided'||spec.nodes.some(n=>spec.edges.filter(e=>e.from===n.id).length>1);
+  const mode=!navigable?'':`<div class="vie-flow-modes" role="group" aria-label="流程图阅读方式"><button type="button" data-vie-flow-action="overview" aria-pressed="${state.presentation==='overview'}">全景总览</button><button type="button" data-vie-flow-action="guided" aria-pressed="${state.presentation==='guided'}">逐步引导</button></div>`;
   const head=`<header class="vie-flow-heading"><div><strong>${esc(spec.title)}</strong>${spec.subtitle?`<p>${esc(spec.subtitle)}</p>`:''}</div>${mode}</header>`;
   if(state.presentation==='overview'){
     const tree=wideFlowTree(spec);
-    const found=nodes.get(selected),info=found?`<aside class="vie-flow-detail" role="status"><strong>${esc(found.label)}</strong><span>${esc(found.detail??'已选中此节点；连线表示声明的关系。')}</span></aside>`:'<p class="vie-visual-hint">点击节点查看说明 · 并列分支按连线关系排列</p>';
+    const found=nodes.get(selected),info=found?`<aside class="vie-flow-detail" role="status"><strong>${esc(found.label)}</strong><span>${esc(found.detail??'已选中此节点；连线表示声明的关系。')}</span></aside>`:'<p class="vie-visual-hint">点击节点查看说明</p>';
     return `<section class="vie-visual-panel vie-flow-panel" data-vie-visual="Flow" data-vie-flow-presentation="overview">${head}<div class="vie-visual-content vie-flow-scroll" tabindex="0" aria-label="流程图；宽图可横向滚动查看">${tree?flowTreeMarkup(spec,selected,tree):flowSVG(spec,selected)+flowSVG(spec,selected,true)}</div>${info}</section>`;
   }
   const outgoing=spec.edges.filter(e=>e.from===current.id),choice=state.choice??(outgoing.length===1?outgoing[0].to:undefined),target=nodes.get(choice),finished=outgoing.length===0,limited=state.history.length>=64;

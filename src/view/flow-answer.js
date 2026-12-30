@@ -73,12 +73,16 @@ function flowVIECall(event){
     const c=event.data.chunk;return {id:String(c.id??''),name:c.name,raw:c.argumentsDelta,append:true};
   }
   if(event.type==='assistant/message'){
-    const calls=(event.data.message?.content??[]).filter(b=>b.type==='tool-call'&&VIE_TOOL_NAMES.has(b.name));
-    // Each tool/call still gets its own node when parallel calls share a message.
-    const prose=(event.data.message?.content??[]).some(b=>b.type==='text'&&b.text?.trim());
-    // A settled message can contain prose followed by a tool call. In cold history
-    // the later tool/call event, not this message, is that graphic's anchor.
-    if(calls.length===1&&!prose){const c=calls[0];return {id:String(c.id),name:c.name,raw:c.arguments};}
+    const content=event.data.message?.content??[];
+    const calls=content.filter(b=>b.type==='tool-call'&&VIE_TOOL_NAMES.has(b.name));
+    // A host step renders public prose as one native reply. Where a single
+    // call precedes its first public text block, persist the message as its
+    // anchor so cold history agrees with the real streamed order. Prose first:
+    // defer to the following tool/call. Parallel calls keep individual nodes.
+    if(calls.length===1){
+      const c=calls[0],textIndex=content.findIndex(b=>b.type==='text'&&b.text?.trim());
+      if(textIndex<0||content.indexOf(c)<textIndex)return {id:String(c.id??''),name:c.name,raw:c.arguments};
+    }
   }
   return null;
 }
@@ -90,15 +94,25 @@ function createVIEFlowDefinition(){
       const meta=event.data.meta,latestCallId=String(event.data.message?.source?.callId??call.id);
       const revision=vieResultRevision(meta);
       if(s.item?.revision>revision)return s;
+      // Equal successful revisions are immutable. Replay/late transport must
+      // not replace their data, nor reinsert pre-repair source at the old slot.
+      if(meta.valid===true&&s.item?.source&&!s.item.pending&&s.item.revision===revision&&
+        meta.visualId&&s.item.visualId===meta.visualId&&typeof meta.source==='string'&&meta.source!==s.item.source)return s;
       if(effectiveVIEPlacement(meta)!=='flow'){s.item=null;return s;}
       const valid=meta.valid===true&&event.data.message?.isError!==true&&typeof meta.source==='string'&&new TextEncoder().encode(meta.source).length<=LIMITS.bytes;
       if(!valid&&s.item?.source&&!s.item.pending){s.item={...s.item,latestCallId,repairError:String(meta.error??'修订失败').slice(0,500)};return s;}
       s.item={callId:s.callId,latestCallId,visualId:meta.visualId,source:valid?meta.source:'',title:String(meta.title??'交互解释').slice(0,120),caption:String(meta.caption??'').slice(0,140),pending:false,...valid?{revision}:{error:String(meta.error??meta.errors?.[0]??'图解校验失败').slice(0,500)}};
       return s;
     }
+    // Terminal results are authoritative. A delayed chunk/echo of its original
+    // arguments or a repair must never hide an already interactive article.
+    if(s.item&&!s.item.pending)return s;
     s.name=call.name??s.name;if(!VIE_TOOL_NAMES.has(s.name))return s;
-    s.raw=call.append?s.raw+(call.raw??''):call.raw??s.raw;
-    if(typeof s.raw!=='string'||s.raw.length>1048576)return s;
+    const piece=call.raw??'';
+    if(typeof piece!=='string'||piece.length>1048576||call.append&&(s.overflow||s.raw.length+piece.length>1048576)){
+      s.overflow=true;return s;
+    }
+    s.overflow=false;s.raw=call.append?s.raw+piece:call.raw??s.raw;
     const fields=s.decoder.update(s.raw);
     if(fields.placement&&fields.placement!=='flow'||fields.visualId||fields.changes){s.item=null;return s;}
     const source=sourceFromArguments(fields,s.preview);

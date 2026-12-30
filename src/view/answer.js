@@ -14,10 +14,16 @@ function createVIEAnswerDefinition(){
     const event=match.event,old=context.state??{items:[],calls:new Map(),anchor:null},state={...old,calls:new Map(old.calls)};
     if(event.type==='assistant/message'||event.type==='assistant/live-chunk')state.anchor=old.anchor??event.seq;
     function argumentsFor(callId,name,raw,append=false){
-      if(!VIE_TOOL_NAMES.has(name)&&!state.calls.has(callId))return;
+      if(!callId||!VIE_TOOL_NAMES.has(name)&&!state.calls.has(callId))return;
+      // Ignore argument echoes after finalization. A delayed start-placement
+      // draft must never replace a settled scene with an incomplete preview.
+      if(state.items.some(item=>!item.pending&&(item.callId===callId||item.latestCallId===callId)))return;
       const call=state.calls.get(callId)??{name,raw:'',decoder:new IncrementalToolArguments({fields:['source','spec','document','kind','preset','placement','query','templateId','parameters']}),preview:new DocumentPreview()};
-      call.raw=append?call.raw+(raw??''):raw??call.raw;
-      if(call.raw.length>1048576)return;
+      const piece=raw??'';
+      if(typeof piece!=='string'||piece.length>1048576||append&&(call.overflow||call.raw.length+piece.length>1048576)){
+        call.overflow=true;return;
+      }
+      call.overflow=false;call.raw=append?call.raw+piece:raw??call.raw;
       const fields=call.decoder.update(call.raw);state.calls.set(callId,call);while(state.calls.size>4)state.calls.delete(state.calls.keys().next().value);
       // New live calls belong to their own chronological surface. The turn-wide
       // aggregator remains available for explicit start and historical results.

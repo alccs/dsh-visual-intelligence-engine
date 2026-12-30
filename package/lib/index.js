@@ -1,53 +1,116 @@
-/* VIE v0.33.2 — DSH Host entry. */
+/* VIE v0.35.0 — DSH Host entry. */
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { Script as VIEJavaScriptParser } from 'node:vm';
-const VIE_SKILL_CONTENT="# VIE 0.33.2 · 主图与正文分工\n\nVIE面向任意主题：数据图优先graphic/chart，流程优先原生Flow。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。独立章节按图→Harness正文→下一图编排，每图聚焦一个概念；并列用于真实比较或共享交互。完整解释、公式和表格由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。出题使用learning.questions，correct必填且从0开始，作答前不泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。\n\n## 默认做法\n\n直接调用vie_explain，不必先加载技能、读取源码、写脚本或截图验收。优先chart/visual等紧凑组件，复杂图用自由figure。vie_auto仅在现有实验恰好适合时使用。先一个可用主图，需要时再补辅助图；正常讲解篇幅由用户问题决定。\n\n首选原生document对象，避免把整份JSON再转义成spec字符串：\n\n```json\n{\"document\":{\"title\":\"改变斜率\",\"blocks\":[{\"type\":\"chart\",\"title\":\"y=kx\",\"x\":{\"min\":0,\"max\":4,\"label\":\"x\"},\"y\":{\"min\":0,\"max\":12,\"label\":\"y\"},\"series\":[{\"label\":\"y=kx\",\"expr\":\"k*x\"}],\"controls\":[{\"key\":\"k\",\"label\":\"斜率k\",\"min\":1,\"max\":3,\"value\":2,\"step\":0.1}]}]}}\n```\n\n每个块使用type字段：chart、visual、figure、可选experiment。text保留用于历史兼容与必要短标注，长文请写在Harness正文。旧spec JSON字符串仍可用。默认flow按各次调用位置显示，独立于工具过程折叠；显式start将本轮各图统一前置，tail/process保留原用途。\n\n## 分段图文讲解\n\n不要把不同章节的图都放进一次document。通常只需一个主图；若用户需要图文图文，使用以下顺序：\n\n1. vie_explain只提交第一段对应的一张聚焦图，不要求more:true。\n2. 在正常assistant正文中解释第一张图，随后调用vie_explain提交下一张图。\n3. 每张图后都用Harness正文解释；讲清问题后正常结束，不凑满调用次数。通常2–3张足够；真正需要同时比较或共享参数的图可以并列。\n\n单个figure也不要制作多章节拼贴：“连接结构、驱动原理、传输时序”应分别出图并在中间解释，不要缩进同一SVG的①②③小面板。此规则按讲解概念划分，适用于任意主题。more仅保留为旧版兼容提示，省略或false不会提前禁用补图和修图。\n\n不要写 `![图](visual-...)`，visualId仅是修复句柄，不是图片地址。历史记录若原本就是一次调用后输出一整篇文字，没有段落锚点，不能凭猜测重排；重新生成时使用上述分段调用。\n\n## 通用组件\n\nchart包含title、x/y:{min,max,label}、series:[{label,expr或points:[[x,y],...],tone?}]，可选controls、regions、note。controls最多4个，每个含key/label/min/max/value/可选step；series最多6条，每条最多256点；regions最多8个{label,points,tone?}。expr允许安全数学运算与sin/cos/sqrt/exp/log/min/max/clamp/if等函数，不执行任意JS。tone可用primary/secondary/accent/muted/warning。\n\nvisual:{kind,spec}。kind为Flow、RelationGraph、Timeline、Diagram、Animation。Flow/RelationGraph用nodes:[{id,label,detail?}]、edges:[{from,to,label?}]，Timeline用items:[{id,at,label,detail?}]。由引擎处理布局。\n\n## 一个参数驱动多张图\n\n在document.controls定义共享滑块，chart.bindings显式关联表达式局部变量与共享key；不按同名变量自动联动。\n\n```json\n{\"document\":{\"title\":\"同一个速度\",\"controls\":[{\"key\":\"speed\",\"label\":\"速度v\",\"min\":1,\"max\":6,\"value\":3,\"step\":0.5}],\"blocks\":[{\"type\":\"chart\",\"title\":\"位移\",\"x\":{\"min\":0,\"max\":10},\"y\":{\"min\":0,\"max\":60},\"series\":[{\"label\":\"s=vt\",\"expr\":\"v*x\"}],\"bindings\":{\"v\":\"speed\"}},{\"type\":\"chart\",\"title\":\"速度\",\"x\":{\"min\":0,\"max\":10},\"y\":{\"min\":0,\"max\":6},\"series\":[{\"label\":\"v\",\"expr\":\"v\"}],\"bindings\":{\"v\":\"speed\"}}]}}\n```\n\n共享参数在本地联动，不调用模型；原有块局部controls保持独立。\n\n## 局部修复\n\n工具结果返回visualId与revision。参数错误会指出blocks[index]并保留可解析草稿；只替换出错块：\n\n```json\n{\"visualId\":\"visual-1\",\"baseRevision\":1,\"changes\":[{\"index\":0,\"block\":{\"type\":\"figure\",\"title\":\"修复主图\",\"html\":\"<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='35' fill='#5483ef'/></svg>\"}}]}\n```\n\nindex为现有块的0起始编号；变更整体校验后提交，失败不覆盖有效基线，过期revision被拒绝。缓存按agent隔离，仅保留本进程最近4份草稿；重启/清理后REPAIR_BASE_MISSING需重交document。不可解析的旧spec不能可靠定位完整块，改用document对象，不宽松执行错误脚本。\n\n## 自由figure\n\n{type:\"figure\",title,html,css?,js?,state?,height?}。html只提交body片段，可用SVG/Canvas/原生WebGL；不要另建独立HTML文件。最多12块/4个figure；单figure60KB，html16KB/css8KB/js32KB，height80..1000（低于160调整为160）仅为初始高度，实际随内容自适应。已提供基础控件样式和--vie-*主题变量；不要自行固定页面高度或强制显示滚动条。\n\n脚本在opaque-origin sandbox iframe中执行，无宿主DOM权限，不可使用CDN/fetch/网络导入；本地内置Three.js通过VIE.scene3d使用。window.VIE提供state、setState、theme、visible、reducedMotion、reportError；vie:themechange/vie:visibilitychange可用于重画。动画默认暂停，提供播放/暂停与复位；不要逐帧上报状态。页面重挂载保留编辑，刷新时在本地checkpoint与完整source一致时恢复有效参数。操作参数可进入继续提问草稿，由用户发送。\n\n协议有效或iframe ready不代表画面已通过像素验收，也不代表科学正确；说明概念示意/近似与专业仿真的范围。不写无界循环，不伪造来源。沙箱不承诺完整CPU/内存隔离。\n\n## 流程与预算\n\n普通讲解只开放VIE、VIE技能与可用网页检索，开发/附件/文件/纯文字请求保持正常流程。默认继承用户输出额度与推理强度，出图后在Harness正文正常解释；没有两句话或1024 token限制。\n\n默认最多3张概念图、2次失败参数修复（尚无成功图时额外保留1次纠错，仍受总请求上限约束）、2次资料读取/检索，总请求上限8次（第8次只输出正文）。默认输出额度与推理均继承Harness（fastMaxTokens:0、fastProseTokens:0、fastEffort:inherit）。low推理和额度上限仅为显式配置选项。token截断后继续接着未完成部分，不重画已有图、不重新检索，不重复套用VIE额度。默认fastRequestMs:0关闭强制首图超时；仅显式配置10000..300000ms才由可用宿主取消钩子停止并显示提示。已有图后的正文与截断续写不启用该看门狗；当前宿主缺取消接口时仅保留额度限制。60秒是额外检索预算。资料任务保留必要读取能力，普通绘图不进入终端开发。首图成功后停止检索；每图后使用Harness正文解释再调用下一图。继续保留未完成任务与资料范围，不修改全局模型配置。\n\n## 可选实验与兼容\n\nvie_auto可选lab.planetary/gears/geartrain/worm/wave/process/vector。parameters是JSON字符串。worm starts为1..4、wheelTeeth为20..80整数；geartrain teeth为2..6轮、每轮18..80整数，inputSpeed为-4..4。例如 {\"query\":\"蜗杆传动\",\"templateId\":\"lab.worm\",\"parameters\":\"{\\\"starts\\\":1,\\\"wheelTeeth\\\":20}\"}。未匹配时用通用入口，不能声称主题不受支持。\n\nvie_quick/vie_compose/vie_story/vie_render继续兼容旧内容；通用齿轮图与动画没有主题关键词拦截。旧文字块不删除，旧历史位置迁移保持兼容。\n\n\n## 通用数据图形\n\n无需代码：`{type:\"graphic\",kind:\"bars\"或\"donut\",title:\"短标题\",unit:\"单位\",items:[{label:\"名称\",value:3}]}`；向量用`kind:\"vectors\",items:[{label:\"F\",x:3,y:4}]`。模型只提供数据，VIE处理配色与响应式布局。长解释仍写Harness正文。曲线可声明keyPoints与breaks（横坐标数组），相图等优先使用核对过的数据points；有界采样不保证任意函数的全部细节。\n\n\n## 内置二维 SDK（0.30）\n\n无需安装或加载外部库。一般参数优先 document.controls + figure.bindings，避免另写滑块与同步逻辑。自绘使用 SVG 助手；大量像素或连续曲线使用 Canvas。API 只负责绘图和时钟，不验证领域规律。\n\n尺寸、位置、比例或过程可变化时，优先提供能改变图形或读数的交互。静态概念仍可静态，勿添加无效滑块。bindings 只更新 `VIE.state`，不会自动重跑脚本；不存在引擎提供的全局 `state`。\n\n参数联动优先使用受管 SVG：\n\n```js\nVIE.svg({root:'#plot',width:520,height:260,\n  draw:({g,state,theme,width,height})=>{\n    g.rect({at:[40,80],width:Number(state.size),height:60,fill:'primary'});\n    g.label({at:[300,30],text:'尺寸 '+state.size,anchor:'start'});\n  }});\n```\n\n每次绘制前引擎清空该 SVG 的图元、连线和标签，随后用最新 state 重建。回调中只绘图，不注册监听、定时器或写回状态。状态/主题变化与复位自动触发重绘；离屏完成首次绘制后暂停，回到可见区使用最新状态。返回的 clear/redraw/dispose 可显式清空、请求重绘及清理；不要在 draw 中递归调用 redraw。旧的手动更新写法继续兼容：\n\n```js\nconst g = VIE.svg({root:'#plot', width:520, height:260});\nconst arrow = g.arrow({from:[100,180], to:[320,90], label:'F'});\ng.angle({at:[100,180], radius:40, from:0, to:30, label:'α'});\ng.dimension({from:[100,180], to:[320,180], offset:35, label:'L'});\nVIE.onState(s => arrow.set({to:[100 + Number(s.force),90]}));\n```\n\nhtml 提供 `<div id=\"plot\"></div>`。circle 使用 at/radius；rect 使用 at/width/height；line/arrow/dimension 使用 from/to；curve 使用 points 数组；path 使用 d；label 使用 at/text。tone 为 primary/secondary/accent/muted/warning/ink/bg，fill 可为 true 或上述色名。group({translate:[x,y],rotate:角度,scale:倍数}) 下可继续创建图形，group.set 更新变换。角度按数学方向、单位度；其他坐标遵循 SVG 向下为正。\n\n```js\nconst g = VIE.svg({root:'#motion',width:520,height:220});\nconst p = g.circle({at:[60,110],radius:12,fill:'primary'});\nVIE.animate({root:'#motion',duration:4000,stateKey:'motion',\n  render:({progress}) => p.set({at:[60+380*progress,110]})});\n```\n\n默认暂停，用户可播放/暂停、单步、复位和拖动进度；duration 为毫秒，loop:false 为单次播放。stateKey 可选，用于恢复已保存的位置；恢复后默认暂停。controls:false 可隐藏时间控件。render 中只更新画面，勿调用 setState 写回时钟。隐藏时暂停计时，重新显示不补跳；减少动态效果偏好会关闭自动播放。\n\n`VIE.canvas({root:'#wave',height:240,draw:({ctx,width,height,state,theme})=>{...}})` 自动处理尺寸、像素比、主题与状态变化；ctx 使用逻辑像素。VIE.onState/onTheme 返回取消订阅函数；图形助手返回 dispose。自行创建定时器/监听器时用 VIE.onDispose 清理。\n\n先输出完整 html，再补 css/js，可提前显示静态预览；未完成的脚本与 HTML 事件不执行，预览控件不可操作。完成后原图就地启用交互。单图不应为了预览而堆入整篇解释。\n\n出错结果包含 errorCode、errorPath、repairHint。沿 errorPath 修正对应块，使用 visualId/baseRevision/changes，勿重复生成已成功的图；运行错误可由客户端反馈到下一次模型请求，受已有预算约束；也可由用户生成修复草稿，不自动发送聊天消息。\n\n\n## 0.30 兼容与三维补充\n\n常用二维写法：g.label({at:[x,y],text})、g.circle({at:[x,y],radius})、g.rect({at:[x,y],width,height,radius})。同时兼容 label/rect 的 x/y、circle 的 cx/cy/r、size、color、stroke、opacity；label 对齐优先用 anchor:'start'|'middle'|'end'，也兼容 align:'left'|'center'|'right'（或 start/middle/end），同时传入时 anchor 优先。strokeWidth 表示线宽，rect.width 只表示矩形宽度，不能重复同名属性。主题名与普通 CSS 颜色都可用。小于12的文字调整为12，并保留窄屏局部平移。figure.height 可为80..1000，低于160时按160起始显示。\n\n坐标图优先原生 chart。自由图需要数据坐标时：\n\n```js\nconst g=VIE.svg({root:'#p',width:560,height:300});\nconst p=g.coordinates({x:[0,100],y:[100,600],bounds:[70,45,450,210]});\np.line({from:[0,183],to:[100,183],tone:'muted'});\np.marker({at:[61.9,183],label:'数据点'});\n```\n\n坐标转换、marker位置和数值读数来自同一 at。p.point([x,y]) 返回像素，p.series(points,style)绘制数据折线。它不验证材料常数或相区规律；不要把想象的像素点当真实数据。\n\n三维讲解直接用离线 SDK，不加载 mech-sim 等项目开发技能，不安装 npm、下载 CDN 或写外部 HTML：\n\n```js\nconst s=VIE.scene3d({root:'#scene',height:300});\nconst rotor=s.group();\nrotor.cylinder({radius:.3,height:3,tone:'muted'});\nrotor.helix({radius:.4,height:3,turns:4,tube:.06,tone:'accent'});\nVIE.animate({root:'#scene',duration:5000,\n  render:({progress})=>rotor.set({rotation:[0,progress*Math.PI*2,0]})});\n```\n\nhtml 提供 `<div id=\"scene\"></div>`。s 的 box 使用 size:[w,h,d]；sphere 使用 radius；cylinder 使用 radius/height；torus 使用 radius/tube；helix 使用 radius/height/turns/tube；mesh 使用 positions:xyz扁平数组与可选indices；line 使用 points:xyz数组。几何均支持 at:[x,y,z]、rotation:[rx,ry,rz]（弧度）、color/tone、opacity。group 可嵌套，返回 set/remove。s.THREE 为真实的本地Three.js，s.scene/camera/renderer 可供必要扩展，修改原对象后调用s.redraw。相机、光照、旋转/缩放/复位、尺寸适配、主题及卸载清理由运行时提供。默认暂停，本地播放使用VIE.animate；不假装已验证真实齿面接触、材料或有限元结果。WebGL不可用时明确反馈，不反复启动浏览器或重建渲染器。\n\n工具valid只表示结构、语法与可确定SDK参数校验。renderStatus:submitted 尚未证明浏览器运行。可用客户端将ready/error通过受限通道反馈到下一次模型请求，最多等待300ms；错误按visualId/revision对应，仅修报错图块，不重画已成功图，也不越过已有请求/修复预算。无客户端反馈时保留submitted，不能声称像素验收通过；用户也可点击“修复这张图”把诊断放入提问草稿。\n\n\n## A 式共享控件\n\n按钮、滑块、数字框、开关与页签沿用默认中性样式，图形内容仍自由配色和布局。参数优先document.controls，操作优先VIE.ui.toolbar。工具栏item.variant及set(id,{variant})接受primary、secondary、ghost，缺省secondary；不要为普通讲解重写一套控件CSS。\n";
-const VIE_COMPONENT_REFERENCE="# VIE component reference (generated)\n\n学习模式面向任意主题：先给直观定义和因果链，再用一张主图解释；应用与测验按需要追加。判断流程优先原生Flow，由引擎提供全景和逐步引导。同一图形的多个阶段优先learning数据块：baseHtml写一次带稳定id的静态SVG，stages给label、patches:[{target:id,attrs?,text?,visible?}]及可选values；readouts:[{id,label,unit?}]由引擎显示。独立阶段仍兼容stages:[{label,html,title?,caption?,mobileHtml?}]。按钮、跳步、复位、主题和恢复由引擎处理，不重复输出整幅图或手写导航。出题优先learning.questions题组：questions:[{question,options:[{label,feedback?}],correct,explanation?}]，correct必填且是zero-based索引，答案与解析只在作答后显示。图中保留必要短标注；每图后用Harness正文解释新增关系，深入推导按用户要求展开。优先通用SVG/Canvas/离线三维SDK与A式中性控件，图形内容自由表达。参数、单位和假设明确，示意数据注明，引用需可核实，不臆测课本章节。理解测试按需设置，复杂自由绘图仍可用figure与VIE.mountLearning，沿用统一外壳。纯文字和开发/操作任务遵循用户意图。\n\nVIE面向任意主题：数据图优先graphic/chart，流程优先原生Flow。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。独立章节按图→Harness正文→下一图编排，每图聚焦一个概念；并列用于真实比较或共享交互。完整解释、公式和表格由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。出题使用learning.questions，correct必填且从0开始，作答前不泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。\n\nDocument fields: caption, type, title, controls, derive, layout, blocks\n\n## learning\n\nFields: type, title, key, legend, note, stages, quiz, questions, baseHtml, baseMobileHtml, readouts, mode, answers\n\nShared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. Stages, quiz or questions required. For no-hints or final grading use learning {mode:\"assessment\",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.\n\n## graphic\n\nFields: type, kind, title, items, unit\n\nEngine-rendered bars/donut/vectors. items:[{label,value}] or vectors [{label,x,y}], optional tone. No HTML/CSS/JS required.\n\n## chart\n\nFields: type, title, x, y, series, regions, controls, inputs, bindings, note\n\nFormula or data curves, region fills; bindings map variable names to shared control/derived keys.\n\n## visual\n\nFields: type, kind, spec\n\nFlow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.\n\n## figure\n\nFields: type, title, html, css, js, state, height, bindings\n\nReactive SVG: VIE.svg({root:\"#plot\",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:\"#lesson\",key:\"lesson\",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Put each chapter graphic in its own call, separated by native prose. bindings map state keys to shared controls/derived keys.\n\n## experiment\n\nFields: type, template, parameters, title\n\nOptional existing experiment shortcut, never a topic restriction.\n\n## text\n\nFields: type, title, body\n\nLegacy compatibility only; new explanations belong in Harness prose.\n\n## Controls\n\n- slider → Slider\n- number → NumberInput\n- select → SegmentedControl\n- toggle → Toggle\n\nControls are numeric. Sliders include a numeric entry; optional unit is bounded to 16 characters. Parameters sit below graphics in a compact responsive panel. toggle uses 0/1; select uses options [{label,value}]. derive maps unique keys to bounded numeric expressions. layout is stack (default) or grid.\n";
-const VIE_STUDY_POLICY="学习模式面向任意主题：先给直观定义和因果链，再用一张主图解释；应用与测验按需要追加。判断流程优先原生Flow，由引擎提供全景和逐步引导。同一图形的多个阶段优先learning数据块：baseHtml写一次带稳定id的静态SVG，stages给label、patches:[{target:id,attrs?,text?,visible?}]及可选values；readouts:[{id,label,unit?}]由引擎显示。独立阶段仍兼容stages:[{label,html,title?,caption?,mobileHtml?}]。按钮、跳步、复位、主题和恢复由引擎处理，不重复输出整幅图或手写导航。出题优先learning.questions题组：questions:[{question,options:[{label,feedback?}],correct,explanation?}]，correct必填且是zero-based索引，答案与解析只在作答后显示。图中保留必要短标注；每图后用Harness正文解释新增关系，深入推导按用户要求展开。优先通用SVG/Canvas/离线三维SDK与A式中性控件，图形内容自由表达。参数、单位和假设明确，示意数据注明，引用需可核实，不臆测课本章节。理解测试按需设置，复杂自由绘图仍可用figure与VIE.mountLearning，沿用统一外壳。纯文字和开发/操作任务遵循用户意图。";
+const VIE_SKILL_CONTENT="# VIE 0.35.0 · 主图与正文分工\n\nVIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。\n\n## 默认做法\n\n需要图时才直接调用vie_explain；短事实、原生Markdown表格、代码块、TeX公式可以不出图。不必先加载技能、读取源码、写脚本或截图验收。优先chart/visual等紧凑组件，复杂图用自由figure。vie_auto仅在现有实验恰好适合时使用。单一原理不凑图。多个概念不自动选 article；正文、单图或共享状态的局部实验由内容决定。篇幅由问题决定。\n\n首选原生document对象，避免把整份JSON再转义成spec字符串：\n\n```json\n{\"document\":{\"title\":\"改变斜率\",\"blocks\":[{\"type\":\"chart\",\"title\":\"y=kx\",\"x\":{\"min\":0,\"max\":4,\"label\":\"x\"},\"y\":{\"min\":0,\"max\":12,\"label\":\"y\"},\"series\":[{\"label\":\"y=kx\",\"expr\":\"k*x\"}],\"controls\":[{\"key\":\"k\",\"label\":\"斜率k\",\"min\":1,\"max\":3,\"value\":2,\"step\":0.1}]}]}}\n```\n\n每个块使用type字段：chart、visual、figure、可选experiment。使用document.layout:\"article\"时，文本块{type:\"text\",body:\"…\"}承载相邻图的解释。按第一图、第一段、第二图、第二段编排，最终普通回复不再重复全篇。非article仍用Harness正文承载主解释。旧spec JSON字符串仍可用。默认flow按各次调用位置显示，独立于工具过程折叠；显式start将本轮各图统一前置，tail/process保留原用途。\n\n## 分段图文讲解\n\n不同关系用原生正文串联。明确要求连续图文专题或局部实验需要共享状态时才选 article；一个关系一图足够即结束。并列仅用于真实对比或同源交互。\n\n单个figure也不要制作多章节拼贴：“连接结构、驱动原理、传输时序”应分别出图并在中间解释，不要缩进同一SVG的①②③小面板。此规则按讲解概念划分，适用于任意主题。more仅保留为旧版兼容提示，省略或false不会提前禁用补图和修图。\n\n不要写 `![图](visual-...)`，visualId仅是修复句柄，不是图片地址。历史记录若原本就是一次调用后输出一整篇文字，没有段落锚点，不能凭猜测重排；重新生成时使用上述分段调用。\n\n## 通用组件\n\nchart包含title、x/y:{min,max,label}（x可加scale:\"log\"，min/max、坐标均为真实正数，表达式x是真实量而非指数；y仍线性）、series:[{label,expr或points:[[x,y],...],tone?}]，可选controls、regions、note。controls最多4个，每个含key/label/min/max/value/可选step；series最多6条，每条最多256点；regions最多8个{label,points,tone?}。expr允许安全数学运算与sin/cos/sqrt/exp/log/sigmoid/tanh/min/max/clamp/if等函数，不执行任意JS。tone可用primary/secondary/accent/muted/warning。\n\nvisual:{kind,spec}。kind为Flow、RelationGraph、Timeline、Diagram、Animation。Flow/RelationGraph用nodes:[{id,label,detail?}]、edges:[{from,to,label?}]，Timeline用items:[{id,at,label,detail?}]。由引擎处理布局。\n\n## 一个参数驱动多张图\n\n在document.controls定义共享滑块，chart.bindings显式关联表达式局部变量与共享key；不按同名变量自动联动。\n\n```json\n{\"document\":{\"title\":\"同一个速度\",\"controls\":[{\"key\":\"speed\",\"label\":\"速度v\",\"min\":1,\"max\":6,\"value\":3,\"step\":0.5}],\"blocks\":[{\"type\":\"chart\",\"title\":\"位移\",\"x\":{\"min\":0,\"max\":10},\"y\":{\"min\":0,\"max\":60},\"series\":[{\"label\":\"s=vt\",\"expr\":\"v*x\"}],\"bindings\":{\"v\":\"speed\"}},{\"type\":\"chart\",\"title\":\"速度\",\"x\":{\"min\":0,\"max\":10},\"y\":{\"min\":0,\"max\":6},\"series\":[{\"label\":\"v\",\"expr\":\"v\"}],\"bindings\":{\"v\":\"speed\"}}]}}\n```\n\n共享参数在本地联动，不调用模型；原有块局部controls保持独立。\n\n## 局部修复\n\n工具结果返回visualId与revision。参数错误会指出blocks[index]并保留可解析草稿；只替换出错块：\n\n```json\n{\"visualId\":\"visual-1\",\"baseRevision\":1,\"changes\":[{\"index\":0,\"block\":{\"type\":\"figure\",\"title\":\"修复主图\",\"html\":\"<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='35' fill='#5483ef'/></svg>\"}}]}\n```\n\nindex为现有块的0起始编号；变更整体校验后提交，失败不覆盖有效基线，过期revision被拒绝。缓存按agent隔离，仅保留本进程最近4份草稿；重启/清理后REPAIR_BASE_MISSING需重交document。不可解析的旧spec不能可靠定位完整块，改用document对象，不宽松执行错误脚本。\n\n## 自由figure\n\n{type:\"figure\",title,html,css?,js?,state?,height?}。html只提交body片段，可用SVG/Canvas/原生WebGL；不要另建独立HTML文件。最多12块/4个figure；单figure60KB，html16KB/css8KB/js32KB，height80..1000（低于160调整为160）仅为初始高度，实际随内容自适应。已提供基础控件样式和--vie-*主题变量；不要自行固定页面高度或强制显示滚动条。\n\n脚本在opaque-origin sandbox iframe中执行，无宿主DOM权限，不可使用CDN/fetch/网络导入；本地内置Three.js通过VIE.scene3d使用。window.VIE提供state、setState、theme、visible、reducedMotion、reportError；vie:themechange/vie:visibilitychange可用于重画。动画默认暂停，提供播放/暂停与复位；不要逐帧上报状态。页面重挂载保留编辑，刷新时在本地checkpoint与完整source一致时恢复有效参数。操作参数可进入继续提问草稿，由用户发送。\n\n协议有效或iframe ready不代表画面已通过像素验收，也不代表科学正确；说明概念示意/近似与专业仿真的范围。不写无界循环，不伪造来源。沙箱不承诺完整CPU/内存隔离。\n\n## 流程与预算\n\n普通讲解只开放VIE、VIE技能与可用网页检索，开发/附件/文件/纯文字请求保持正常流程。默认继承用户输出额度与推理强度，出图后在Harness正文正常解释；没有两句话或1024 token限制。\n\n默认最多3张概念图、2次失败参数修复（尚无成功图时额外保留1次纠错，仍受总请求上限约束）、2次资料读取/检索，总请求上限8次（第8次只输出正文）。默认输出额度与推理均继承Harness（fastMaxTokens:0、fastProseTokens:0、fastEffort:inherit）。low推理和额度上限仅为显式配置选项。token截断后继续接着未完成部分，不重画已有图、不重新检索，不重复套用VIE额度。默认fastRequestMs:0关闭强制首图超时；仅显式配置10000..300000ms才由可用宿主取消钩子停止并显示提示。已有图后的正文与截断续写不启用该看门狗；当前宿主缺取消接口时仅保留额度限制。60秒是额外检索预算。资料任务保留必要读取能力，普通绘图不进入终端开发。首图成功后停止检索；每图后使用Harness正文解释再调用下一图。继续保留未完成任务与资料范围，不修改全局模型配置。\n\n## 可选实验与兼容\n\nvie_auto可选lab.planetary/gears/geartrain/worm/wave/process/vector。parameters是JSON字符串。worm starts为1..4、wheelTeeth为20..80整数；geartrain teeth为2..6轮、每轮18..80整数，inputSpeed为-4..4。例如 {\"query\":\"蜗杆传动\",\"templateId\":\"lab.worm\",\"parameters\":\"{\\\"starts\\\":1,\\\"wheelTeeth\\\":20}\"}。未匹配时用通用入口，不能声称主题不受支持。\n\nvie_quick/vie_compose/vie_story/vie_render继续兼容旧内容；通用齿轮图与动画没有主题关键词拦截。旧文字块不删除，旧历史位置迁移保持兼容。\n\n\n## 通用数据图形\n\n无需代码：`{type:\"graphic\",kind:\"bars\"或\"donut\",title:\"短标题\",unit:\"单位\",items:[{label:\"名称\",value:3}]}`；向量用`kind:\"vectors\",items:[{label:\"F\",x:3,y:4}]`。模型只提供数据，VIE处理配色与响应式布局。长解释仍写Harness正文。曲线可声明keyPoints与breaks（横坐标数组），相图等优先使用核对过的数据points；有界采样不保证任意函数的全部细节。\n\n\n## 内置二维 SDK（0.30）\n\n无需安装或加载外部库。一般参数优先 document.controls + figure.bindings，避免另写滑块与同步逻辑。自绘使用 SVG 助手；大量像素或连续曲线使用 Canvas。API 只负责绘图和时钟，不验证领域规律。\n\n尺寸、位置、比例或过程可变化时，优先提供能改变图形或读数的交互。静态概念仍可静态，勿添加无效滑块。bindings 只更新 `VIE.state`，不会自动重跑脚本；不存在引擎提供的全局 `state`。\n\n参数联动优先使用受管 SVG：\n\n```js\nVIE.svg({root:'#plot',width:520,height:260,\n  draw:({g,state,theme,width,height})=>{\n    g.rect({at:[40,80],width:Number(state.size),height:60,fill:'primary'});\n    g.label({at:[300,30],text:'尺寸 '+state.size,anchor:'start'});\n  }});\n```\n\n每次绘制前引擎清空该 SVG 的图元、连线和标签，随后用最新 state 重建。回调中只绘图，不注册监听、定时器或写回状态。状态/主题变化与复位自动触发重绘；离屏完成首次绘制后暂停，回到可见区使用最新状态。返回的 clear/redraw/dispose 可显式清空、请求重绘及清理；不要在 draw 中递归调用 redraw。旧的手动更新写法继续兼容：\n\n```js\nconst g = VIE.svg({root:'#plot', width:520, height:260});\nconst arrow = g.arrow({from:[100,180], to:[320,90], label:'F'});\ng.angle({at:[100,180], radius:40, from:0, to:30, label:'α'});\ng.dimension({from:[100,180], to:[320,180], offset:35, label:'L'});\nVIE.onState(s => arrow.set({to:[100 + Number(s.force),90]}));\n```\n\nhtml 提供 `<div id=\"plot\"></div>`。circle 使用 at/radius；rect 使用 at/width/height；line/arrow/dimension 使用 from/to；curve 使用 points 数组；path 使用 d；label 使用 at/text。tone 为 primary/secondary/accent/muted/warning/ink/bg，fill 可为 true 或上述色名。group({translate:[x,y],rotate:角度,scale:倍数}) 下可继续创建图形，group.set 更新变换。角度按数学方向、单位度；其他坐标遵循 SVG 向下为正。\n\n```js\nconst g = VIE.svg({root:'#motion',width:520,height:220});\nconst p = g.circle({at:[60,110],radius:12,fill:'primary'});\nVIE.animate({root:'#motion',duration:4000,stateKey:'motion',\n  render:({progress}) => p.set({at:[60+380*progress,110]})});\n```\n\n默认暂停，用户可播放/暂停、单步、复位和拖动进度；duration 为毫秒，loop:false 为单次播放。stateKey 可选，用于恢复已保存的位置；恢复后默认暂停。controls:false 可隐藏时间控件。render 中只更新画面，勿调用 setState 写回时钟。隐藏时暂停计时，重新显示不补跳；减少动态效果偏好会关闭自动播放。\n\n`VIE.canvas({root:'#wave',height:240,draw:({ctx,width,height,state,theme})=>{...}})` 自动处理尺寸、像素比、主题与状态变化；ctx 使用逻辑像素。VIE.onState/onTheme 返回取消订阅函数；图形助手返回 dispose。自行创建定时器/监听器时用 VIE.onDispose 清理。\n\n先输出完整 html，再补 css/js，可提前显示静态预览；未完成的脚本与 HTML 事件不执行，预览控件不可操作。完成后原图就地启用交互。单图不应为了预览而堆入整篇解释。\n\n出错结果包含 errorCode、errorPath、repairHint。沿 errorPath 修正对应块，使用 visualId/baseRevision/changes，勿重复生成已成功的图；运行错误可由客户端反馈到下一次模型请求，受已有预算约束；也可由用户生成修复草稿，不自动发送聊天消息。\n\n\n## 0.30 兼容与三维补充\n\n常用二维写法：g.label({at:[x,y],text})、g.circle({at:[x,y],radius})、g.rect({at:[x,y],width,height,radius})。同时兼容 label/rect 的 x/y、circle 的 cx/cy/r、size、color、stroke、opacity；label 对齐优先用 anchor:'start'|'middle'|'end'，也兼容 align:'left'|'center'|'right'（或 start/middle/end），同时传入时 anchor 优先。strokeWidth 表示线宽，rect.width 只表示矩形宽度，不能重复同名属性。主题名与普通 CSS 颜色都可用。小于12的文字调整为12，并保留窄屏局部平移。figure.height 可为80..1000，低于160时按160起始显示。\n\n坐标图优先原生 chart。自由图需要数据坐标时：\n\n```js\nconst g=VIE.svg({root:'#p',width:560,height:300});\nconst p=g.coordinates({x:[0,100],y:[100,600],bounds:[70,45,450,210]});\np.line({from:[0,183],to:[100,183],tone:'muted'});\np.marker({at:[61.9,183],label:'数据点'});\n```\n\n坐标转换、marker位置和数值读数来自同一 at。p.point([x,y]) 返回像素，p.series(points,style)绘制数据折线。它不验证材料常数或相区规律；不要把想象的像素点当真实数据。\n\n三维讲解直接用离线 SDK，不加载 mech-sim 等项目开发技能，不安装 npm、下载 CDN 或写外部 HTML：\n\n```js\nconst s=VIE.scene3d({root:'#scene',height:300});\nconst rotor=s.group();\nrotor.cylinder({radius:.3,height:3,tone:'muted'});\nrotor.helix({radius:.4,height:3,turns:4,tube:.06,tone:'accent'});\nVIE.animate({root:'#scene',duration:5000,\n  render:({progress})=>rotor.set({rotation:[0,progress*Math.PI*2,0]})});\n```\n\nhtml 提供 `<div id=\"scene\"></div>`。s 的 box 使用 size:[w,h,d]；sphere 使用 radius；cylinder 使用 radius/height；torus 使用 radius/tube；helix 使用 radius/height/turns/tube；mesh 使用 positions:xyz扁平数组与可选indices；line 使用 points:xyz数组。几何均支持 at:[x,y,z]、rotation:[rx,ry,rz]（弧度）、color/tone、opacity。group 可嵌套，返回 set/remove。s.THREE 为真实的本地Three.js，s.scene/camera/renderer 可供必要扩展，修改原对象后调用s.redraw。相机、光照、旋转/缩放/复位、尺寸适配、主题及卸载清理由运行时提供。默认暂停，本地播放使用VIE.animate；不假装已验证真实齿面接触、材料或有限元结果。WebGL不可用时明确反馈，不反复启动浏览器或重建渲染器。\n\n工具valid只表示结构、语法与可确定SDK参数校验。renderStatus:submitted 尚未证明浏览器运行。可用客户端将ready/error通过受限通道反馈到下一次模型请求，最多等待300ms；错误按visualId/revision对应，仅修报错图块，不重画已成功图，也不越过已有请求/修复预算。无客户端反馈时保留submitted，不能声称像素验收通过；用户也可点击“修复这张图”把诊断放入提问草稿。\n\n\n## A 式共享控件\n\n按钮、滑块、数字框、开关与页签沿用默认中性样式，图形内容仍自由配色和布局。参数优先document.controls，操作优先VIE.ui.toolbar。工具栏item.variant及set(id,{variant})接受primary、secondary、ghost，缺省secondary；不要为普通讲解重写一套控件CSS。\n\n## Live text and progressive article ordering\n\nChoose visuals only for meaningful relationships, data, structures or processes. A direct factual answer may stay pure prose, one useful figure is sufficient; do not add filler graphics. Article text supports paragraphs, **bold**, inline code and simple lists, not HTML or complex TeX. Keep detailed mathematical derivations in native prose. For an interactive article, emit `layout`, `title`, `controls` and `derive` BEFORE `blocks`. The initial chart/prose becomes usable while later blocks are generated.\nUse one shared duty input and derive the average voltage exactly once; do not repeat slider state or hard-code a changing readout in the paragraph.\nExample prose: `At {{/shared/duty|integer}}% duty, the average is {{/derived/average|fixed:2}} V.`\nA later chart can bind that same derived average. Use bounded numeric placeholders only; never execute template scripts or pretend they are arbitrary JavaScript.\n\n## 按需选择表达、局部图组与数字填写\n\n“有必要才画图”“不要为了画图而画图”是按需约束。术语、单位、简短结论直接回答；代码用原生代码块、精确数值用Markdown表格、推导用原生TeX。不用图填充版面。静态关系优先原生chart/visual/graphic；参数确实影响内容才加入控件与简明同源读数。\n\n一张图能说明一个知识点，就用一张。多张互补子图共同说明同一关系、共享状态或真实对照时，可用 article 局部group：{type:\"group\",layout:\"grid\"|\"stack\",title?,blocks:[2-4 visual blocks]}。子图为figure/chart/graphic/experiment/visual，不含文字、学习题或嵌套组；随后一个text段解读共同关系。grid窄屏折为纵排；每张子图计视觉预算。不同知识点保持图文顺序，不堆图。\n\nchart.series可设mark:\"line\"|\"step\"|\"stem\"|\"scatter\"（默认line）。后三类需离散points而非expr；step的x不递减；stem baseline默认0且在y轴范围内，单点stem/scatter有效。离散频谱用stem、离散采样用scatter、阶梯信号用step、连续关系用line，不虚构中间点。\n\n独立数值填写用learning.numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}；1–6个字段，答案为有限数字，非负绝对误差tolerance默认0。不与quiz/questions/stages或mode:\"assessment\"混用，提交前不显示答案。无须为每个问题追加练习。\n";
+const VIE_COMPONENT_REFERENCE="# VIE component reference (generated)\n\n学习模式：一两句白话直接给结论，不预告绘图或计划；追问只补卡住的一步，不重讲整课。依用户先、再、最后等理解顺序逐点讲，沿用题目数值、符号、单位、标记，不另编条件。图文同源：公式、控件、读数和练习答案一致；复核典型值、极值、退化条件（相等、零值、边界切换）与范围，未定义不画作正常结果。推导时解释新量和每步为何成立；只要标准答案就直接作答。公式和表格留在原生正文，不套固定栏目。必要图解释关系，flow就地出现，图后解释关键标记和变化；读图与例题互补，不重复讲同一算例。短标签，小屏拥挤纵排、分组或说明移回正文，不把整图缩成小字。输入变化能帮助理解时才做一个真实微实验，不捏造精确相界、阈值或读数。整课末尾练一题，追问不强加。练习按需要用独立 learning.numeric 或 learning.questions（correct 从0开始），提交前不泄露答案或解析；用户不要练习就省略。\n\nVIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。\n\nDocument fields: caption, type, title, controls, derive, layout, blocks\n\n## learning\n\nFields: type, title, key, legend, note, stages, quiz, questions, numeric, baseHtml, baseMobileHtml, readouts, mode, answers\n\nShared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. For an independent numeric fill-in exercise use numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}; 1-6 fields, finite numeric answers, absolute tolerance defaults to 0. Do not mix numeric with quiz/questions/stages or with mode:\"assessment\". One final numeric block may follow the completed article visual/text pairs. Show feedback only after submission. Stages, quiz, questions or numeric required. For no-hints or final grading use learning {mode:\"assessment\",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.\n\n## group\n\nFields: type, layout, title, blocks\n\nArticle-only local group representing one teaching point: {type:\"group\",layout:\"grid\"|\"stack\",title?,blocks:[2-4 visual blocks]}. Children may be figure/chart/graphic/experiment/visual; no nested groups, text or learning. A group is followed by one article text block explaining the shared relationship, not one paragraph per child. Grid only for aligned comparisons or synchronized views, wraps on narrow screens; stack if vertical fits better. Each child consumes one visual unit; total article max four visual units.\n\n## graphic\n\nFields: type, kind, title, items, unit, subtitle, note, metrics, controls, commit\n\nFor a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.\n\n## chart\n\nFields: type, title, x, y, series, regions, controls, inputs, bindings, note\n\nFormula/data line curves, region fills. Per chart: 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs. Combine same-style scatter points; for larger linked geometry use a bounded figure or separate focused charts. Series mark can be line (default), step, stem or scatter. Step/stem/scatter require discrete points, not expr. keyPoints/breaks are only allowed with expr; never add keyPoints or breaks to points series, including samples with a known peak. For line, stem or scatter either coordinate can be a declared local bound key, e.g. points:[[\"position\",\"height\"]]. Step x must be fixed and nondecreasing, y can be bound. Stem baseline defaults to 0, lies inside y range; single point is valid for stem/scatter. Use stem for discrete spectral lines or isolated impulses, scatter for samples, step for piecewise constant data; do not falsely connect distinct observations. Chart-level bindings map variable names to shared control/derived keys; do not repeat them inside series. Use PI or pi for the constant 3.14159 (explicitly bound lowercase pi keeps its variable value). For a moving point on a formula curve, set series[{label,expr,cursor}] with cursor equal to a local control or binding key for its x coordinate. To vary the curve, reference the bound parameter in expr. X axis supports optional scale:\"log\" with positive increasing min/max, positive raw coordinates, and real x values (not exponents); y stays linear. KeyPoints, breaks and cursor use actual x units. Formula variable: x regardless of axis label; powers: ** (not ^). Use stable sigmoid(z)=1/(1+exp(-z)) or tanh(z) for saturation; both take one argument. Legacy bounded decreasing logistic 1/(1+exp(clamp(z,-27,27))) approximates sigmoid(-z); use sigmoid(-z) instead.\n\n## scienceMap\n\nFields: type, spec\n\nData-only two-coordinate map with axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}}, regions:[{id,name,fill:\"#RRGGBB\",polygon:[[x,y],...],description?,label?:[x,y,text],phase?,mix?:[leftName,rightName]}], lines?:[{name,points:[[x,y],...]}], landmarks?:[[label,x,y,dx?,dy?]], boundaries?:[{name,x0,x1,y,note?}], presets?:[[label,x,y]], initial:[x,y], colors?,legend?,lookup?. Region phase indicates a declared single phase; mix explicitly means linear interpolation on a unique horizontal section, with left/right order. Without that physical meaning, omit mix. Boundary, overlap, unknown and missing data cannot yield inferred proportions. Use only for actual polygon/coordinate data with clear units/model/schematic limits, not arbitrary geometry or external data. lookup:{title,note?,points?:[{at,name,segments:[[name,fraction]],note?}],ranges?:[{min,max,name,segments:[[name,startFraction,endFraction?]],note?}]}; x ranges never overlap, fractions total one, exact point overrides and missing data remains unknown. No code.\n\n## visual\n\nFields: type, kind, spec\n\nFlow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.\n\n## figure\n\nFields: type, title, html, css, js, state, height, bindings\n\nReactive SVG: VIE.svg({root:\"#plot\",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,height?,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:\"#lesson\",key:\"lesson\",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Use one block per concept in article layout, or separate native flow calls with prose in between. bindings map state keys to shared controls/derived keys.\n\n## experiment\n\nFields: type, template, parameters, title\n\nOptional existing experiment shortcut, never a topic restriction.\n\n## text\n\nFields: type, title, body\n\nAn opening definition is optional. Follow each visual with one or more text blocks. New subheadings and lists can use separate text. Use a string body with blank lines between paragraphs and an optional string title (max 100 UTF-16 units). Long bodies split automatically. Supports bold, inline code, headings, simple lists, safe short TeX and simple GFM tables; no HTML, links, images, fences, or arbitrary macros. Unsupported text remains inert; use ordinary native prose for detailed derivations. For mutable values, use {{/shared/duty|integer}}% and {{/derived/average|fixed:2}} V from the same controls/derive keys. Avoid repeating the article in the final reply.\n\n## Controls\n\n- slider → Slider\n- number → NumberInput\n- select → SegmentedControl\n- toggle → Toggle\n\nControls are numeric. Sliders include a numeric entry; optional unit is bounded to 16 characters. Parameters sit below graphics in a compact responsive panel. toggle uses 0/1; select uses options [{label,value}]. derive maps unique keys to bounded numeric expressions. layout is stack (default) or grid.\n";
+/* Prototype only. Optional public DSH MarkdownText, never raw host session identity. */
+const VIE_NATIVE_ARTICLE_MARKDOWN=true; // ISOLATED enabled QA candidate; review before release.
+const VIEHostProsePolicy=(()=>{
+const macros=new Set('frac dfrac tfrac sqrt boxed begin end pm mp cdot times div le leq ge geq ne neq approx equiv sim propto infty sum int lim sin cos tan arcsin arccos arctan log ln exp max min theta Theta sigma Sigma tau alpha beta gamma delta Delta epsilon varepsilon phi varphi pi lambda mu rho omega Omega nu eta kappa partial left right quad qquad mathrm mathit mathbf mathbb text operatorname to Rightarrow rightarrow leftarrow leftrightarrow ldots cdots ddots vdots overline hat bar vec underline underbrace overbrace circ'.split(' '));
+const envs=new Set(['matrix','pmatrix','bmatrix','vmatrix','Vmatrix','cases','aligned','gathered','split','smallmatrix']);
+/* Conservative lexical admission; rejection preserves original text in existing inert renderer.
+ * Removing only single-backslash math delimiters before bracket checks prevents links, references,
+ * images and GFM checkbox syntax; deny autolink literals and HTML/entity spelling. */
+function safe(text){
+ if(typeof text!=='string'||text.length>8192||new TextEncoder().encode(text).length>16384)return false;
+ if(/[<>@]|(?:https?|ftp|file|data|javascript|mailto|blob):|www|&(?:#x?[0-9a-f]+|[a-z][a-z0-9]*);/iu.test(text))return false;
+ if(/(?:`{3,}|~{3,})/.test(text)||/[\p{Cf}\p{Cs}]/u.test(text))return false;
+ if(/^[ ]{4}|^[ ]{0,3}(?:[-+*]|\d{1,9}[.)])[ ]{4}|^[ ]{0,3}(?:(?:[-+*]|\d{1,9}[.)])[ ]{1,3}){2}/m.test(text)||/[\t\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u2028\u2029]/.test(text)||/\r(?!\n)/.test(text))return false;
+ const lines=text.split(/\r?\n/);if(lines.length>128||lines.some(l=>l.length>2048))return false;let pipeRows=0,maxPipes=0,pipeTotal=0;for(const l of lines){const k=(l.match(/\|/g)||[]).length;if(k){pipeRows++;maxPipes=Math.max(maxPipes,k);pipeTotal+=k;}}if(pipeRows>40||maxPipes>13||pipeTotal>192||pipeRows*maxPipes>480)return false;
+ if((text.match(/\$/g)||[]).length>80||(text.match(/\\[()[\]]/g)||[]).length>80)return false;
+ if((text.match(/&/g)||[]).length+(text.match(/\\\\/g)||[]).length>128)return false;
+ if(/[\[\]]/.test(text.replace(/(?<!\\)\\[\[\]]/g,'')))return false;
+ let depth=0,pendingEnvs=[],controls=0,environmentCount=0;
+ // Bound resource use, allow only recognized non-executable math control words.
+ for(let i=0;i<text.length;i++){
+  const c=text[i];if(c==='{'){if(++depth>16)return false;continue;}if(c==='}'){if(--depth<0)return false;continue;}
+  if(c!=='\\')continue;
+  const m=/^[A-Za-z]+/.exec(text.slice(i+1));
+  if(m){const name=m[0];if(++controls>128||!macros.has(name))return false;i+=name.length;
+    if(name==='begin'||name==='end'){
+      const e=/^\{([A-Za-z]+)\}/.exec(text.slice(i+1));if(!e||!envs.has(e[1]))return false;
+      if(name==='begin'){if(++environmentCount>12||pendingEnvs.length>=4)return false;pendingEnvs.push(e[1]);}else if(pendingEnvs.pop()!==e[1])return false;
+    }
+  }else{if(!/^[\\{}()[\]%_#&,;!| ]$/.test(text[i+1]??''))return false;i++;}
+ }
+ return depth===0&&pendingEnvs.length===0;
+}
+function sourceFor(title,text){if(!safe(text)||!safe(title))return null;const firstHeading=/^\s*#{1,6}\s+([^\n]+)\s*\n/.exec(text);const sameHeading=firstHeading?.[1].trim()===title.trim();const source=(title&&!sameHeading?'### '+title.replace(/\s+/g,' ')+'\n\n':'')+text;return safe(source)?source:null;}
+function classify(document){const native=[],legacy=[];for(const [i,b]of (document.blocks??[]).entries())if(b.type==='text')(sourceFor(b.title??'',b.body)!==null?native:legacy).push(i);return {format:'safe-markdown-v1',native,legacy};}
+return Object.freeze({safe,sourceFor,classify});})();
+
+const VIE_AUTO_POLICY="标准模式：先用正常聊天直接回答问题。需要数据对比时用自然 Markdown 表和可信来源；没有可靠数据时写清未知，不编数字、指标、来源或占位图。当图能揭示表格或文字难以看出的空间关系、状态变化、数量差异或趋势时，在结论后就地用一张原生图，接着读图解释原因和限制。原生 graphic 的 status 展示项目状态格及实际指标；comparison 展示同单位、多组横向数量对比；Diagram 展示关系；固定事实、静态数据/比较、只读研究优先简明正文或静态图。解释机制、步骤、可变参数或状态时，先判断能否通过一个有意义的输入/状态看到真实输出改变；能则优先一个小型可操作图（滑块、状态/步骤切换或原生交互），让读者试两个值/状态并在图后解释变化原因和保持不变的条件。没有可靠可变关系则静态或正文，不凑控件、学习阶段、练习、空指标或巨型仪表盘。示意值注明假设，不编造真实边界、数据或计算结果；图文、公式与读数同源，复核极值、退化和边界切换，明确不适用或未定义情况。单图可配正文，不同问题不强制同一篇 article，普通回答可纯文字。颜色表达状态而非装饰；状态同时用文字，图表数值明确单位、来源与限制。开场直接给有用结论，不说“我先分析/我将绘图”，工具参数修复也不播报。温度、室内外、测量对象、单位严格沿用题目；派生区间需复核起止两次阈值交点和时长，不能把峰值时刻误当作下降交点；插值注明估算。没有数据或条件支持的实测、因果与能耗判断不作确定结论。";
+const VIE_STUDY_POLICY="学习模式：一两句白话直接给结论，不预告绘图或计划；追问只补卡住的一步，不重讲整课。依用户先、再、最后等理解顺序逐点讲，沿用题目数值、符号、单位、标记，不另编条件。图文同源：公式、控件、读数和练习答案一致；复核典型值、极值、退化条件（相等、零值、边界切换）与范围，未定义不画作正常结果。推导时解释新量和每步为何成立；只要标准答案就直接作答。公式和表格留在原生正文，不套固定栏目。必要图解释关系，flow就地出现，图后解释关键标记和变化；读图与例题互补，不重复讲同一算例。短标签，小屏拥挤纵排、分组或说明移回正文，不把整图缩成小字。输入变化能帮助理解时才做一个真实微实验，不捏造精确相界、阈值或读数。整课末尾练一题，追问不强加。练习按需要用独立 learning.numeric 或 learning.questions（correct 从0开始），提交前不泄露答案或解析；用户不要练习就省略。";
 /** Shared authoring policy and document contracts consumed by validation and reference generation. */
-const VIE_POLICY="VIE面向任意主题：数据图优先graphic/chart，流程优先原生Flow。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。独立章节按图→Harness正文→下一图编排，每图聚焦一个概念；并列用于真实比较或共享交互。完整解释、公式和表格由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。出题使用learning.questions，correct必填且从0开始，作答前不泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。";
-const VIE_INTERACTION_POLICY='参数、位置或过程可变化时，优先一项能改变图形或读数的交互；静态说明可静态，勿添加无效控件。bindings只更新VIE.state，不会重跑JS；SVG优先VIE.svg({draw:({g,state})=>{...}})，或用VIE.onState更新图元；Canvas的draw自动重绘。不要读取未声明的全局state。';
-const VIE_ENTRY_POLICY='VIE是通用图文交互引擎。先按问题选正文、静态图或交互；能用一句话回答就不画图。用图时调用vie_explain，图贴着解释该关系的正文，每图聚焦一个概念。优先原生数据图与Flow；自由绘制可用SVG/Canvas或离线VIE.scene3d，无需安装依赖或搭建项目。复用引擎A式中性控件与状态，坐标、标注和读数共用数据；注明假设与数值来源。纯文字、文件任务和开发调试遵循用户意图。只使用真实工具调用，预算结束后正常正文收尾。'+VIE_INTERACTION_POLICY;
-const VIE_VISUAL_POLICY='Use actual tool calls only; never print DSML/DSEL tags or visualization source in prose. When tools are unavailable, finish with normal prose. One focused concept per graphic; write the full explanation in normal Harness prose, then call the next graphic if needed. No multi-section SVG collages. Side-by-side only for comparisons/shared interaction. Any topic; prefer vie_explain, default flow. more is optional; visualId is not an image URL.';
-const DOCUMENT_PROPERTIES=Object.freeze({caption:{type:'string',description:'Compatibility alias for top-level caption (max 140 characters). Prefer the tool-level caption; explicit tool-level value takes precedence.'},type:{type:'string',enum:['learning'],description:'Compatibility shorthand. When blocks are stage objects with html, the engine wraps them into one learning block. In canonical documents, put type on each block, not at the document root.'},title:{type:'string',description:'Short title; if omitted, inferred from the first block title.'},controls:{type:'array',items:{type:'json'}},derive:{type:'json',description:'Optional unique derived keys mapped to numeric expressions.'},layout:{type:'string',enum:['stack','grid']},blocks:{type:'array',required:true,description:'One focused graphic per call. Flow example: [{type:"visual",kind:"Flow",spec:{title:"Process",nodes:[{id:"a",label:"Start"},{id:"b",label:"End"}],edges:[{from:"a",to:"b"}]}}]. For visual blocks put title inside spec.',items:{type:'json'}}});
+const VIE_POLICY="VIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。";
+const VIE_INTERACTION_POLICY="控件须真正影响结果，能改变图形或读数。静态说明可静态。每个独立机制可单独试两值并解读。分对象提交用graphic的kind:panel。函数滑块首选原生chart，免写JS。如document.controls:[{key:\"u\",label:\"输入\",min:0,max:5,step:0.1,value:2}],derive:{v:\"u*u\"}；chart设轴范围、bindings:{u:\"u\"},series:[{label:\"输出\",expr:\"x*x\",cursor:\"u\"}]，text用{{/derived/v|fixed:2}}。自由图bindings只更新VIE.state，不重跑JS；用VIE.svg({draw:({g,state})=>{...}})或VIE.onState，Canvas的draw自动重绘。";
+const VIE_ENTRY_POLICY="通用图解：先直接回答。正文、公式、代码和精确表格留在原生 Markdown；空间关系、趋势或过程确实看图更易懂时，在对应段落旁放图，下段解释图中具体变化。辨认形态可用同尺度分图，找差值/相位可用同轴；按问题决定，不按编号套版。能改变图形或读数才加控件，控件紧贴所控制的图。静态说明可静态。图文同源，校验典型值及极值、退化与边界切换，说明未定义条件。不要播报绘图、重复标题或全文；仅用真实工具。";
+const VIE_VISUAL_POLICY="Use real tools, never print protocol or pretend completion. Native prose, formulas and tables are first-class; use a graphic when its shape, relation or change adds information. Give an adjacent interpretation. Choose overlay, separate panels or a table by the comparison, not enumeration. Prefer native controls below the visual; bind meaningful controls and readouts to the same state; omit unnecessary reset buttons. Use native prose and focused visuals by default. Reserve article for an explicitly requested standalone illustrated article or one teaching point requiring simultaneous linked views. Shared inputs alone never justify merging distinct stages into one figure. For articles put layout/title/controls/derive before blocks for streaming. No fabricated data; label assumptions. visualId is a repair handle, not an image URL.";
+const DOCUMENT_PROPERTIES=Object.freeze({caption:{type:'string',description:'Compatibility alias for top-level caption (max 140 characters). Prefer the tool-level caption; explicit tool-level value takes precedence.'},type:{type:'string',enum:['learning'],description:'Compatibility shorthand. When blocks are stage objects with html, the engine wraps them into one learning block. In canonical documents, put type on each block, not at the document root.'},title:{type:'string',description:'Short title; if omitted, inferred from the first block title.'},controls:{type:'array',items:{type:'json'}},derive:{type:'json',description:'Optional 0–8 unique derived keys mapped to numeric expressions; omit constants and redundant values.'},layout:{type:'string',enum:['stack','grid','article'],description:'article: a continuous illustrated answer alternating a meaningful visual or local visual group with its substantive explanation. Use only for an explicitly requested standalone illustrated article or one point requiring simultaneous linked views; prose-only and single figure are valid routes; do not repeat in final prose. grid: comparable parallel views; stack: ordinary figure.'},blocks:{type:'array',required:true,description:'One meaningful graphic per concept; use native prose, lists, code blocks, equations and tables when graphics add no information. In article mode interleave a visual block or local group block with {type:"text",body:"..."}; ordinary single figure may stand alone. A local group is two to four related subfigures about one point, with one explanation; do not group independent chapters. Put layout/title/controls/derive before blocks for progressive preview. Flow example: [{type:"visual",kind:"Flow",spec:{title:"Process",nodes:[{id:"a",label:"Start"},{id:"b",label:"End"}],edges:[{from:"a",to:"b"}]}}]. For visual blocks put title inside spec.',items:{type:'json'}}});
 const VIE_ASSESSMENT_HELP=' For no-hints or final grading use learning {mode:"assessment",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.';
 const DOCUMENT_CONTRACT=Object.freeze({
   fields:Object.keys(DOCUMENT_PROPERTIES),
   blocks:{
-    learning:{fields:['type','title','key','legend','note','stages','quiz','questions','baseHtml','baseMobileHtml','readouts','mode','answers'],help:'Shared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. Stages, quiz or questions required.'+VIE_ASSESSMENT_HELP},
-    graphic:{fields:['type','kind','title','items','unit'],help:'Engine-rendered bars/donut/vectors. items:[{label,value}] or vectors [{label,x,y}], optional tone. No HTML/CSS/JS required.'},
-    chart:{fields:['type','title','x','y','series','regions','controls','inputs','bindings','note'],help:'Formula or data curves, region fills; bindings map variable names to shared control/derived keys.'},
+    learning:{fields:['type','title','key','legend','note','stages','quiz','questions','numeric','baseHtml','baseMobileHtml','readouts','mode','answers'],help:'Shared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. For an independent numeric fill-in exercise use numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}; 1-6 fields, finite numeric answers, absolute tolerance defaults to 0. Do not mix numeric with quiz/questions/stages or with mode:"assessment". One final numeric block may follow the completed article visual/text pairs. Show feedback only after submission. Stages, quiz, questions or numeric required.'+VIE_ASSESSMENT_HELP},
+    group:{fields:['type','layout','title','blocks'],help:'Article-only local group representing one teaching point: {type:"group",layout:"grid"|"stack",title?,blocks:[2-4 visual blocks]}. Children may be figure/chart/graphic/experiment/visual; no nested groups, text or learning. A group is followed by one article text block explaining the shared relationship, not one paragraph per child. Grid only for aligned comparisons or synchronized views, wraps on narrow screens; stack if vertical fits better. Each child consumes one visual unit; total article max four visual units.' },
+    graphic:{fields:['type','kind','title','items','unit','subtitle','note','metrics','controls','commit'],help:'For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.'},
+    chart:{fields:['type','title','x','y','series','regions','controls','inputs','bindings','note'],help:'Formula/data line curves, region fills. Per chart: 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs. Combine same-style scatter points; for larger linked geometry use a bounded figure or separate focused charts. Series mark can be line (default), step, stem or scatter. Step/stem/scatter require discrete points, not expr. keyPoints/breaks are only allowed with expr; never add keyPoints or breaks to points series, including samples with a known peak. For line, stem or scatter either coordinate can be a declared local bound key, e.g. points:[["position","height"]]. Step x must be fixed and nondecreasing, y can be bound. Stem baseline defaults to 0, lies inside y range; single point is valid for stem/scatter. Use stem for discrete spectral lines or isolated impulses, scatter for samples, step for piecewise constant data; do not falsely connect distinct observations. Chart-level bindings map variable names to shared control/derived keys; do not repeat them inside series. Use PI or pi for the constant 3.14159 (explicitly bound lowercase pi keeps its variable value). For a moving point on a formula curve, set series[{label,expr,cursor}] with cursor equal to a local control or binding key for its x coordinate. To vary the curve, reference the bound parameter in expr. X axis supports optional scale:"log" with positive increasing min/max, positive raw coordinates, and real x values (not exponents); y stays linear. KeyPoints, breaks and cursor use actual x units. Formula variable: x regardless of axis label; powers: ** (not ^). Use stable sigmoid(z)=1/(1+exp(-z)) or tanh(z) for saturation; both take one argument. Legacy bounded decreasing logistic 1/(1+exp(clamp(z,-27,27))) approximates sigmoid(-z); use sigmoid(-z) instead.'},
+    scienceMap:{fields:['type','spec'],help:'Data-only two-coordinate map with axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}}, regions:[{id,name,fill:"#RRGGBB",polygon:[[x,y],...],description?,label?:[x,y,text],phase?,mix?:[leftName,rightName]}], lines?:[{name,points:[[x,y],...]}], landmarks?:[[label,x,y,dx?,dy?]], boundaries?:[{name,x0,x1,y,note?}], presets?:[[label,x,y]], initial:[x,y], colors?,legend?,lookup?. Region phase indicates a declared single phase; mix explicitly means linear interpolation on a unique horizontal section, with left/right order. Without that physical meaning, omit mix. Boundary, overlap, unknown and missing data cannot yield inferred proportions. Use only for actual polygon/coordinate data with clear units/model/schematic limits, not arbitrary geometry or external data. lookup:{title,note?,points?:[{at,name,segments:[[name,fraction]],note?}],ranges?:[{min,max,name,segments:[[name,startFraction,endFraction?]],note?}]}; x ranges never overlap, fractions total one, exact point overrides and missing data remains unknown. No code.'},
     visual:{fields:['type','kind','spec'],help:'Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.'},
-    figure:{fields:['type','title','html','css','js','state','height','bindings'],help:'Reactive SVG: VIE.svg({root:"#plot",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:"#lesson",key:"lesson",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Put each chapter graphic in its own call, separated by native prose. bindings map state keys to shared controls/derived keys.'},
+    figure:{fields:['type','title','html','css','js','state','height','bindings'],help:'Reactive SVG: VIE.svg({root:"#plot",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,height?,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:"#lesson",key:"lesson",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Use one block per concept in article layout, or separate native flow calls with prose in between. bindings map state keys to shared controls/derived keys.'},
     experiment:{fields:['type','template','parameters','title'],help:'Optional existing experiment shortcut, never a topic restriction.'},
-    text:{fields:['type','title','body'],help:'Legacy compatibility only; new explanations belong in Harness prose.'}
+    text:{fields:['type','title','body'],help:'An opening definition is optional. Follow each visual with one or more text blocks. New subheadings and lists can use separate text. Use a string body with blank lines between paragraphs and an optional string title (max 100 UTF-16 units). Long bodies split automatically. Supports bold, inline code, headings, simple lists, safe short TeX and simple GFM tables; no HTML, links, images, fences, or arbitrary macros. Unsupported text remains inert; use ordinary native prose for detailed derivations. For mutable values, use {{/shared/duty|integer}}% and {{/derived/average|fixed:2}} V from the same controls/derive keys. Avoid repeating the article in the final reply.'}
   }
 });
 const CONTROL_TYPES=Object.freeze({slider:'Slider',number:'NumberInput',select:'SegmentedControl',toggle:'Toggle'});
+/** Select options are finite explicit choices; infer only omitted numeric lattice fields. */
+function deriveNumericSelectBounds(control,options,defaultValue,name='select'){
+  const numeric=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9;
+  if(!Array.isArray(options)||options.length<2||options.length>8||!options.every(o=>numeric(o?.value)))throw Error('Invalid select numeric options: '+name);
+  const values=options.map(o=>o.value);
+  if(new Set(values).size!==values.length||!numeric(defaultValue)||!values.includes(defaultValue))throw Error('Select needs unique numeric values and a matching default: '+name);
+  for(const field of ['min','max','step'])if(Object.hasOwn(control,field)&&!numeric(control[field]))throw Error('Select '+name+' has invalid explicit '+field);
+  const min=Object.hasOwn(control,'min')?control.min:Math.min(...values),max=Object.hasOwn(control,'max')?control.max:Math.max(...values);
+  if(!(min<max)||values.some(v=>v<min||v>max))throw Error('Select '+name+' options lie outside explicit bounds or min is not less than max');
+  let step=control.step;
+  if(!Object.hasOwn(control,'step')){
+    // Decimal GCD avoids binary rounding and handles sparse or negative choices.
+    const parts=[min,...values].map(v=>{const m=/^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(String(v)),fraction=m[3]??'';return {n:BigInt(m[1]+m[2]+fraction),exp:Number(m[4]??0)-fraction.length};});
+    const exponent=Math.min(...parts.map(p=>p.exp)),ints=parts.map(p=>p.n*10n**BigInt(p.exp-exponent)),origin=ints[0];
+    const abs=n=>n<0n?-n:n,gcd=(a,b)=>{a=abs(a);b=abs(b);while(b){const r=a%b;a=b;b=r;}return a;};
+    const spacing=ints.slice(1).reduce((g,v)=>gcd(g,v-origin),0n);
+    step=Number(String(spacing)+'e'+exponent);
+    if(step>1e9)step/=2; // preserve the same lattice within the existing numeric limit
+  }
+  if(!numeric(step)||!(step>0&&step<=max-min)||(max-min)/step>1e7)throw Error('Select '+name+' needs a positive aligned step with at most 10,000,000 subdivisions');
+  for(const v of values)assertSliderValue({min,max,step},v,'Select '+name+' option');
+  return {min,max,step};
+}
 function validateControlSpec(c){
   if(!c||typeof c!=='object'||Array.isArray(c)||Object.getPrototypeOf(c)!==Object.prototype)throw Error('Control requires an object');
   for(const key of Object.keys(c))if(!['key','label','min','max','step','value','bind','kind','options','unit'].includes(key))throw Error('Unknown control field: '+key);
   if(!/^[A-Za-z][A-Za-z0-9_]{0,19}$/.test(c.key)||['x','constructor','prototype','__proto__'].includes(c.key))throw Error('Invalid control key');
   if(typeof c.label!=='string'||c.label.length>100)throw Error('Invalid control label');
   const kind=c.kind??'slider';if(!Object.hasOwn(CONTROL_TYPES,kind))throw Error('Unknown control kind');
-  const min=c.min??(kind==='toggle'?0:undefined),max=c.max??(kind==='toggle'?1:undefined),step=c.step??(kind==='toggle'?1:(max-min)/100);
-  if(![min,max,step,c.value].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9)||max<=min||step<=0||step>max-min)throw Error('Invalid control bounds: '+c.key+' requires numeric min < max, 0 < step <= max-min and numeric value; select also needs these bounds and options [{label,value:number}]');
+  let options;
+  if(kind==='select'){
+    if(!Array.isArray(c.options)||c.options.length<2||c.options.length>8)throw Error('Select needs 2–8 options: '+c.key);
+    options=c.options.map(o=>{if(!o||Object.getPrototypeOf(o)!==Object.prototype||Object.keys(o).some(k=>!['label','value'].includes(k))||typeof o.label!=='string'||!o.label.trim()||o.label.length>40)throw Error('Invalid select option: '+c.key);return {label:o.label,value:o.value};});
+  }else if(c.options!==undefined)throw Error('Options only apply to select');
+  const bounds=kind==='select'?deriveNumericSelectBounds(c,options,c.value,c.key):{min:c.min??(kind==='toggle'?0:undefined),max:c.max??(kind==='toggle'?1:undefined),step:c.step??(kind==='toggle'?1:((c.max??undefined)-(c.min??undefined))/100)};
+  const {min,max,step}=bounds;
+  if(![min,max,step,c.value].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9)||max<=min||step<=0||step>max-min)throw Error('Invalid control bounds: '+c.key+' requires numeric min < max, 0 < step <= max-min and numeric value');
   assertSliderValue({min,max,step},c.value,'Control value');
   const out={key:c.key,label:c.label,min,max,step,value:c.value,...(c.kind===undefined?{}:{kind})};
   if(c.unit!==undefined){if(typeof c.unit!=='string'||c.unit.length>16)throw Error('Invalid control unit');out.unit=c.unit;}
   if(kind==='toggle'&&(min!==0||max!==1||step!==1))throw Error('Toggle must use numeric 0/1');
-  if(kind==='select'){
-    if(!Array.isArray(c.options)||c.options.length<2||c.options.length>8)throw Error('Select needs 2–8 options');
-    out.options=c.options.map(option=>{if(!option||Object.keys(option).some(k=>!['label','value'].includes(k))||typeof option.label!=='string'||!option.label||option.label.length>40)throw Error('Invalid select option');assertSliderValue({min,max,step},option.value,'Option value');return {label:option.label,value:option.value};});
-    if(new Set(out.options.map(o=>o.value)).size!==out.options.length||!out.options.some(o=>o.value===c.value))throw Error('Select needs unique values and a matching default');
-  }else if(c.options!==undefined)throw Error('Options only apply to select');
+  if(kind==='select')out.options=options;
   if(c.bind!==undefined){if(typeof c.bind!=='string'||!/^\/shared\/[A-Za-z][A-Za-z0-9_]{0,19}$/.test(c.bind))throw Error('Invalid shared control binding');out.bind=c.bind;}
   return out;
 }
 function documentReference(){
   return '# VIE component reference (generated)\n\n'+VIE_STUDY_POLICY+'\n\n'+VIE_POLICY+'\n\nDocument fields: '+DOCUMENT_CONTRACT.fields.join(', ')+'\n\n'+Object.entries(DOCUMENT_CONTRACT.blocks).map(([type,c])=>'## '+type+'\n\nFields: '+c.fields.join(', ')+'\n\n'+c.help+'\n').join('\n')+'\n## Controls\n\n'+Object.entries(CONTROL_TYPES).map(([kind,type])=>'- '+kind+' → '+type).join('\n')+'\n\nControls are numeric. Sliders include a numeric entry; optional unit is bounded to 16 characters. Parameters sit below graphics in a compact responsive panel. toggle uses 0/1; select uses options [{label,value}]. derive maps unique keys to bounded numeric expressions. layout is stack (default) or grid.\n';
 }
-
 
 /** Stable scene identity for small, session-scoped runtime acknowledgements. */
 function vieSourceIdentity(source){let hash=2166136261;for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619);return source.length.toString(36)+'-'+(hash>>>0).toString(36);}
@@ -56,8 +119,8 @@ function vieResultRevision(meta) {
   return Number.isSafeInteger(meta?.revision) && meta.revision > 0 ? meta.revision : 1;
 }
 
-const VIE_ENGINE_VERSION='0.33.2';
-const VIE_BUILD_ID='98f789fcb93f5365';
+const VIE_ENGINE_VERSION='0.35.0';
+const VIE_BUILD_ID='b3f48d1398e8ae52';
 
 /** Only bounded data crosses the frame/report boundary. Never accept instructions. */
 function cleanFigureWarnings(value){
@@ -263,24 +326,281 @@ function experimentContext(spec,saved){
   return {template:spec.template,parameters,state,derived};
 }
 
+/* Data-only coordinate-map contract and pure geometry; no renderer, host, code, or network.
+ * Proposed independent scienceMap document block. Input is untrusted JSON. */
+const SCIENCE_MAP_LIMITS=Object.freeze({regions:32,vertices:128,points:2048,lines:24,landmarks:32,boundaries:16,presets:12,labels:48,lookupRows:32,segments:8,sliderSteps:1000000});
+const SCIENCE_MAP_EPS=1e-10;
+function validateScienceMapSpec(input){
+ const L=SCIENCE_MAP_LIMITS,E=SCIENCE_MAP_EPS;
+ const fail=m=>{throw Error('ScienceMap: '+m);};
+ const object=(o,keys,where)=>{if(!o||typeof o!=='object'||Array.isArray(o)||![Object.prototype,null].includes(Object.getPrototypeOf(o)))fail('invalid '+where);for(const k of Object.keys(o))if(!keys.includes(k))fail('unknown '+where+'.'+k);return o;};
+ const bounded=(n,where)=>{if(typeof n!=='number'||!Number.isFinite(n)||Math.abs(n)>1e9)fail('nonfinite or excessive '+where);return n;};
+ const integer=(n,min,max,where)=>{if(!Number.isSafeInteger(n)||n<min||n>max)fail('invalid integer '+where);return n;};
+ const text=(s,max,where)=>{if(typeof s!=='string'||s.length>max||/[\u0000-\u001f\u007f]/.test(s))fail('invalid text '+where);return s;};
+ const label=(s,where)=>{if(!text(s,100,where).trim())fail('empty '+where);return s;};
+ const color=(s,where)=>{if(typeof s!=='string'||!/^#[0-9a-fA-F]{6}$/.test(s))fail('invalid color '+where);return s.toLowerCase();};
+ const list=(a,min,max,where)=>{if(!Array.isArray(a)||a.length<min||a.length>max)fail('invalid count '+where);return a;};
+ const axis=(a,k)=>{object(a,['label','unit','min','max','step','decimals','ticks'],'axis '+k);const min=bounded(a.min,'axis min'),max=bounded(a.max,'axis max'),step=bounded(a.step,'axis step'),span=max-min;
+   if(!(span>1e-9&&step>0&&step<=span&&span/step<=L.sliderSteps&&min+step!==min&&max-step!==max))fail('invalid or excessive axis lattice');
+   const out={label:label(a.label,'axis label'),unit:text(a.unit??'',16,'axis unit'),min,max,step,decimals:integer(a.decimals??2,0,8,'axis decimals')};
+   if(a.ticks!==undefined){out.ticks=list(a.ticks,2,12,'axis ticks').map(n=>bounded(n,'tick'));if(out.ticks.some((n,i)=>n<min||n>max||(i>0&&n<=out.ticks[i-1])))fail('unordered/out-of-bounds ticks');}
+   return out;
+ };
+ object(input,['title','subtitle','axes','regions','lines','landmarks','boundaries','invariants','presets','initial','colors','lookup','legend'],'root');
+ object(input.axes,['x','y'],'axes');
+ const axes={x:axis(input.axes.x,'x'),y:axis(input.axes.y,'y')};
+ function coordinate(n,a,where){bounded(n,where);if(n<a.min||n>a.max)fail('out-of-bounds '+where);return n;}
+ const coordX=(n)=>coordinate(n,axes.x,'x'),coordY=n=>coordinate(n,axes.y,'y');
+ const point=p=>{list(p,2,2,'point');return [coordX(p[0]),coordY(p[1])];};
+ let allocated=0;const points=(p,min,where)=>{list(p,min,L.vertices,where);allocated+=p.length;if(allocated>L.points)fail('global geometry point budget exceeded');return p.map(point);};
+ const ids=new Set();
+ const regions=list(input.regions,1,L.regions,'regions').map((r,i)=>{
+   object(r,['id','name','description','fill','phase','mix','polygon','label'],'region');
+   if(typeof r.id!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,47}$/.test(r.id)||ids.has(r.id)||['constructor','prototype'].includes(r.id))fail('invalid/duplicate region id');
+   ids.add(r.id);const polygon=points(r.polygon,3,'polygon');scienceMapAssertPolygon(scienceMapNormalizePolygon(polygon,axes),fail);
+   const v={id:r.id,name:label(r.name,'region name'),fill:color(r.fill,'region fill'),polygon};
+   if(r.description!==undefined)v.description=text(r.description,300,'region description');
+   if(r.phase!==undefined&&r.mix!==undefined)fail('phase and mix are exclusive');
+   if(r.phase!==undefined)v.phase=label(r.phase,'phase');
+   if(r.mix!==undefined){v.mix=list(r.mix,2,2,'mix').map(x=>label(x,'mix component'));if(v.mix[0]===v.mix[1])fail('duplicate mix component');}
+   if(r.label!==undefined){list(r.label,3,3,'region label');v.label=[coordX(r.label[0]),coordY(r.label[1]),label(r.label[2],'region label')];}
+   return v;
+ });
+ const lines=list(input.lines??[],0,L.lines,'lines').map(l=>{object(l,['name','points'],'line');return {name:label(l.name,'line name'),points:points(l.points,2,'line points')};});
+ const landmarks=list(input.landmarks??[],0,L.landmarks,'landmarks').map(p=>{list(p,3,5,'landmark');const out=[label(p[0],'landmark'),coordX(p[1]),coordY(p[2])];if(p.length>=4)out.push(integer(p[3],-32,32,'landmark x offset'));if(p.length===5)out.push(integer(p[4],-32,32,'landmark y offset'));return out;});
+ if(input.boundaries!==undefined&&input.invariants!==undefined)fail('use boundaries or legacy invariants, not both');
+ const boundaries=list(input.boundaries??input.invariants??[],0,L.boundaries,'boundaries').map(r=>{object(r,['name','x0','x1','y','note'],'boundary');const v={name:label(r.name,'boundary name'),x0:coordX(r.x0),x1:coordX(r.x1),y:coordY(r.y),note:text(r.note??'',300,'boundary note')};if(!(v.x1>v.x0))fail('empty boundary');return v;});
+ const presetNames=new Set(),presets=list(input.presets??[],0,L.presets,'presets').map(p=>{list(p,3,3,'preset');const n=label(p[0],'preset');if(presetNames.has(n))fail('duplicate preset');presetNames.add(n);return [n,coordX(p[1]),coordY(p[2])];});
+ const initial=point(input.initial??[axes.x.min,axes.y.min]);
+ const colors={};if(input.colors!==undefined){if(!input.colors||typeof input.colors!=='object'||Array.isArray(input.colors)||![Object.prototype,null].includes(Object.getPrototypeOf(input.colors)))fail('invalid colors');
+ const entries=Object.entries(input.colors);list(entries,0,L.labels,'colors');for(const [k,v]of entries){label(k,'palette label');if(['constructor','prototype','__proto__'].includes(k))fail('unsafe palette key');colors[k]=color(v,'palette color');}}
+ const legend=list(input.legend??[],0,L.labels,'legend').map(p=>{list(p,2,2,'legend item');return [label(p[0],'legend label'),color(p[1],'legend color')];});
+ let lookup;
+ if(input.lookup!==undefined){
+   const l=object(input.lookup,['title','note','points','ranges'],'lookup');
+   const fraction=n=>{if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>1)fail('invalid fraction');return n;};
+   function components(s,range){const names=new Set(),segments=list(s,1,L.segments,'segments').map(x=>{list(x,2,range?3:2,'segment');const n=label(x[0],'segment');if(names.has(n))fail('duplicate component');names.add(n);return [n,fraction(x[1]),...(x.length===3?[fraction(x[2])]:[])];});
+    for(const endpoint of [1,2])if(Math.abs(segments.reduce((sum,x)=>sum+(x[endpoint]??x[1]),0)-1)>1e-8)fail('component fractions must sum to one');
+    return segments;
+   }
+   const exact=list(l.points??[],0,L.lookupRows,'lookup points').map(r=>{object(r,['at','name','segments','note'],'lookup point');return {at:coordX(r.at),name:label(r.name,'lookup name'),segments:components(r.segments,false),note:text(r.note??'',300,'lookup note')};}).sort((a,b)=>a.at-b.at);
+   const ranges=list(l.ranges??[],0,L.lookupRows,'lookup ranges').map(r=>{object(r,['min','max','name','segments','note'],'lookup range');const min=coordX(r.min),max=coordX(r.max);if(!(max>min&&(max-min)/(axes.x.max-axes.x.min)>E))fail('degenerate lookup range');return {min,max,name:label(r.name,'lookup name'),segments:components(r.segments,true),note:text(r.note??'',300,'lookup note')};}).sort((a,b)=>a.min-b.min);
+   if(!exact.length&&!ranges.length)fail('empty lookup');
+   const near=(a,b)=>Math.abs(a-b)/(axes.x.max-axes.x.min)<=E;
+   if(exact.some((r,i)=>i>0&&near(r.at,exact[i-1].at)))fail('duplicate lookup point');
+   if(ranges.some((r,i)=>i>0&&r.min<ranges[i-1].max))fail('overlapping lookup ranges');
+   lookup={title:label(l.title,'lookup title'),note:text(l.note??'',300,'lookup note'),points:exact,ranges};
+ }
+ const clean={title:label(input.title,'title'),subtitle:text(input.subtitle??'',300,'subtitle'),axes,regions,lines,landmarks,boundaries,presets,initial,colors,legend,...(lookup?{lookup}:{})};
+ // Reserve headroom for JSONL envelope, other node fields and UTF-8 expansion.
+ if(new TextEncoder().encode(JSON.stringify(clean)).length>49152)fail('map exceeds 48 KiB payload budget');
+ return clean;
+}
+function scienceMapNormalize(x,y,axes){return [(x-axes.x.min)/(axes.x.max-axes.x.min),(y-axes.y.min)/(axes.y.max-axes.y.min)];}
+function scienceMapNormalizePolygon(poly,axes){return poly.map(([x,y])=>scienceMapNormalize(x,y,axes));}
+function scienceMapCross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+function scienceMapOnSegment(a,b,p){const e=SCIENCE_MAP_EPS,len=Math.hypot(b[0]-a[0],b[1]-a[1]);return len>e&&Math.abs(scienceMapCross(a,b,p))<=e*len&&p[0]>=Math.min(a[0],b[0])-e&&p[0]<=Math.max(a[0],b[0])+e&&p[1]>=Math.min(a[1],b[1])-e&&p[1]<=Math.max(a[1],b[1])+e;}
+function scienceMapIntersect(a,b,c,d){
+ const s=(x,y,z)=>{const v=scienceMapCross(x,y,z),t=SCIENCE_MAP_EPS*Math.hypot(y[0]-x[0],y[1]-x[1]);return v>t?1:v< -t?-1:0;};
+ const oa=s(a,b,c),ob=s(a,b,d),oc=s(c,d,a),od=s(c,d,b);
+ return oa*ob<0&&oc*od<0||oa===0&&scienceMapOnSegment(a,b,c)||ob===0&&scienceMapOnSegment(a,b,d)||oc===0&&scienceMapOnSegment(c,d,a)||od===0&&scienceMapOnSegment(c,d,b);
+}
+function scienceMapAssertPolygon(poly,fail){
+ const e=SCIENCE_MAP_EPS,n=poly.length;let area=0;
+ for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n],c=poly[(i+2)%n];
+  if(Math.hypot(b[0]-a[0],b[1]-a[1])<=e)fail('repeated or unresolved polygon vertex');
+  if(scienceMapOnSegment(a,b,c)||scienceMapOnSegment(b,c,a))fail('backtracking polygon edge');
+  area+=a[0]*b[1]-a[1]*b[0];
+  for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(scienceMapIntersect(a,b,poly[j],poly[(j+1)%n]))fail('self-intersecting polygon');}
+ }
+ if(Math.abs(area)<=e*2)fail('degenerate polygon area');
+}
+function scienceMapContains(poly,p){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+ const a=poly[j],b=poly[i];if(scienceMapOnSegment(a,b,p))return 'boundary';
+ if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }return inside?'inside':'outside';}
+function scienceMapOuterEdge(poly,p){
+ const e=SCIENCE_MAP_EPS;return poly.some((a,i)=>{const b=poly[(i+1)%poly.length];return scienceMapOnSegment(a,b,p)&&[0,1].some(k=>[0,1].some(v=>Math.abs(a[k]-v)<=e&&Math.abs(b[k]-v)<=e&&Math.abs(p[k]-v)<=e));});
+}
+function scienceMapHorizontalSection(poly,y){
+ const e=SCIENCE_MAP_EPS,hits=[],horizontal=[];
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[j],b=poly[i];
+  if(Math.abs(a[1]-b[1])<=e&&Math.abs(y-a[1])<=e){horizontal.push([Math.min(a[0],b[0]),Math.max(a[0],b[0])]);continue;}
+  if((a[1]<=y&&y<b[1])||(b[1]<=y&&y<a[1]))hits.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]));
+ }
+ if(horizontal.length){
+  // At a declared chart-domain y edge, use its literal intervals; internal
+  // horizontal edges are not automatically turned into tie-lines.
+  if(Math.abs(y)>e&&Math.abs(y-1)>e)return null;
+  horizontal.sort((a,b)=>a[0]-b[0]);const merged=[];
+  for(const q of horizontal){const last=merged.at(-1);if(last&&q[0]<=last[1]+e)last[1]=Math.max(last[1],q[1]);else merged.push(q);}
+  return merged;
+ }
+ hits.sort((a,b)=>a-b);if(hits.length%2)return null;
+ const out=[];for(let i=0;i<hits.length;i+=2)if(hits[i+1]-hits[i]>e)out.push([hits[i],hits[i+1]]);return out;
+}
+function scienceMapProbe(spec,x,y){
+ const E=SCIENCE_MAP_EPS,{axes}=spec,insideBounds=Number.isFinite(x)&&Number.isFinite(y)&&x>=axes.x.min&&x<=axes.x.max&&y>=axes.y.min&&y<=axes.y.max;
+ if(!insideBounds)return {kind:'unknown',reason:'outside-domain'};
+ const p=scienceMapNormalize(x,y,axes),near=(a,b,k)=>Math.abs(a-b)/(axes[k].max-axes[k].min)<=E;
+ const declared=spec.boundaries.filter(b=>near(y,b.y,'y')&&(x>=b.x0||near(x,b.x0,'x'))&&(x<=b.x1||near(x,b.x1,'x')));
+ if(declared.length)return {kind:'boundary',names:declared.map(b=>b.name),notes:declared.map(b=>b.note),reason:'declared-boundary'};
+ const hits=spec.regions.map(r=>{const poly=scienceMapNormalizePolygon(r.polygon,axes);return {r,poly,kind:scienceMapContains(poly,p)};}).filter(h=>h.kind!=='outside');
+ if(!hits.length)return {kind:'unknown',reason:'no-declared-region'};
+ if(hits.length!==1){const reason=hits.filter(h=>h.kind==='inside').length>1?'overlapping-interiors':'multiple-region-membership';return {kind:'boundary',names:hits.map(h=>h.r.name),reason};}
+ const {r,poly,kind}=hits[0],outer=kind==='boundary'&&scienceMapOuterEdge(poly,p);if(kind==='boundary'&&!outer)return {kind:'boundary',names:[r.name],reason:'polygon-edge'};
+ const res={kind:'region',id:r.id,name:r.name,note:r.description??''};
+ if(r.phase){res.mix=[{name:r.phase,frac:1}];return res;}
+ const intervals=scienceMapHorizontalSection(poly,p[1]),possible=intervals?.filter(([l,h])=>outer?p[0]>=l-E&&p[0]<=h+E:p[0]>l+E&&p[0]<h-E)??[];
+ if(possible.length!==1)return {...res,reason:'no-unique-section'};
+ const [lo,hi]=possible[0],span=axes.x.max-axes.x.min;
+ res.section=[axes.x.min+lo*span,axes.x.min+hi*span];
+ if(!r.mix)return res;
+ if(!(hi-lo>E))return {...res,reason:'degenerate-section'};
+ const f=(hi-p[0])/(hi-lo);if(f< -E||f>1+E||!Number.isFinite(f))return {...res,reason:'outside-section'};
+ const clamped=Math.max(0,Math.min(1,f));res.mix=[{name:r.mix[0],frac:clamped},{name:r.mix[1],frac:1-clamped}];return res;
+}
+function validateScienceMapState(spec,state){
+ if(state==null)return {x:spec.initial[0],y:spec.initial[1]};
+ if(!state||typeof state!=='object'||Array.isArray(state)||Object.keys(state).length!==2||!Object.hasOwn(state,'x')||!Object.hasOwn(state,'y'))throw Error('ScienceMap: invalid probe state');
+ const {x,y}=state,{axes}=spec;if(!Number.isFinite(x)||!Number.isFinite(y)||x<axes.x.min||x>axes.x.max||y<axes.y.min||y>axes.y.max)throw Error('ScienceMap: probe state outside axes');return {x,y};
+}
+function scienceMapLookup(spec,x){
+ const l=spec.lookup,a=spec.axes.x;if(!l||!Number.isFinite(x)||x<a.min||x>a.max)return null;
+ const points=l.points.filter(p=>Math.abs(p.at-x)/(a.max-a.min)<=SCIENCE_MAP_EPS);if(points.length>1)return null;
+ const exact=points[0],ranges=exact?[]:l.ranges.filter(r=>x>=r.min&&x<r.max);if(!exact&&ranges.length!==1)return null;
+ const row=exact??ranges[0],t=exact?0:(x-row.min)/(row.max-row.min);
+ return {name:row.name,note:row.note||l.note,mix:row.segments.map(s=>({name:s[0],frac:s.length===2?s[1]:s[1]+(s[2]-s[1])*t}))};
+}
+
+/** Real-coordinate positive logarithmic x transform, shared across renderers. */
+function chartAxisFraction(axis,value){
+  if(axis.scale!=='log')return (value-axis.min)/(axis.max-axis.min);
+  if(!(value>0)||!Number.isFinite(value))return NaN;
+  return (Math.log10(value)-Math.log10(axis.min))/(Math.log10(axis.max)-Math.log10(axis.min));
+}
+function chartAxisBetween(axis,min,max,fraction){
+  if(fraction===0)return min;if(fraction===1)return max;
+  if(axis.scale!=='log')return min+(max-min)*fraction;
+  // Subnormal values round to a sparse positive lattice; clamp rounding, never emit zero.
+  return Math.min(max,Math.max(min,10**(Math.log10(min)+(Math.log10(max)-Math.log10(min))*fraction)));
+}
+function chartLogTicks(axis,count){
+  const low=Math.log10(axis.min),high=Math.log10(axis.max),first=Math.ceil(low-1e-12),last=Math.floor(high+1e-12);
+  const n=Math.max(2,Math.min(9,Math.floor(count)||4));
+  const stride=Math.max(1,Math.ceil((last-first)/Math.max(1,n-1))),ticks=[];
+  const add=(list,t)=>{if(t>0&&Number.isFinite(t)&&t>=axis.min&&t<=axis.max&&(!list.length||t>list.at(-1)))list.push(t);};
+  for(let k=first;k<=last&&ticks.length<n;k+=stride)add(ticks,10**k);
+  if(ticks.length>=2)return ticks;
+  // Fractional powers may round to the same subnormal float; keep only strictly
+  // increasing representable coordinates. The validated two bounds always exist.
+  const fallback=[];
+  for(let i=0;i<n;i++)add(fallback,chartAxisBetween(axis,axis.min,axis.max,i/(n-1)));
+  return fallback.length>=2?fallback:[axis.min,axis.max];
+}
+function chartLogTickLabel(value,ticks){
+  const nearest=Math.min(...ticks.filter(t=>t!==value).map(t=>Math.abs(t-value)/value));
+  const digits=Math.max(3,Math.min(15,Math.ceil(-Math.log10(nearest))+2));
+  return String(Number(value.toPrecision(Number.isFinite(digits)?digits:3)));
+}
 /** General data/formula plot, independent of subject or experiment catalogs. */
+/** Canonicalize only an explicitly labeled, unambiguous horizontal-axis symbol. */
+function normalizeChartIndependentVariable(expr,label,names){
+  const bare=/^([A-Za-z])$/.exec(label.trim());
+  const labeled=/^(.+?)\s+([A-Za-z])\s*(?:\([^()]{1,24}\)|（[^（）]{1,24}）|\[[^\[\]]{1,24}\])$/.exec(label.trim());
+  // Unit suffixes disambiguate labels; ordinary prose and multiple axis names do not.
+  const alias=bare?.[1]??(labeled&&!/(?:^|[^A-Za-z_0-9])[A-Za-z](?=$|[^A-Za-z_0-9])/.test(labeled[1])?labeled[2]:null);
+  if(!alias||alias==='x'||names.has(alias)||Object.hasOwn(MATH_FNS,alias)||isMathConstant(alias)||alias==='if')return expr;
+  // Keep scientific-notation numbers whole so e/E are not confused with identifiers.
+  const tokens=/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*/g;
+  const refs=[...expr.matchAll(tokens)].filter(m=>/^[A-Za-z_]/.test(m[0]));
+  if(!refs.some(m=>m[0]===alias))return expr;
+  if(refs.some(m=>m[0]==='x'))throw Error('Ambiguous chart horizontal variable: use x OR the explicit axis symbol '+alias+', not both');
+  for(const m of refs){
+    const name=m[0],isCall=/^\s*\(/.test(expr.slice(m.index+name.length));
+    if(name===alias){if(isCall)throw Error('Unknown function: '+alias);continue;}
+    if(isCall?(name==='if'||Object.hasOwn(MATH_FNS,name)):(names.has(name)||isMathConstant(name,names.has(name))))continue;
+    throw Error('Unbound variable: '+name);
+  }
+  return expr.replace(tokens,token=>token===alias?'x':token);
+}
 function validateChartSpec(input){
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
   const text=(x,max=100)=>{if(typeof x!=='string'||x.length>max)throw Error('Chart requires bounded text');return x;};
   const num=x=>{if(typeof x!=='number'||!Number.isFinite(x)||Math.abs(x)>1e9)throw Error('Chart requires finite bounded numbers');return x;};
-  const keys=(x,allowed)=>{if(!object(x)||Object.keys(x).some(k=>!allowed.includes(k)))throw Error('Unknown chart field');};
-  const points=(p,min)=>{if(!Array.isArray(p)||p.length<min||p.length>256)throw Error('Chart points need '+min+'–256 pairs');return p.map(v=>{if(!Array.isArray(v)||v.length!==2)throw Error('Chart point requires [x,y]');return v.map(num);});};
+  const keys=(x,allowed,where='chart')=>{if(!object(x))throw Error('Invalid '+where+' object');const unknown=Object.keys(x).find(k=>!allowed.includes(k));if(unknown!==undefined)throw Error('Unknown '+where+' field: '+unknown);};
+  const points=(p,min,mark)=>{
+    if(!Array.isArray(p)||p.length<min||p.length>256)throw Error('Chart points need '+min+'–256 pairs');
+    return p.map((v,i)=>{
+      if(!Array.isArray(v)||v.length!==2)throw Error('Chart point requires [x,y]');
+      return v.map((coordinate,j)=>{
+        if(typeof coordinate!=='string'||!['line','stem','scatter','step'].includes(mark)){const n=num(coordinate);if(j===0&&x.scale==='log'&&n<=0)throw Error('Log x requires positive coordinates');return n;}
+        if(j===0&&mark==='step')throw Error('Chart step x coordinates must be fixed numbers');
+        if(!names.has(coordinate))throw Error('Chart points['+i+']['+j+'] requires a number or declared local binding');
+        if(j===0&&x.scale==='log'&&!(variables[coordinate]>0))throw Error('Log x requires a positive initial bound coordinate');
+        return coordinate;
+      });
+    });
+  };
   const tone=x=>{if(x!==undefined&&!['primary','secondary','accent','muted','warning'].includes(x))throw Error('Invalid chart tone');return x??'primary';};
   keys(input,['title','x','y','series','regions','controls','inputs','note']);
-  function axis(a,defaultMin,defaultMax){a=a??{};keys(a,['min','max','label']);const out={min:num(a.min??defaultMin),max:num(a.max??defaultMax),label:text(a.label??'')};if(out.max<=out.min||out.max-out.min<1e-9)throw Error('Chart axis must have increasing bounds');return out;}
-  const x=axis(input.x,0,10),y=axis(input.y,0,10);
+  function axis(a,defaultMin,defaultMax,allowScale=false){
+    a=a??{};keys(a,allowScale?['min','max','label','scale']:['min','max','label']);
+    const out={min:num(a.min??defaultMin),max:num(a.max??defaultMax),label:text(a.label??'')};
+    if(a.scale!==undefined){if(!['linear','log'].includes(a.scale))throw Error('Chart x scale must be linear or log');out.scale=a.scale;}
+    if(out.scale==='log'){
+      if(!(out.min>0&&out.max>out.min&&Math.log10(out.max)-Math.log10(out.min)>1e-9))throw Error('Log x requires positive increasing bounds');
+    }else if(out.max<=out.min||out.max-out.min<1e-9)throw Error('Chart axis must have increasing bounds');
+    return out;
+  }
+  const x=axis(input.x,0,10,true),y=axis(input.y,0,10);
   const controls=(input.controls??[]);if(!Array.isArray(controls)||controls.length>4)throw Error('Chart supports up to four controls');
   const names=new Set();const cleanControls=controls.map(c=>{const out=validateControlSpec(c);if(names.has(out.key))throw Error('Duplicate chart parameter');names.add(out.key);return out;});
-  const inputs=input.inputs??[];if(!Array.isArray(inputs)||inputs.length>8)throw Error('Too many chart derived inputs');
+  const inputs=input.inputs??[];if(!Array.isArray(inputs)||inputs.length>8){const e=Error('Chart derived inputs support 0–8 entries; received '+(Array.isArray(inputs)?inputs.length:'non-array')+'. Bind only values required by the plot.');e.path='inputs';throw e;}
   const cleanInputs=inputs.map(p=>{keys(p,['key','bind','value']);if(!/^[A-Za-z][A-Za-z0-9_]{0,19}$/.test(p.key)||['x','constructor','prototype','__proto__'].includes(p.key)||names.has(p.key)||typeof p.bind!=='string'||!/^\/derived\/[A-Za-z][A-Za-z0-9_]{0,19}$/.test(p.bind))throw Error('Invalid chart derived input');names.add(p.key);return {key:p.key,bind:p.bind,value:num(p.value)};});
   const variables=Object.fromEntries([...cleanControls,...cleanInputs].map(c=>[c.key,c.value]));
-  if(!Array.isArray(input.series)||input.series.length<1||input.series.length>6)throw Error('Chart needs 1–6 series');
-  const series=input.series.map((s,index)=>{keys(s,['label','expr','points','tone','keyPoints','breaks']);const out={label:text(s.label),tone:tone(s.tone??['primary','secondary','accent','warning','muted','primary'][index])};if((s.expr!==undefined)===(s.points!==undefined))throw Error('Choose chart expression OR points');if(s.expr!==undefined){out.expr=text(s.expr,300);let valid=false;for(const q of [x.min,(x.min+x.max)/2,x.max]){try{evaluate(out.expr,{...variables,x:q});valid=true;}catch(e){if(!/Numeric overflow|Division by zero/.test(e.message))throw e;}}if(!valid)throw Error('Chart expression has no finite sample');}else out.points=points(s.points,2);for(const field of ['keyPoints','breaks'])if(s[field]!==undefined){if(!out.expr||!Array.isArray(s[field])||s[field].length>32||s[field].some(v=>typeof v!=='number'||!Number.isFinite(v)||v<x.min||v>x.max))throw Error('Invalid chart '+field);out[field]=[...new Set(s[field])].sort((a,b)=>a-b);}return out;});
+  if(!Array.isArray(input.series)||input.series.length<1||input.series.length>6){const e=Error('Chart needs 1–6 series; received '+(Array.isArray(input.series)?input.series.length:'non-array')+'. Combine same-style points into one scatter series, remove redundant curves, or separate focused charts.');e.path='series';throw e;}
+  const series=input.series.map((s,index)=>{
+    keys(s,['label','expr','points','tone','keyPoints','breaks','mark','baseline','cursor'],'chart series['+index+']');
+    const mark=s.mark===undefined?'line':s.mark;
+    if(!['line','step','stem','scatter'].includes(mark))throw Error('Unknown chart mark');
+    const out={label:text(s.label),tone:tone(s.tone??['primary','secondary','accent','warning','muted','primary'][index]),...(s.mark!==undefined?{mark}:{})};
+    if((s.expr!==undefined)===(s.points!==undefined))throw Error('Choose chart expression OR points');
+    if(s.cursor!==undefined){
+      if(s.expr===undefined||!names.has(s.cursor))throw Error('Chart series['+index+'].cursor requires expr and the local key of a chart control or binding');
+      out.cursor=s.cursor;
+    }
+    if(mark!=='line'&&s.expr!==undefined)throw Error('Chart step, stem and scatter marks require discrete points');
+    if(s.baseline!==undefined&&mark!=='stem')throw Error('Chart baseline requires stem mark');
+    if(mark==='stem'){
+      out.baseline=num(s.baseline===undefined?0:s.baseline);
+      if(out.baseline<y.min||out.baseline>y.max)throw Error('Chart stem baseline must be inside y axis bounds');
+    }
+    if(s.expr!==undefined){
+      out.expr=normalizeChartIndependentVariable(text(s.expr,300),x.label,names);
+      for(const field of ['keyPoints','breaks'])if(s[field]!==undefined){
+        if(!Array.isArray(s[field])||s[field].length>32||s[field].some(v=>typeof v!=='number'||!Number.isFinite(v)||v<x.min||v>x.max))throw Error('Invalid chart '+field);
+        out[field]=[...new Set(s[field])].sort((a,b)=>a-b);
+      }
+      // Keep the original endpoint/midpoint syntax checks and also probe explicit
+      // key points. For local domains, search a bounded grid and break intervals.
+      // A finite key point inside a shared axis range must not be rejected.
+      let valid=false;const tried=new Set();
+      const probe=q=>{if(tried.has(q))return;tried.add(q);try{evaluate(out.expr,{...variables,x:q});valid=true;}catch(e){if(!/Numeric overflow|Division by zero/.test(e.message))throw e;}};
+      for(const q of [x.min,x.scale==='log'?chartAxisBetween(x,x.min,x.max,.5):(x.min+x.max)/2,x.max,...(out.keyPoints??[])])probe(q);
+      if(!valid){
+        const cuts=[x.min,...(out.breaks??[]).filter(q=>q>x.min&&q<x.max),x.max];
+        for(let i=1;i<cuts.length&&!valid;i++)probe(x.scale==='log'?chartAxisBetween(x,cuts[i-1],cuts[i],.5):(cuts[i-1]+cuts[i])/2);
+        for(let i=1;i<64&&!valid;i++)probe(x.scale==='log'?chartAxisBetween(x,x.min,x.max,i/64):x.min+(x.max-x.min)*i/64);
+      }
+      if(!valid)throw Error('Chart expression has no finite sample; provide a finite keyPoint or adjust the axis domain');
+    }else{
+      if(s.keyPoints!==undefined||s.breaks!==undefined)throw Error('Chart keyPoints and breaks require an expression');
+      out.points=points(s.points,mark==='stem'||mark==='scatter'?1:2,mark);
+      if(mark==='step'&&out.points.some((pair,i)=>i>0&&pair[0]<out.points[i-1][0]))throw Error('Chart step points must be ordered by nondecreasing x');
+    }
+    return out;
+  });
   const regions=input.regions??[];if(!Array.isArray(regions)||regions.length>8)throw Error('Too many chart regions');
   return {title:text(input.title),x,y,series,controls:cleanControls,...(cleanInputs.length?{inputs:cleanInputs}:{}),regions:regions.map(r=>{keys(r,['label','points','tone']);return {label:text(r.label),points:points(r.points,3),tone:tone(r.tone)};}),note:text(input.note??'',600)};
 }
@@ -295,28 +615,59 @@ function validateChartState(spec,value={}){
 
 /** Whole-domain baseline followed by breadth-first, bounded refinement. */
 function sampleChartSeries(series,spec,values={}){
-  if(series.points)return series.points;
+  if(series.points){
+    if(!['line','stem','scatter','step'].includes(series.mark??'line'))return series.points;
+    // Bind the actual sampled coordinates. No interpolation or broadening
+    // of isolated samples. A missing derived value creates a gap, never zero.
+    const resolve=v=>typeof v==='number'?v:Object.hasOwn(values,v)&&Number.isFinite(values[v])?values[v]:NaN;
+    return series.points.map(([x,y])=>[resolve(x),resolve(y)]);
+  }
   const a=spec.x.min,b=spec.x.max,range=spec.y.max-spec.y.min,limit=4096,cache=new Map(),cuts=[a,...(series.breaks??[]).filter(x=>x>a&&x<b),b].sort((x,y)=>x-y);
-  const value=x=>{if(cache.has(x))return cache.get(x);let y=null;try{y=evaluate(series.expr,{...values,x});}catch{}cache.set(x,y);return y;};
+  let numericLimited=false;const value=x=>{if(cache.has(x))return cache.get(x);let y=null;try{y=evaluate(series.expr,{...values,x});}catch(e){if(e?.code==='VIE_NUMERIC_LIMIT')numericLimited=true;}cache.set(x,y);return y;};
   const points=new Map(),queue=[],breaks=new Set(cuts.slice(1,-1));let limited=false;
   const count=Math.min(320,Math.max(16,Math.floor((limit-128)/(cuts.length-1))-2));
+  const log=spec.x.scale==='log';const coord=v=>log?Math.log10(v):v,raw=v=>log?10**v:v;
   for(let part=0;part<cuts.length-1;part++){
-    const epsilon=Math.min((b-a)*1e-10,(cuts[part+1]-cuts[part])/4),lo=part?cuts[part]+epsilon:a,hi=part<cuts.length-2?cuts[part+1]-epsilon:b;
-    const xs=[...new Set([...Array.from({length:count+1},(_,i)=>lo+(hi-lo)*i/count),...(series.keyPoints??[]).filter(x=>x>=lo&&x<=hi)])].sort((x,y)=>x-y);
+    const epsilon=log?Math.min((coord(b)-coord(a))*1e-10,(coord(cuts[part+1])-coord(cuts[part]))/4):Math.min((b-a)*1e-10,(cuts[part+1]-cuts[part])/4),lo=part?(log?raw(coord(cuts[part])+epsilon):cuts[part]+epsilon):a,hi=part<cuts.length-2?(log?raw(coord(cuts[part+1])-epsilon):cuts[part+1]-epsilon):b;
+    const xs=[...new Set([...Array.from({length:count+1},(_,i)=>log?chartAxisBetween(spec.x,lo,hi,i/count):lo+(hi-lo)*i/count),...(series.keyPoints??[]).filter(x=>x>=lo&&x<=hi)])].sort((x,y)=>x-y);
     for(const x of xs)points.set(x,value(x));for(let i=0;i<xs.length-1;i++)queue.push([xs[i],xs[i+1],0]);
   }
   for(let cursor=0;cursor<queue.length;cursor++){
-    const [x0,x1,depth]=queue[cursor],x=(x0+x1)/2,y0=value(x0),y1=value(x1),y=value(x);
+    const [x0,x1,depth]=queue[cursor],x=log?chartAxisBetween(spec.x,x0,x1,.5):(x0+x1)/2,y0=value(x0),y1=value(x1),y=value(x);
     const bend=y!==null&&y0!==null&&y1!==null&&Math.abs(y-(y0+y1)/2)>range/800,transition=[y0,y,y1].some(v=>v===null)&&[y0,y,y1].some(v=>v!==null);
     if(!(bend||transition)||depth>=8||x<=x0||x>=x1)continue;
     if(points.size+breaks.size>=limit){limited=true;continue;}
     points.set(x,y);queue.push([x0,x,depth+1],[x,x1,depth+1]);
   }
-  for(const x of breaks)points.set(x,null);const out=[...points].sort((a,b)=>a[0]-b[0]);out.limited=limited;return out;
+  for(const x of breaks)points.set(x,null);const out=[...points].sort((a,b)=>a[0]-b[0]);out.limited=limited;out.numericLimited=numericLimited;return out;
 }
+// Shared, bounded chart geometry for Web and mobile static previews. A stem
+// is never rendered as a connecting line; scatter points have no path.
+function chartSeriesGeometry(series,spec,values,sx,sy){
+  const mark=series.mark??'line',samples=sampleChartSeries(series,spec,values),markers=[];
+  let path='',open=false,gaps=0;
+  for(const [x,y]of samples){
+    const a=sx(x),b=sy(y);
+    if(y===null||!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>1e7||Math.abs(b)>1e7){open=false;gaps++;continue;}
+    const ax=a.toFixed(2),by=b.toFixed(2);
+    if(mark==='stem'){
+      path+='M'+ax+' '+sy(series.baseline??0).toFixed(2)+'V'+by;
+      markers.push({x,y,cx:ax,cy:by});
+    }else if(mark==='scatter'){
+      markers.push({x,y,cx:ax,cy:by});
+    }else{
+      path+=open?(mark==='step'?'H'+ax+'V'+by:'L'+ax+' '+by):'M'+ax+' '+by;
+      open=true;
+    }
+  }
+  return {path,markers,samples,gaps,limited:!!samples.limited,numericLimited:!!samples.numericLimited};
+}
+
 
 /** Cross-domain data graphics: the engine owns layout, labels and theme. */
 function semanticGraphic(input){
+  if(input?.kind==='panel')return semanticPanel(input);
+  if(input&&['comparison','status'].includes(input.kind))return semanticDataGraphic(input);
   if(!input||Object.keys(input).some(k=>!['type','kind','title','items','unit'].includes(k)))throw Error('Unknown graphic field');
   if(!['bars','donut','vectors'].includes(input.kind)||!Array.isArray(input.items)||input.items.length<1||input.items.length>12)throw Error('Graphic needs bars/donut/vectors and 1–12 items');
   const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -333,6 +684,76 @@ function semanticGraphic(input){
     const scale=145/max;graphic=`<div class="graphic-split"><svg viewBox="0 0 360 360" role="img" aria-label="${esc(title)}"><path d="M20 180H340M180 340V20" stroke="var(--vie-muted)" opacity=".5"/><text x="333" y="173" fill="var(--vie-ink)" font-size="14">x</text><text x="190" y="25" fill="var(--vie-ink)" font-size="14">y</text>${items.map((x,i)=>{const px=180+x.x*scale,py=180-x.y*scale,angle=Math.atan2(-x.y,x.x)*180/Math.PI;return `<g stroke="${tone(x)}" fill="${tone(x)}"><path d="M180 180L${px} ${py}" stroke-width="3"/><path d="M-11 -5L0 0L-11 5Z" transform="translate(${px} ${py}) rotate(${angle})"/></g>`;}).join('')}</svg><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>(${num(x.x)}, ${num(x.y)}) ${esc(unit)}</strong></div>`).join('')}</div></div>`;
   }
   return validateFigureDefinition({title,html:'<div class="graphic">'+graphic+'</div>',height:360,css:'.graphic{font-size:14px;line-height:1.6}.graphic-split{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1.2fr);gap:24px;align-items:center}.graphic-list,.graphic-bars{display:grid;gap:14px}.graphic-line{display:flex;gap:12px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}.graphic-line>span{overflow-wrap:anywhere}.graphic-line strong{font-variant-numeric:tabular-nums}.graphic-line i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}.graphic-line small{color:var(--vie-muted);margin-left:8px}.graphic-track{height:12px;border-radius:6px;background:var(--vie-layer);overflow:hidden;margin-top:5px}.graphic-track>div{height:100%;border-radius:6px}.graphic-donut{width:220px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;justify-self:center}.graphic-donut>div{width:65%;height:65%;border-radius:50%;background:var(--vie-bg);display:flex;flex-direction:column;justify-content:center;align-items:center}.graphic-donut strong{font-size:25px}.graphic svg{width:100%}@media(max-width:520px){.graphic-split{grid-template-columns:minmax(0,1fr);gap:18px}.graphic-donut{width:min(220px,90%)}}'});
+}
+
+/** Declarative local readings and optional per-target commit. Only data is
+ * serialized into the sandbox. No expression strings or generated handlers. */
+function semanticPanel(input){
+  const allowed=(o,fields)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).every(k=>fields.includes(k));
+  const label=(x,n)=>typeof x==='string'&&x.trim()&&x.length<=n;
+  if(!allowed(input,['type','kind','title','controls','items','commit','note'])||!label(input.title,100)||input.note!==undefined&&!label(input.note,200))throw Error('Panel needs a title, controls and items; optional commit and note');
+  if(!Array.isArray(input.controls)||input.controls.length<1||input.controls.length>4)throw Error('Panel needs 1–4 local controls');
+  const controls=input.controls.map(validateControlSpec),byKey=new Map(controls.map(c=>[c.key,c]));
+  if(byKey.size!==controls.length||controls.some(c=>c.bind||!c.label.trim()))throw Error('Panel controls need unique local keys, labels and no bind');
+  const {items,commit,note}=input;
+  if(!Array.isArray(items)||items.length<1||items.length>8)throw Error('Panel needs 1–8 readings');
+  const used=new Set();
+  for(const item of items){
+    if(!allowed(item,['label','key','offset','unit','format'])||!label(item.label,64)||!byKey.has(item.key))throw Error('Panel reading needs label and key of a local control');
+    if(item.unit!==undefined&&!label(item.unit,16)||item.offset!==undefined&&(!Number.isFinite(item.offset)||Math.abs(item.offset)>1e9))throw Error('Invalid panel unit or numeric offset');
+    if(item.format!==undefined){
+      const c=byKey.get(item.key);
+      if(typeof item.format!=='string'||!/^(hex|bin)(?::(?:[1-9]|[12]\d|3[0-2]))?$/.test(item.format)||![c.min,c.max,c.step,c.value,item.offset??0].every(Number.isSafeInteger))throw Error('Use hex[:width] or bin[:width] with an integer control and offset');
+    }
+    used.add(item.key);
+  }
+  if(commit!==undefined){
+    if(!allowed(commit,['label','by','value','initial'])||!label(commit.label,48)||byKey.get(commit.by)?.kind!=='select'||!byKey.has(commit.value)||commit.by===commit.value)throw Error('Panel commit needs label, by (a selector key) and value (another control key)');
+    if(commit.initial!==undefined){const c=byKey.get(commit.value);assertSliderValue({...c,options:c.options?.map(o=>o.value)},commit.initial,'Panel initial value');}
+    used.add(commit.by);used.add(commit.value);
+  }
+  if(used.size!==controls.length)throw Error('Every panel control must drive a reading or commit');
+  const payload=JSON.stringify({root:'#vie-panel',controls,items,commit,note}).replace(/</g,'\\u003c');
+  return validateFigureDefinition({title:input.title,height:320,html:'<div id="vie-panel"></div>',js:'VIE.ui.panel('+payload+');'});
+}
+/** Lightweight, generic state and pair/group comparison cards; no generated JS. */
+function semanticDataGraphic(input){
+  const allowed=['type','kind','title','items','unit','subtitle','note','metrics'];
+  if(Object.keys(input).some(k=>!allowed.includes(k)))throw Error('Unknown data graphic field');
+  const isStatus=input.kind==='status',items=input.items;
+  const string=(v,max,name)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw Error('Invalid '+name);return v;};
+  const opt=(v,max,name)=>v===undefined||v===''?'':string(v,max,name);
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const title=string(input.title,100,'title'),unit=opt(input.unit,20,'unit'),subtitle=opt(input.subtitle,120,'subtitle'),note=opt(input.note,200,'note');
+  const tones=['primary','secondary','accent','warning','muted','success','danger'];
+  const tone=(v,d='muted')=>{if(v!==undefined&&!tones.includes(v))throw Error('Invalid tone');return v??d;};
+  const number=(v,name)=>{if(typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e9)throw Error('Invalid '+name+'; use a known finite numeric value');return v;};
+  if(!Array.isArray(items)||items.length<(isStatus?1:2)||items.length>(isStatus?24:12))throw Error('Invalid data graphic items');
+  const clean=items.map(i=>{
+    if(!i||typeof i!=='object'||Object.keys(i).some(k=>!(isStatus?['label','status','tone']:['group','label','value','tone']).includes(k)))throw Error('Invalid data graphic item');
+    const label=string(i.label,80,'item label');
+    if(isStatus)return {label,status:string(i.status,40,'item status'),tone:tone(i.tone)};
+    const value=number(i.value,'comparison value');if(value<0)throw Error('Comparison values must be nonnegative; use a signed chart instead');
+    return {label,group:string(i.group,80,'comparison group'),value,tone:tone(i.tone)};
+  });
+  const metrics=input.metrics??[];
+  if(!Array.isArray(metrics)||metrics.length>4)throw Error('Use at most four measured metrics');
+  const measured=metrics.map(m=>{
+    if(!m||typeof m!=='object'||Object.keys(m).some(k=>!['label','value','unit','tone'].includes(k)))throw Error('Invalid metric');
+    return {label:string(m.label,80,'metric label'),value:number(m.value,'metric value'),unit:opt(m.unit,20,'metric unit'),tone:tone(m.tone,'primary')};
+  });
+  let html=subtitle?'<div class="dg-sub">'+esc(subtitle)+'</div>':'';
+  if(isStatus){
+    html+='<div class="dg-status">'+clean.map(i=>'<div class="dg-cell dg-'+i.tone+'"><strong>'+esc(i.label)+'</strong><span>'+esc(i.status)+'</span></div>').join('')+'</div>';
+  }else{
+    const byGroup=new Map();clean.forEach(i=>{if(!byGroup.has(i.group))byGroup.set(i.group,[]);byGroup.get(i.group).push(i);});
+    const maximum=Math.max(...clean.map(i=>i.value),Number.EPSILON);
+    if(unit)html+='<div class="dg-unit">单位：'+esc(unit)+'</div>';
+    html+='<div class="dg-groups">'+[...byGroup].map(([group,rows])=>'<section class="dg-group"><strong>'+esc(group)+'</strong>'+rows.map(i=>'<div class="dg-row"><span>'+esc(i.label)+'</span><div class="dg-track"><div class="dg-fill dg-'+i.tone+'" style="width:'+100*i.value/maximum+'%"></div></div><b>'+esc(i.value)+'</b></div>').join('')+'</section>').join('')+'</div>';
+  }
+  if(measured.length)html+='<div class="dg-metrics">'+measured.map(m=>'<div class="dg-metric"><span>'+esc(m.label)+'</span><strong class="dg-'+m.tone+'">'+esc(m.value)+(m.unit?' '+esc(m.unit):'')+'</strong></div>').join('')+'</div>';
+  if(note)html+='<div class="dg-note">'+esc(note)+'</div>';
+  return validateFigureDefinition({title,height:280,html:'<div class="dg">'+html+'</div>',css:'.dg{display:grid;gap:12px;font-size:14px;line-height:1.5;color:var(--vie-ink);min-width:0}.dg-sub,.dg-unit,.dg-note{font-size:12px;color:var(--vie-muted);overflow-wrap:anywhere}.dg-primary{--dg-color:var(--vie-primary)}.dg-secondary{--dg-color:var(--vie-secondary)}.dg-accent{--dg-color:var(--vie-accent)}.dg-warning{--dg-color:var(--vie-warning)}.dg-muted{--dg-color:#87919e}.dg-success{--dg-color:#18864b}.dg-danger{--dg-color:#b73a3e}.dg-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:6px}.dg-cell{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;padding:7px 9px;border:1px solid color-mix(in srgb,var(--dg-color) 30%,transparent);border-radius:9px;background:color-mix(in srgb,var(--dg-color) 9%,transparent);color:var(--vie-ink)}.dg-cell span{font-size:11px;color:var(--vie-muted)}.dg-groups{display:grid;gap:9px}.dg-group{display:grid;gap:3px;min-width:0}.dg-group>strong{font-size:14px;overflow-wrap:anywhere}.dg-row{display:grid;grid-template-columns:clamp(48px,20%,112px) minmax(0,1fr) clamp(58px,22%,100px);gap:6px;align-items:center;font-size:13px;min-width:0}.dg-row>span{overflow-wrap:anywhere;max-width:10em;color:var(--vie-muted)}.dg-row>b{font-weight:550;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.dg-track{height:16px;min-width:0}.dg-fill{height:100%;background:var(--dg-color);border-radius:5px}.dg-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:8px 16px;border-top:1px solid var(--vie-stroke,#e3e5e7);padding-top:12px}.dg-metric{min-width:0;overflow-wrap:anywhere}.dg-metric span{display:block;font-size:12px;color:var(--vie-muted)}.dg-metric strong{font-size:19px;color:var(--dg-color,var(--vie-ink));font-variant-numeric:tabular-nums}.dg-metric strong.dg-primary{color:var(--vie-ink)}.dg-note{margin-top:-3px}@media(max-width:350px){.dg-row{grid-template-columns:clamp(38px,20%,112px) minmax(0,1fr) clamp(50px,22%,100px);font-size:12px}.dg-track{height:14px}.dg-metric strong{font-size:17px}}'});
 }
 
 /** Shared, deterministic SVG argument contract. No DOM or authored-code execution. */
@@ -6730,13 +7151,46 @@ function validateFigureReactivity(spec){
 }
 
 /** Topic-independent document and generated-figure contract. No topic allowlist. */
+function validateNumericExercise(input) {
+  const fail=msg=>{throw Error('VIE_LEARNING_INVALID: numeric.'+msg)};
+  const object=(v,keys,label)=>{if(!v||typeof v!=='object'||Array.isArray(v)||Object.getPrototypeOf(v)!==Object.prototype)fail(label+' must be an object');if(Object.keys(v).some(k=>!keys.includes(k)))fail(label+' has unknown fields')};
+  const str=(v,label,max,required=true)=>{if(typeof v!=='string'||v.length>max||(required&&!v.trim())||/[\x00-\x08\x0b\x0e-\x1f]/.test(v))fail(label+' must be bounded text');return v.trim()};
+  const number=(v,label,min)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||Math.abs(v)>1e15)fail(label+' must be finite and in range');return Object.is(v,-0)?0:v};
+  object(input,['question','fields','explanation'],'exercise');
+  if(!Array.isArray(input.fields)||!input.fields.length||input.fields.length>6)fail('fields must contain 1–6 entries');
+  const fields=input.fields.map((field,i)=>{
+    const key='fields['+i+']';
+    object(field,['label','answer','unit','tolerance'],key);
+    return {label:str(field.label,key+'.label',100),answer:number(field.answer,key+'.answer',-1e15),...(field.unit===undefined?{}:{unit:str(field.unit,key+'.unit',24,false)}),tolerance:field.tolerance===undefined?0:number(field.tolerance,key+'.tolerance',0)};
+  });
+  if(new Set(fields.map(f=>f.label)).size!==fields.length)fail('fields must have distinct labels');
+  return {question:str(input.question,'question',2000),fields,...(input.explanation===undefined?{}:{explanation:str(input.explanation,'explanation',2000,false)})}
+}
+function parseNumericAnswer(raw) {
+  if(typeof raw!=='string'||raw.length>80)return null;
+  const s=raw.normalize('NFKC').trim().replace(/[\u2212\ufe63]/g,'-');
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s))return null;
+  const value=Number(s);
+  if(!Number.isFinite(value)||Math.abs(value)>1e15||value===0&&/[1-9]/.test(s.split(/[eE]/)[0]))return null;
+  return Object.is(value,-0)?0:value;
+}
+function gradeNumericExercise(spec,raw) {
+  const values=Array.isArray(raw)&&raw.length===spec.fields.length?raw.map(parseNumericAnswer):[];
+  if(values.length!==spec.fields.length||values.some(v=>v===null))return null;
+  return spec.fields.map((field,i)=>{
+    const difference=Math.abs(values[i]-field.answer);
+    const epsilon=field.tolerance===0?0:Math.min(field.tolerance*1e-9,4*Number.EPSILON*Math.max(Math.abs(values[i]),Math.abs(field.answer),field.tolerance));
+    return {value:values[i],correct:difference<=field.tolerance+epsilon};
+  })
+}
+
 /** Topic-neutral learning data. Never execute authored JavaScript on the Host. */
 function validateLearningDefinition(input,withRoot=false){
  const fail=message=>{throw Error('VIE_LEARNING_INVALID: '+message);};
  const object=(v,path,keys)=>{if(!v||typeof v!=='object'||Array.isArray(v))fail(path+' must be an object');for(const k of Object.keys(v))if(!keys.includes(k))fail(path+'.'+k+' is unknown');};
  const text=(v,path,max=1000)=>{if(typeof v!=='string'||v.length>max)fail(path+' must be text (max '+max+')');return v;};
  const requiredText=(v,path,max=1000)=>{const s=text(v,path,max);if(!s.trim())fail(path+' must not be blank');return s;};
- object(input,'learning',['type','title','key','legend','note','stages','quiz','questions','baseHtml','baseMobileHtml','readouts',...(withRoot?['root']:[])]);
+ object(input,'learning',['type','title','key','legend','note','stages','quiz','questions','numeric','baseHtml','baseMobileHtml','readouts',...(withRoot?['root']:[])]);
  const out={title:requiredText(input.title??'交互演示','title',100),key:input.key??'learning'};
  if(typeof out.key!=='string'||!/^[a-zA-Z][\w-]{0,30}$/.test(out.key)||['__proto__','constructor','prototype'].includes(out.key))fail('key is invalid');
  for(const k of ['legend','note'])if(input[k]!==undefined)out[k]=text(input[k],k);
@@ -6776,7 +7230,11 @@ function validateLearningDefinition(input,withRoot=false){
   if(!Array.isArray(input.questions)||input.questions.length<1||input.questions.length>32)fail('questions needs 1–32 entries');
   out.questions=input.questions.map((q,i)=>{object(q,'questions['+i+']',['title','question','options','correct','explanation']);const {title,explanation,...quiz}=q;let clean;try{clean=validateLearningDefinition({quiz}).quiz;}catch(e){fail('questions['+i+']: '+e.message);}return {...clean,...(title!==undefined?{title:requiredText(title,'questions['+i+'].title',100)}:{}),...(explanation!==undefined?{explanation:text(explanation,'questions['+i+'].explanation',2000)}:{})};});
  }
- if(!out.stages.length&&!out.quiz&&!out.questions)fail('stages, quiz or questions is required');
+ if(input.numeric!==undefined){
+  if(input.quiz!==undefined||input.questions!==undefined||stages.length)fail('numeric cannot be mixed with quiz, questions or stages');
+  out.numeric=validateNumericExercise(input.numeric);
+ }
+ if(!out.stages.length&&!out.quiz&&!out.questions&&!out.numeric)fail('stages, quiz, questions or numeric is required');
  if(new TextEncoder().encode(JSON.stringify(out)).length>40000)fail('learning data exceeds 40KB');
  return out;
 }
@@ -6895,10 +7353,25 @@ function withAssessmentMode(document) {
   };
 }
 
+/** Walk one bounded group level without treating group headings as figures. */
+function* documentBlockEntries(blocks){
+  if(!Array.isArray(blocks))return;
+  for(const [i,block] of blocks.entries()){
+    const path='blocks['+i+']';yield {block,path};
+    if(block?.type==='group'&&Array.isArray(block.blocks))for(const [j,child] of block.blocks.entries())yield {block:child,path:path+'.blocks['+j+']'};
+  }
+}
 function documentVisualUnits(document){
   try{document=normalizeLearningDocumentAlias(document);}catch{}
-  if(!document||document.controls?.length||isLearningQuestionGroup(document.blocks))return 1;
-  return Math.max(1,(Array.isArray(document.blocks)?document.blocks:[]).filter(b=>b&&(['figure','learning','graphic','chart','visual','experiment'].includes(b.type)||b.kind||b.type===undefined&&typeof b.html==='string')).length);
+  if(!document||document.layout!=='article'&&(document.controls?.length||isLearningQuestionGroup(document.blocks)))return 1;
+  // A malformed, repairable non-prose slot still reserves one visual unit.
+  // Count it before validation so repairing its type does not create free visuals.
+  const units=[...documentBlockEntries(document.blocks)].filter(({block:b})=>{
+    if(!b||typeof b!=='object'||Array.isArray(b))return true;
+    if(b.type==='group')return !Array.isArray(b.blocks)||!b.blocks.length;
+    return b.type!=='text'||!!b.kind;
+  }).length;
+  return Math.max(1,units);
 }
 function validateFigureState(input={}){
   const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&(Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null);
@@ -6959,7 +7432,75 @@ function normalizeLearningDocumentAlias(input){
     }))
   }]};
 }
-function validateDocumentSpec(input){
+/** The logical block, its repair index and its slot budget stay intact. Only
+ * the wire format needs fragments. Keep separators verbatim, never trim. */
+function documentTextParts(body,compact=false){
+  if(body.length<=TEXT_LIMIT)return [body];
+  const parts=[],slots=[...body.matchAll(/\\?\{\{[^{}]*\}\}/g)];
+  const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(body);
+  let start=0,slot=0;
+  while(body.length-start>TEXT_LIMIT){
+    const chunk=compact?'':body.slice(start,start+TEXT_LIMIT);
+    const paragraph=[...chunk.matchAll(/\n[ \t]*\r?\n/g)].at(-1);
+    const preferred=paragraph?paragraph.index+paragraph[0].length:chunk.lastIndexOf('\n')+1;
+    // Escaped literals can contain newlines. If that leaves no legal break,
+    // retry at the last whole grapheme instead of breaking the placeholder.
+    const boundary=offset=>{
+      let end=graphemes.containing(start+offset).index;
+      while(slot<slots.length&&slots[slot].index+slots[slot][0].length<=end)slot++;
+      if(slots[slot]?.index<end)end=graphemes.containing(slots[slot].index).index;
+      return end;
+    };
+    let end=preferred?boundary(preferred):start;
+    if(end<=start)end=boundary(TEXT_LIMIT);
+    if(end<=start)throw Error('A single grapheme or live text slot cannot fit in '+TEXT_LIMIT+' UTF-16 units');
+    parts.push(body.slice(start,end));start=end;
+  }
+  parts.push(body.slice(start));
+  return parts;
+}
+function validateDocumentText(block,path,values,article){
+  for(const field of ['body','title']){
+    const value=block[field],max=field==='body'?DOCUMENT_BODY_LIMIT:100;
+    if(value===undefined&&field==='title')continue;
+    try{
+      if(typeof value!=='string')throw Error('Expected a string, received '+(value===null?'null':Array.isArray(value)?'array':typeof value));
+      if(value.length>max)throw Error('String length '+value.length+' exceeds '+max+' UTF-16 units');
+      if(article&&field==='body'&&!value.trim())throw Error('Article explanation must contain nonempty prose');
+      for(const ref of templatePaths(value,max))if(!Object.hasOwn(values,ref))
+        throw Error('Unknown '+(article?'article ':'')+'text binding: '+ref);
+      if(field==='body'&&value.length>TEXT_LIMIT)for(const part of documentTextParts(value))templatePaths(part);
+    }catch(error){
+      error.code='VIE_TEXT_INVALID';error.path=path+'.'+field;
+      error.message=error.path+': '+error.message;throw error;
+    }
+  }
+}
+/** Article blocks are ordinary validated nodes with an additional reading-order
+ * contract. Only the local incremental compiler may publish a visual-first
+ * prefix that has not yet received its accompanying prose. */
+function validateArticleBlocks(blocks,partial){
+  const error=(index,message)=>{const e=Error(message);e.code='VIE_ARTICLE_ORDER';if(index!==undefined)e.path='blocks['+index+']';throw e;};
+  let expectText=false,visuals=0;
+  for(const [i,block] of blocks.entries()){
+    if(block.type==='text'){
+      // A reading section may span several paragraphs, subheadings, lists or
+      // tables. Keep each block intact for progressive rendering and revisions.
+      expectText=false;
+    }else{
+      if(block.type==='learning'){
+        if(block.numeric&&i===blocks.length-1&&visuals>0&&!expectText)continue; // final unmet practice follows complete visual/prose pairs
+        error(i,'Keep scored assessments separate; only one final numeric exercise may follow the completed lesson');
+      }
+      if(expectText)error(i,'Put a text explanation after the preceding visual before adding another visual');
+      expectText=true;
+      visuals+=block.type==='group'?block.blocks.length:1;
+      if(visuals>4)error(i,'Use at most four focused visuals in an article, including group children');
+    }
+  }
+  if(!partial&&(!visuals||expectText))error(undefined,'Article requires a visual and its following text explanation; finish the final figure with a text block');
+}
+function validateDocumentSpec(input,{partialArticle=false}={}){
   if(!input||typeof input!=='object'||Array.isArray(input)||Object.getPrototypeOf(input)!==Object.prototype)throw Error('Document requires an object');
   input=normalizeLearningDocumentAlias(input);
   if(input.caption!==undefined){if(typeof input.caption!=='string'||input.caption.length>140)throw Error('document.caption must be text of at most 140 characters');const {caption,...rest}=input;input=rest;}
@@ -6971,18 +7512,26 @@ function validateDocumentSpec(input){
   const controls=input.controls===undefined?[]:validateChartSpec({title:'shared',controls:input.controls,series:[{label:'validation',expr:'x'}]}).controls;
   if(controls.some(c=>c.bind))throw Error('Document controls cannot contain bind');
   const derive=input.derive??{};
-  if(!derive||typeof derive!=='object'||Array.isArray(derive)||Object.getPrototypeOf(derive)!==Object.prototype||Object.keys(derive).length>8)throw Error('Invalid document derive');
+  const deriveError=(message)=>{const e=Error(message);e.path='derive';e.code='VIE_DOCUMENT_DERIVE_LIMIT';throw e;};
+  if(!derive||typeof derive!=='object'||Array.isArray(derive)||Object.getPrototypeOf(derive)!==Object.prototype)deriveError('document.derive must be an object mapping 0–8 unique derived keys to numeric expressions');
+  if(Object.keys(derive).length>8)deriveError('document.derive has '+Object.keys(derive).length+' keys; maximum 8. Remove constant/redundant derived values, inline expressions, or use one bounded figure for linked geometry. Resubmit the full document.');
   const formulas={},state=Object.fromEntries(controls.map(c=>['/shared/'+c.key,c.value]));
   for(const [key,expr]of Object.entries(derive)){if(!/^[A-Za-z][A-Za-z0-9_]{0,19}$/.test(key)||['x','constructor','prototype','__proto__'].includes(key)||controls.some(c=>c.key===key)||typeof expr!=='string'||expr.length>300)throw Error('Invalid derived key/expression');formulas['/derived/'+key]=expr;}
   const issues=validateFormulas({state,formulas});if(issues.length)throw Error(issues.join('; '));
   const computed=computeDerived({state,formulas});if(computed.failures.size)throw Error('Initial derived value unavailable: '+[...computed.failures.values()].join('; '));
   const values=computed.values;
   const resolve=ref=>{const key=Object.hasOwn(state,'/shared/'+ref)?'/shared/'+ref:'/derived/'+ref;if(!Object.hasOwn(values,key))throw Error('Unknown shared binding: '+ref);return key;};
-  if(input.layout!==undefined&&!['stack','grid'].includes(input.layout))throw Error('Unknown document layout');
-  let figures=0;
-  const blocks=input.blocks.map((raw,index)=>{try{
+  if(input.layout!==undefined&&!['stack','grid','article'].includes(input.layout))throw Error('Unknown document layout');
+  let figures=0,maps=0;
+  const validateBlock=(raw,path,insideGroup=false)=>{try{
     let block=raw;
+    if(insideGroup&&block?.type==='learning')throw Error('Local visual groups cannot contain learning blocks');
     if(block?.type==='learning'){
+      if(input.layout==='article'&&block.numeric!==undefined&&!block.questions&&!block.quiz&&block.mode!=='assessment'){
+        const lesson=validateLearningDefinition(block);
+        return {type:'learning',...lesson}; // keep canonical data to identify the final quiz through revalidation
+      }
+      if(input.layout==='article'&&(block.questions||block.quiz||block.numeric!==undefined||block.mode==='assessment')){const error=Error('Keep quizzes and scored assessments in a separate learning document');error.code='VIE_ARTICLE_ORDER';throw error;}
       if(block.mode==='assessment'){
         const {type,mode,...assessment}=block;
         return {type,mode,...validateAssessment(assessment)};
@@ -6996,6 +7545,15 @@ function validateDocumentSpec(input){
     if(block&&['Flow','RelationGraph','Timeline','Diagram','Animation'].includes(block.kind)&&block.spec&&(!block.type||block.type==='visual')){const {title,...rest}=block;block={...rest,type:'visual',spec:{...block.spec,...(!block.spec.title&&title?{title}:{})}};}
     if(!block||typeof block!=='object'||Array.isArray(block))throw Error('Invalid document block');
     const contract=DOCUMENT_CONTRACT.blocks[block.type];if(contract)for(const key of Object.keys(block))if(!contract.fields.includes(key))throw Error('Unknown '+block.type+' field: '+key);
+    if(insideGroup&&!['graphic','chart','visual','figure','experiment'].includes(block.type))throw Error('Group children must be existing visual blocks; nested groups, text and quizzes are not supported');
+    if(block.type==='group'){
+      if(input.layout!=='article')throw Error('Local visual groups require article layout');
+      if(Object.keys(block).some(k=>!['type','layout','title','blocks'].includes(k)))throw Error('Unknown group field');
+      if(!['stack','grid'].includes(block.layout)||!Array.isArray(block.blocks)||block.blocks.length<2||block.blocks.length>4)throw Error('Group needs stack or grid layout and two to four visual blocks');
+      if(block.title!==undefined&&(typeof block.title!=='string'||!block.title.trim()||block.title.length>100))throw Error('Invalid group title');
+      if(block.title)for(const ref of templatePaths(block.title))if(!Object.hasOwn(values,ref))throw Error('Unknown article group title binding: '+ref);
+      return {type:'group',layout:block.layout,...(block.title===undefined?{}:{title:block.title}),blocks:block.blocks.map((child,j)=>validateBlock(child,path+'.blocks['+j+']',true))};
+    }
     if(block.type==='graphic'){if(++figures>4)throw Error('Use at most four figures per document');return {type:'figure',...semanticGraphic(block)};}
     if(block.type==='figure'){
       if(++figures>4)throw Error('Use at most four figures per document');
@@ -7005,20 +7563,45 @@ function validateDocumentSpec(input){
     }
     if(block.type==='text'){
       for(const key of Object.keys(block))if(!['type','title','body'].includes(key))throw Error('Unknown text block field');
-      if(typeof block.body!=='string'||block.body.length>1400||block.title!==undefined&&(typeof block.title!=='string'||block.title.length>100))throw Error('Invalid paragraph');
+      validateDocumentText(block,path,values,input.layout==='article');
       return {type:'text',...(block.title===undefined?{}:{title:block.title}),body:block.body};
     }
     if(block.type==='chart'){
       const {type,bindings,...spec}=block;
-      if(bindings!==undefined){
-        if(!bindings||typeof bindings!=='object'||Array.isArray(bindings)||Object.getPrototypeOf(bindings)!==Object.prototype||Object.keys(bindings).length>4)throw Error('Invalid chart bindings');
+      // Legacy/model authoring sometimes repeats a chart binding inside an
+      // expression series. A Chart has one shared parameter namespace. Promote
+      // only explicit, compatible maps; never invent/drop a conflicting target.
+      const merged=Object.create(null);
+      function mergeBindings(map,where){
+        if(!map||typeof map!=='object'||Array.isArray(map)||Object.getPrototypeOf(map)!==Object.prototype)throw Error('Invalid '+where+' object');if(Object.keys(map).length>4){const e=Error('Chart supports at most four shared bindings; received '+Object.keys(map).length+'. Bind only necessary local keys; use one bounded linked figure for larger linked geometry.');e.path='bindings';throw e;}
+        for(const [key,ref] of Object.entries(map)){
+          if(!/^[A-Za-z][A-Za-z0-9_]{0,19}$/.test(key)||['x','constructor','prototype','__proto__'].includes(key)||typeof ref!=='string')throw Error('Invalid '+where+' key or target: '+key);
+          if(Object.hasOwn(merged,key)&&merged[key]!==ref)throw Error('Conflicting chart binding '+key+' at '+where+': '+merged[key]+' vs '+ref);
+          merged[key]=ref;
+        }
+        if(Object.keys(merged).length>4){const e=Error('Chart supports at most four shared bindings; received '+Object.keys(merged).length+'. Bind only necessary local keys; use a bounded linked figure or separate focused charts if more are required.');e.path='bindings';throw e;}
+      }
+      if(bindings!==undefined)mergeBindings(bindings,'chart.bindings');
+      if(Array.isArray(spec.series))spec.series=spec.series.map((series,index)=>{
+        if(!series||typeof series!=='object'||Array.isArray(series)||!Object.hasOwn(series,'bindings'))return series;
+        const where='chart.series['+index+'].bindings';
+        if(typeof series.expr!=='string'||series.points!==undefined)throw Error(where+' requires a formula series (expr)');
+        if(Object.getPrototypeOf(series)!==Object.prototype)throw Error('Invalid chart series object');
+        mergeBindings(series.bindings,where);
+        const {bindings:_bindings,...rest}=series;return rest;
+      });
+      if(Object.keys(merged).length){
         spec.controls=[...(spec.controls??[])];spec.inputs=[...(spec.inputs??[])];
-        for(const [key,ref]of Object.entries(bindings)){if(typeof ref!=='string')throw Error('Invalid chart binding target');const path=resolve(ref),c=controls.find(c=>c.key===ref);if(c)spec.controls.push({...c,key,bind:path});else spec.inputs.push({key,bind:path,value:values[path]});}
+        for(const [key,ref]of Object.entries(merged)){const path=resolve(ref),c=controls.find(c=>c.key===ref);if(c)spec.controls.push({...c,key,bind:path});else spec.inputs.push({key,bind:path,value:values[path]});}
       }
       const clean=validateChartSpec(spec);
       for(const c of clean.controls.filter(c=>c.bind)){const original=controls.find(x=>'/shared/'+x.key===c.bind);if(!original||['min','max','step','value','kind','options'].some(k=>JSON.stringify(c[k])!==JSON.stringify(original[k])))throw Error('Shared chart bounds must match document control');}
       for(const p of clean.inputs??[])if(!Object.hasOwn(formulas,p.bind)||p.value!==values[p.bind])throw Error('Unknown/mismatched derived chart input');
       return {type,...clean};
+    }
+    if(block.type==='scienceMap'){
+      if(++maps>4)throw Error('Use at most four scientific maps per document');
+      return {type:'scienceMap',spec:validateScienceMapSpec(block.spec)};
     }
     if(block.type==='visual'){
       for(const key of Object.keys(block))if(!['type','kind','spec'].includes(key))throw Error('Unknown visual block field');
@@ -7030,45 +7613,109 @@ function validateDocumentSpec(input){
       const {type,...spec}=block;return {type,...validateExperimentSpec(spec)};
     }
     throw Error('Unknown document block type: '+block.type);
-  }catch(error){error.path='blocks['+index+']'+(error.path?'.spec.'+error.path:'');error.message=error.path+': '+error.message;throw error;}});
+  }catch(error){if(typeof error.path==='string'&&error.path.startsWith(path+'.'))throw error;error.path=path+(error.path?(raw?.type==='chart'?'.':'.spec.')+error.path:'');error.message=error.path+': '+error.message;throw error;}};
+  const blocks=input.blocks.map((raw,index)=>validateBlock(raw,'blocks['+index+']'));
+  if(input.layout==='article')validateArticleBlocks(blocks,partialArticle);
   return {title:input.title,...controls.length?{controls}:{},...(Object.keys(derive).length?{derive:{...derive}}:{}),...(input.layout?{layout:input.layout}:{}),blocks};
 }
 /** Inspect declared consumers only; never infer bindings from labels or code. */
-function documentControlDiagnostics(spec){
+function documentBindingsUsed(spec,blocks=spec.blocks,includeProse=true){
   const used=new Set(),derive=spec.derive??{},controls=spec.controls??[];
   const consume=ref=>{
     if(typeof ref!=='string'||used.has(ref))return;
     used.add(ref);
     if(ref.startsWith('/derived/')){
-      for(const name of derive[ref.slice(9)]?.match(/\b[A-Za-z_][A-Za-z_0-9]*\b/g)??[]){
-        if(Object.hasOwn(MATH_FNS,name)||Object.hasOwn(MATH_CONST,name)||name==='if')continue;
+      for(const name of mathExpressionReferences(derive[ref.slice(9)])){
+        if(isMathConstant(name,Object.hasOwn(derive,name)||controls.some(c=>c.key===name)))continue;
         if(Object.hasOwn(derive,name))consume('/derived/'+name);
         else if(controls.some(c=>c.key===name))consume('/shared/'+name);
       }
     }
   };
   const boundShapes=value=>{if(!value||typeof value!=='object')return;if(typeof value.$bind==='string')consume(value.$bind);for(const child of Object.values(value))boundShapes(child);};
-  for(const block of spec.blocks){
-    if(block.type==='figure')Object.values(block.bindings??{}).forEach(consume);
+  for(const {block} of documentBlockEntries(blocks)){
+    if(includeProse&&block.type==='group'&&block.title)templatePaths(block.title).forEach(consume);
+    else if(block.type==='figure')Object.values(block.bindings??{}).forEach(consume);
     else if(block.type==='chart')[...block.controls,...(block.inputs??[])].forEach(c=>consume(c.bind));
     else if(block.type==='visual')boundShapes(block.spec);
-    else if(block.type==='text')for(const text of [block.title,block.body])if(text)templatePaths(text).forEach(consume);
+    else if(includeProse&&block.type==='text')for(const text of [block.title,block.body])if(text)templatePaths(text,DOCUMENT_BODY_LIMIT).forEach(consume);
   }
+  return used;
+}
+function documentControlDiagnostics(spec){
+  const used=documentBindingsUsed(spec),controls=spec.controls??[];
   return controls.flatMap((c,i)=>used.has('/shared/'+c.key)?[]:[{code:'VIE_UNUSED_CONTROL',severity:'warning',path:'controls['+i+']',key:c.key,message:'Control '+c.key+' has no declared visual consumer.',repairHint:'Add figure/chart bindings or Diagram $bind referencing '+c.key+' (directly or through derive), or remove this control. Custom code-based consumers cannot be proven by this check; verify their behavior in the browser.'}]);
 }
-function documentSceneSource(input){
-  const spec=validateDocumentSpec(input),events=[{v:1,op:'surface.begin',id:'document-scene'}];
-  if(spec.controls?.length)events.push({v:1,op:'node.put',id:'document-controls',order:spec.blocks.length+1,type:'Row',props:{role:'parameters'}});
-  (spec.controls??[]).forEach((c,i)=>events.push({v:1,op:'node.put',id:'shared-'+c.key,order:i,parent:'document-controls',type:CONTROL_TYPES[c.kind??'slider'],props:{label:c.label,bind:'/shared/'+c.key,default:c.value,min:c.min,max:c.max,step:c.step,...(c.unit?{unit:c.unit}:{}),...(c.options?{options:c.options}:{})}}));
+function documentSceneSource(input,{partialArticle=false,compactText=false}={}){
+  const spec=validateDocumentSpec(input,{partialArticle}),article=spec.layout==='article',sceneId=article?'article-scene':'document-scene',events=[{v:1,op:'surface.begin',id:sceneId}];
+  // Place a single shared panel at the first *declared visual consumer*, not
+  // the first arbitrary chapter. A group is one reading unit even when a
+  // child consumes the value. Preserve explicitly requested legacy stack/grid.
+  const controls=spec.controls??[],firstVisual=spec.blocks.findIndex(b=>b.type!=='text');
+  const firstConsumer=spec.blocks.findIndex(block=>{
+    if(block.type==='text')return false;
+    const used=documentBindingsUsed(spec,[block],false);
+    return controls.some(c=>used.has('/shared/'+c.key));
+  });
+  const anchor=firstConsumer>=0?firstConsumer:partialArticle?-1:firstVisual;
+  const showControls=controls.length>0&&(!partialArticle||anchor>=0);
+  const adjacent=article||!spec.layout;
+  const controlOrder=adjacent&&anchor>=0?anchor+0.5:spec.blocks.length+1;
+  // During an unfinished introductory/static prefix keep state and live text
+  // available without showing a slider before its associated graphic exists.
+  for(const c of controls)events.push({v:1,op:'state.init',path:'/shared/'+c.key,value:c.value});
   for(const [key,expr]of Object.entries(spec.derive??{}))events.push({v:1,op:'state.derive',path:'/derived/'+key,expr});
   if(spec.layout==='grid')events.push({v:1,op:'node.put',id:'document-grid',order:0,type:'Row',props:{}});
-  spec.blocks.forEach((block,i)=>{
+  const put=(id,order,type,props,parent)=>events.push({v:1,op:'node.put',id,order,...(parent?{parent}:{}),type,props});
+  const emitBlock=(block,id,order,parent)=>{
+    if(block.type==='learning'&&block.numeric){
+      const {type,...lesson}=block;
+      const figure=validateFigureDefinition({title:lesson.title,html:'<div id="vie-lesson"></div>',js:'VIE.mountLearning('+JSON.stringify({...lesson,root:'#vie-lesson'})+');'});
+      put(id,order,'GenerativeFigure',figure,parent);return;
+    }
+    if(block.type==='text'&&block.body.length>TEXT_LIMIT){
+      put(id,order,'Column',{role:'prose'},parent);
+      documentTextParts(block.body,compactText).forEach((body,i)=>put(id+'-p'+(i+1),i,'Text',{
+        ...(i===0&&block.title!==undefined?{title:block.title}:{}),body
+      },id));
+      return;
+    }
+    if(block.type==='group'){
+      // Stable local container. Its children are ordinary native visuals, not
+      // a new renderer or HTML collage. Optional heading precedes the row.
+      const compatibleType=child=>child.type==='visual'?child.kind:child.type;
+      const sharedGrid=block.layout==='grid'&&block.blocks.every(child=>compatibleType(child)===compatibleType(block.blocks[0]));
+      put(id,order,'Column',sharedGrid?{role:'visual-group'}:{},parent);
+      if(block.title)put(id+'-title',0,'Text',{title:block.title},id);
+      const layoutId=id+'-layout';put(layoutId,1,block.layout==='grid'?'Row':'Column',{},id);
+      block.blocks.forEach((child,i)=>emitBlock(child,id+'-g'+(i+1),i,layoutId));
+      return;
+    }
     const {type,mode,...data}=block;
-    const nodeType=type==='text'?'Text':type==='figure'?'GenerativeFigure':type==='chart'?'Chart':type==='experiment'?'InteractiveScene':type==='learning'?'Assessment':data.kind;
-    const props=type==='visual'?data.spec:data;
-    events.push({v:1,op:'node.put',id:'block'+(i+1),order:i,...(spec.layout==='grid'?{parent:'document-grid'}:{}),type:nodeType,props});
+    const nodeType=type==='text'?'Text':type==='figure'?'GenerativeFigure':type==='chart'?'Chart':type==='scienceMap'?'ScienceMap':type==='experiment'?'InteractiveScene':type==='learning'?'Assessment':data.kind;
+    const props=type==='visual'||type==='scienceMap'?data.spec:data;
+    put(id,order,nodeType,props,parent);
+  };
+  const emitControls=()=>{
+    put('document-controls',controlOrder,'Row',{role:'parameters'});
+    controls.forEach((c,i)=>put('shared-'+c.key,i,CONTROL_TYPES[c.kind??'slider'],{label:c.label,bind:'/shared/'+c.key,default:c.value,min:c.min,max:c.max,step:c.step,...(c.unit?{unit:c.unit}:{}),...(c.options?{options:c.options}:{})},'document-controls'));
+  };
+  spec.blocks.forEach((block,i)=>{
+    emitBlock(block,'block'+(i+1),i,spec.layout==='grid'?'document-grid':undefined);
+    if(showControls&&adjacent&&anchor===i)emitControls();
   });
-  events.push({v:1,op:'surface.end',id:'document-scene'});
+  if(showControls&&(!adjacent||anchor<0))emitControls();
+  const nodeCount=events.filter(e=>e.op==='node.put').length;
+  if(nodeCount>LIMITS.nodes){
+    // Natural paragraph cuts can leave spare capacity. Pack the exact same
+    // text once more before deciding the scene cannot fit the protocol.
+    if(!compactText)return documentSceneSource(input,{partialArticle,compactText:true});
+    const longest=spec.blocks.reduce((best,b,i)=>b.type==='text'&&b.body.length>(spec.blocks[best]?.body?.length??0)?i:best,-1);
+    const path='blocks['+longest+'].body';
+    const error=Error(path+': document needs '+nodeCount+' nodes after splitting text (maximum '+LIMITS.nodes+'). Shorten this body ('+spec.blocks[longest].body.length+' UTF-16 units).');
+    error.code='VIE_TEXT_INVALID';error.path=path;throw error;
+  }
+  events.push({v:1,op:'surface.end',id:sceneId});
   const source=events.map(e=>JSON.stringify(e)+'\n').join('');
   if(new TextEncoder().encode(source).length>262144)throw Error('Document exceeds 256KB');
   return source;
@@ -7079,9 +7726,11 @@ function layoutFlow(spec){
   const nodes=spec.nodes,byId=new Map(nodes.map((n,i)=>[n.id,i])),next=new Map(nodes.map(n=>[n.id,[]]));
   for(const e of spec.edges)next.get(e.from).push(e.to);
   let tick=0;const indices=new Map(),low=new Map(),stack=[],active=new Set(),components=[];
-  function visit(id){indices.set(id,tick);low.set(id,tick++);stack.push(id);active.add(id);for(const to of next.get(id)){if(!indices.has(to)){visit(to);low.set(id,Math.min(low.get(id),low.get(to)));}else if(active.has(to))low.set(id,Math.min(low.get(id),indices.get(to)));}if(low.get(id)===indices.get(id)){const part=[];let x;do{x=stack.pop();active.delete(x);part.push(x);}while(x!==id);components.push(part.sort((a,b)=>byId.get(a)-byId.get(b)));}}
+  function visit(id){indices.set(id,tick);low.set(id,tick++);stack.push(id);active.add(id);for(const to of next.get(id)){if(!indices.has(to)){visit(to);low.set(id,Math.min(low.get(id),low.get(to)));}else if(active.has(to))low.set(id,Math.min(low.get(id),indices.get(to)));}if(low.get(id)===indices.get(id)){const part=[];let x;do{x=stack.pop();active.delete(x);part.push(x);}while(x!==id);components.push(part);}}
   nodes.forEach(n=>{if(!indices.has(n.id))visit(n.id);});
-  const group=new Map();components.forEach((c,i)=>c.forEach(id=>group.set(id,i)));
+  // Inside a cycle follow the declared traversal, so shuffled nodes don't turn
+  // forward transitions into extra returns. A root still starts at its first node.
+  const group=new Map();components.forEach((c,i)=>c.sort((a,b)=>indices.get(a)-indices.get(b)).forEach(id=>group.set(id,i)));
   const outgoing=components.map(()=>new Set()),incoming=components.map(()=>0),base=components.map(()=>0);
   for(const e of spec.edges){const a=group.get(e.from),b=group.get(e.to);if(a!==b&&!outgoing[a].has(b)){outgoing[a].add(b);incoming[b]++;}}
   const roots=components.filter((_,i)=>incoming[i]===0).map(c=>c[0]).sort((a,b)=>byId.get(a)-byId.get(b));
@@ -7101,7 +7750,12 @@ function validateFlowState(spec,input){
 }
 /** Freeze the mode default into durable results; explicit per-figure choice wins. */
 function flowPresentationSource(source,mode){
-  return source.split('\n').map(line=>{if(!line.trim())return line;const e=JSON.parse(line);if(e.op==='node.put'&&e.type==='Flow'&&e.props?.presentation===undefined)e.props={...e.props,presentation:mode==='study'?'guided':'overview'};return JSON.stringify(e);}).join('\n');
+  const lines=source.split('\n').map(line=>line.trim()?JSON.parse(line):line);
+  const hasProse=mode==='study'&&lines.some(e=>e?.op==='node.put'&&e.type==='Text'&&typeof e.props?.body==='string'&&e.props.body.trim());
+  return lines.map(e=>{if(typeof e==='string')return e;if(mode==='study'&&(e.op==='surface.begin'||e.op==='surface.end')){
+    if(e.id==='article-scene')e.id='study-article-scene';
+    else if(e.id==='document-scene'&&hasProse)e.id='study-document-scene';
+  }if(e.op==='node.put'&&e.type==='Flow'&&e.props?.presentation===undefined)e.props={...e.props,presentation:mode==='study'?'guided':'overview'};return JSON.stringify(e);}).join('\n');
 }
 /** Wide classification trees can reflow as nested groups; never duplicate DAG merges or flatten cycles. */
 function wideFlowTree(spec){
@@ -7304,10 +7958,11 @@ const LIMITS = Object.freeze({bytes: 262144, line: 65536, events: 300, nodes: 80
 /** Authoritative VIE v1 component-property contract. A property must have a
  * meaningful renderer/runtime consumer before it can be listed here. */
 const COMPONENT_CATALOG=Object.freeze({
+  ScienceMap:{props:['title','subtitle','axes','regions','lines','landmarks','boundaries','presets','initial','colors','lookup','legend'],description:'Bounded data-only two-coordinate region map with declared boundary/section/lookup semantics'},
   Chart:{props:['title','x','y','series','controls','inputs','regions','note'],description:'General formula/data chart with local controls and region fills; no generated code required'},
   Assessment:{props:['title','questions','answers'],description:'Deferred question set or scored answer sheet using validated question and answer data'},
   GenerativeFigure:{props:['title','html','css','js','height','state','bindings','preview'],description:'Topic-independent generated HTML/CSS/JS, isolated iframe; SVG/Canvas/WebGL and custom interaction, not bound to experiment templates'},
-  Column:{props:[],description:'Vertical layout'}, Row:{props:['role'],description:'Horizontal layout; role parameters groups compact controls below a graphic'},
+  Column:{props:['role'],description:'Vertical layout; role prose joins text fragments, visual-group frames a comparable grid'}, Row:{props:['role'],description:'Horizontal layout; role parameters groups compact controls below a graphic'},
   Split:{props:['ratio'],description:'Responsive text / visual split layout'},
   Card:{props:['title'],description:'Grouped content'}, Text:{props:['title','body'],description:'Explanatory text'},
   Metric:{props:['label','value','bind','unit','format'],description:'Numeric readout (number/integer/percent/signed)'},
@@ -7334,8 +7989,9 @@ const COMPONENT_DESCRIPTIONS=Object.freeze(Object.entries(COMPONENT_CATALOG)
   .map(([type,details])=>`${type} (${details.props.join(',')||'no props'}): ${details.description}`));
 const FORMATS=new Set(['number','integer','percent','signed']);
 /** Restricted live-text placeholders. No HTML and no eval. */
-function templatePaths(template){
-  if(typeof template!=='string'||template.length>1400)error('Invalid template text');
+const TEXT_LIMIT=1400, DOCUMENT_BODY_LIMIT=(LIMITS.nodes-1)*TEXT_LIMIT;
+function templatePaths(template,max=TEXT_LIMIT){
+  if(typeof template!=='string'||template.length>max)error('Invalid template text');
   const references=[];let count=0;
   const mask=template.replace(/\\\{\{[^{}]*\}\}/g,'\u0001');
   const pattern=/\{\{([^{}]*)\}\}/g;
@@ -7344,11 +8000,63 @@ function templatePaths(template){
     if(++count>12)error('Too many live text slots');
     const bits=match[1].split('|');const key=path(bits.shift());
     for(const filter of bits){
-      if(!/^(integer|fixed:[0-4]|signed:[0-4]|percent:[0-3]|unit:[A-Za-z%°μΩ\u4e00-\u9fff]{1,12})$/.test(filter))error('Invalid text filter: '+filter);
+      if(!/^(integer|fixed:[0-4]|signed:[0-4]|percent:[0-3]|(?:hex|bin)(?::(?:[1-9]|[12]\d|3[0-2]))?|unit:[A-Za-z%°μΩ\u4e00-\u9fff]{1,12})$/.test(filter))
+        error('Invalid text filter: '+(filter.length<=64?filter:filter.slice(0,64)+'… ('+filter.length+' UTF-16 units)'));
     }
     references.push(key);
   }
-  if(mask.replace(pattern,'').includes('{{')||mask.replace(pattern,'').includes('}}'))error('Unclosed text slot');
+  // Live slots were already parsed and validated, including any inside math.
+  // Do not treat the balanced closing braces of ordinary TeX (e.g. \frac{1}{\sqrt{2}}) as a slot.
+  // An unmatched opener, or a closing pair outside a closed, balanced math span, is still invalid.
+  const remainder=mask.replace(pattern,'\u0001');
+  if(remainder.includes('{{'))error('Unclosed text slot');
+  if(remainder.includes('}}')){
+    // Scan once; never retry a suffix search for each unmatched math opener.
+    let closing='',depth=0,underflow=false,pair=false;
+    const finish=()=>{
+      if(pair&&(depth!==0||underflow))error('Unclosed text slot');
+      closing='';depth=0;underflow=false;pair=false;
+    };
+    const abandon=()=>{
+      if(pair)error('Unclosed text slot');
+      finish();
+    };
+    for(let i=0;i<remainder.length;i++){
+      const c=remainder[i],n=remainder[i+1];
+      let token='';
+      if(c==='$'){
+        let end=i+1;while(remainder[end]==='$')end++;
+        const count=end-i;
+        token=count===1?'$':count===2?'$$':'invalid';
+        i=end-1;
+      }else if(c==='\\'&&'()[]'.includes(n??'\0')){
+        token=c+n;i++;
+      }else if(c==='\\'){
+        // Escaped braces are not group delimiters, including a literal closing brace
+        // next to a real closing brace. Still check the raw pair's math scope.
+        if(n==='}'&&remainder[i+2]==='}'){
+          if(!closing)error('Unclosed text slot');pair=true;
+        }
+        if(n!==undefined)i++;
+        continue;
+      }
+      if(token){
+        if(token===closing){finish();continue;}
+        if(closing)abandon();
+        closing=token==='$'||token==='$$'?token:token==='\\('? '\\)':token==='\\['?'\\]':'';
+        continue;
+      }
+      if(c==='\n'&&closing==='$'){abandon();continue;}
+      if(c==='}'&&n==='}'){
+        if(!closing)error('Unclosed text slot');pair=true;
+      }
+      if(closing){
+        if(c==='{')depth++;
+        else if(c==='}'&&--depth<0)underflow=true;
+      }
+    }
+    if(closing)abandon();
+  }
   return references;
 }
 function interpolateText(template,values={}){
@@ -7360,6 +8068,11 @@ function interpolateText(template,values={}){
     let string=Number.isInteger(value)?String(value):String(Number(value.toFixed(2)));
     for(const filter of filters){
       if(filter==='integer')string=String(Math.round(value));
+      else if(/^(?:hex|bin)\b/.test(filter)){
+        if(!Number.isSafeInteger(value))return '—';
+        const [base,width]=filter.split(':');
+        string=(value<0?'-':'')+(base==='hex'?'0x':'0b')+Math.abs(value).toString(base==='hex'?16:2).toUpperCase().padStart(Number(width)||1,'0');
+      }
       else if(filter.startsWith('fixed:'))string=value.toFixed(Number(filter.slice(6)));
       else if(filter.startsWith('signed:'))string=(value>0?'+':'')+value.toFixed(Number(filter.slice(7)));
       else if(filter.startsWith('percent:'))string=(value*100).toFixed(Number(filter.slice(8)))+'%';
@@ -7392,6 +8105,7 @@ function validateEvent(event) {
   const type=text(event.type,32);
   if(!ALLOWED.has(type)) error('Unsupported component: '+type);
   const props=shared(event.props??{});
+  if(type==='ScienceMap')return {v:1,op:'node.put',id:id(event.id),type,props:validateScienceMapSpec(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='Chart')return {v:1,op:'node.put',id:id(event.id),type,props:validateChartSpec(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='Assessment')return {v:1,op:'node.put',id:id(event.id),type,props:validateAssessment(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='GenerativeFigure')return {v:1,op:'node.put',id:id(event.id),type,props:validateFigureDefinition(props,true),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
@@ -7409,12 +8123,12 @@ function validateEvent(event) {
   for(const [key,value] of Object.entries(props)) {
     if(!/^[a-zA-Z][\w]*$/.test(key))error('Invalid prop key');
     if(!contract.includes(key))error('Unsupported prop '+type+'.'+key);
-    if(['label','title','body','unit','sourceLabel','kind'].includes(key)) {sanitized[key]=text(value,key==='body'?1400:700);if(['title','body'].includes(key))templatePaths(sanitized[key]);}
+    if(['label','title','body','unit','sourceLabel','kind'].includes(key)) {sanitized[key]=text(value,key==='body'?TEXT_LIMIT:700);if(['title','body'].includes(key))templatePaths(sanitized[key]);}
     else if(['bind','target'].includes(key))sanitized[key]=path(value);
     else if(key==='format'){if(!FORMATS.has(value))error('Unsupported format: '+value);sanitized[key]=value;}
     else if(key==='showAverage'){if(typeof value!=='boolean')error('Invalid showAverage flag');sanitized[key]=value;}
     else if(key==='ratio')sanitized[key]=number(value,0.2,0.8);
-    else if(key==='role'){if(value!=='parameters')error('Unsupported row role');sanitized[key]=value;}
+    else if(key==='role'){if(!(type==='Column'?['prose','visual-group']:['parameters']).includes(value))error('Unsupported '+type.toLowerCase()+' role');sanitized[key]=value;}
     else if(['xMin','xMax','yMin','yMax'].includes(key))sanitized[key]=number(value,-1000,1000);
     else if(key==='sampleX')sanitized[key]=typeof value==='string'?path(value):number(value,-1000,1000);
     else if(key==='action') {if(!['reset','set'].includes(value))error('Invalid action');sanitized[key]=value;}
@@ -7430,7 +8144,7 @@ function validateEvent(event) {
   if(['Slider','NumberInput','Toggle','SegmentedControl'].includes(type)) {
     if(!sanitized.bind)error('Slider requires a state binding');
     if(type==='Toggle'&&(sanitized.min!==0||sanitized.max!==1||sanitized.step!==1))error('Toggle requires 0/1 bounds');
-    if(type==='SegmentedControl'){if(!sanitized.options||new Set(sanitized.options.map(o=>o.value)).size!==sanitized.options.length||!sanitized.options.some(o=>o.value===sanitized.default))error('Invalid segmented default/options');for(const o of sanitized.options)assertSliderValue({min:sanitized.min??0,max:sanitized.max??100,step:sanitized.step??1},o.value);}
+    if(type==='SegmentedControl')Object.assign(sanitized,deriveNumericSelectBounds(sanitized,sanitized.options,sanitized.default,'SegmentedControl'));
     const min=sanitized.min??0,max=sanitized.max??100,step=sanitized.step??1;
     if(!(min<max))error('Slider min must be less than max');
     if(!(step>0&&step<=max-min))error('Slider step must be positive and within range');
@@ -7485,8 +8199,18 @@ function sliderConstraints(nodes){
   }
   return constraints;
 }
-const MATH_FNS=Object.freeze({sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,log:Math.log,log10:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,clamp:(x,a,b)=>Math.min(Math.max(x,a),b),step:(edge,x)=>x<edge?0:1,atan2:Math.atan2,asin:Math.asin,acos:Math.acos,hypot:Math.hypot});
-const MATH_CONST=Object.freeze({PI:Math.PI,E:Math.E});
+const MATH_FNS=Object.freeze({sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,log:Math.log,log10:Math.log10,exp:Math.exp,sigmoid:z=>{const a=Math.exp(-Math.abs(z));return z>=0?1/(1+a):a/(1+a);},tanh:Math.tanh,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,clamp:(x,a,b)=>Math.min(Math.max(x,a),b),step:(edge,x)=>x<edge?0:1,atan2:Math.atan2,asin:Math.asin,acos:Math.acos,hypot:Math.hypot});
+const MATH_CONST=Object.freeze({PI:Math.PI,pi:Math.PI,E:Math.E});
+ // Lowercase pi is a default constant only when no existing variable has that
+ // name. Preserve old, explicitly bound pi values (including invalid-value errors).
+ function isMathConstant(name,explicit=false){return Object.hasOwn(MATH_CONST,name)&&!(name==='pi'&&explicit);}
+/** Names used as values, not function calls; preserve previously valid control
+ * names when adding a new allowlisted function, and do not split exponents. */
+function mathExpressionReferences(expr){
+  if(typeof expr!=='string')return [];
+  const tokens=expr.matchAll(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*/g);
+  return [...new Set([...tokens].filter(m=>/^[A-Za-z_]/.test(m[0])&&!/^\s*\(/.test(expr.slice(m.index+m[0].length))).map(m=>m[0]))];
+}
 const EXPRESSION_CACHE=new Map();
 function evaluate(expr,data={}){
   if(typeof expr!=='string'||expr.length>300)error('Expression too long');
@@ -7519,10 +8243,10 @@ function evaluate(expr,data={}){
   let budget=0;
   const calculate=node=>{
     if(++budget>250)error('Expression complexity exceeded');
-    let result;
+    let result,mathematicalOverflow=false;
     if(node.op==='number')result=node.value;
     else if(node.op==='variable'){
-      if(Object.hasOwn(MATH_CONST,node.name))result=MATH_CONST[node.name];
+      if(isMathConstant(node.name,Object.hasOwn(data,node.name)))result=MATH_CONST[node.name];
       else {if(!Object.hasOwn(data,node.name)||!finite(data[node.name]))error('Unbound variable: '+node.name);result=data[node.name];}
     }else if(node.op==='unary')result=(node.sign==='-'?-1:1)*calculate(node.value);
     else if(node.op==='condition')result=calculate(node.check)!==0?calculate(node.yes):calculate(node.no);
@@ -7532,33 +8256,33 @@ function evaluate(expr,data={}){
         result=calculate(node.args[0])!==0?calculate(node.args[1]):calculate(node.args[2]);
       }else{
         const args=node.args.map(calculate);
-        const argc={clamp:3,step:2,atan2:2,asin:1,acos:1,hypot:2,sin:1,cos:1,tan:1,sqrt:1,abs:1,log:1,log10:1,exp:1,floor:1,ceil:1,round:1};
+        const argc={clamp:3,step:2,atan2:2,asin:1,acos:1,hypot:2,sin:1,cos:1,tan:1,sqrt:1,abs:1,log:1,log10:1,exp:1,sigmoid:1,tanh:1,floor:1,ceil:1,round:1};
         if(argc[node.name]!==undefined&&args.length!==argc[node.name]||(['min','max'].includes(node.name)&&args.length<1))error('Invalid argument count');
         result=MATH_FNS[node.name](...args);
       }
     }else if(node.op==='binary'){
       const a=calculate(node.left),b=calculate(node.right);
       if(['/','%'].includes(node.operator)&&b===0)error('Division by zero');
-      switch(node.operator){case '+':result=a+b;break;case '-':result=a-b;break;case '*':result=a*b;break;case '/':result=a/b;break;case '%':result=a%b;break;case '**':result=a**b;break;case '<':result=Number(a<b);break;case '>':result=Number(a>b);break;case '<=':result=Number(a<=b);break;case '>=':result=Number(a>=b);break;case '==':result=Number(a===b);break;case '!=':result=Number(a!==b);break;default:error('Unsupported operator');}
+      switch(node.operator){case '+':result=a+b;break;case '-':result=a-b;break;case '*':result=a*b;break;case '/':result=a/b;mathematicalOverflow=Math.abs(result)===Infinity;break;case '%':result=a%b;break;case '**':result=a**b;mathematicalOverflow=Math.abs(result)===Infinity&&a!==0&&(a>0||Number.isInteger(b));break;case '<':result=Number(a<b);break;case '>':result=Number(a>b);break;case '<=':result=Number(a<=b);break;case '>=':result=Number(a>=b);break;case '==':result=Number(a===b);break;case '!=':result=Number(a!==b);break;default:error('Unsupported operator');}
     }
-    if(!finite(result)||Math.abs(result)>1e12)error('Numeric overflow');
+    if(!finite(result)||Math.abs(result)>1e12){const e=new Error('Numeric overflow');if(finite(result)||mathematicalOverflow||(node.op==='call'&&node.name==='exp'&&result===Infinity))e.code='VIE_NUMERIC_LIMIT';throw e;}
     return result;
   };
   return calculate(ast);
 }
-function variables(state) { const vars=Object.create(null);for(const [k,v] of Object.entries(state)) {const key=k.split('/').at(-1);if(typeof v==='number'&&/^[A-Za-z_]\w*$/.test(key))vars[key]=v;}return vars; }
-function derivedValue(expr, state){return evaluate(expr,variables(state));}
+function variables(state) { const vars=Object.create(null);for(const [k,v] of Object.entries(state)) {const key=k.split('/').at(-1);if(typeof v==='number'&&/^[A-Za-z_]\w*$/.test(key))vars[key]=v;else if(key==='pi')vars.pi=NaN;}return vars; }
+function derivedValue(expr, state, declaredPi=false){const data=variables(state);if(declaredPi&&!Object.hasOwn(data,'pi'))data.pi=NaN;return evaluate(expr,data);}
 /** A finite-value-only result channel. Invalid runtime numbers never enter
  * scene.state, derived values, checkpoint JSON, or SVG attributes. */
 function computeDerived(scene){
   const values={...scene.state};
   const failures=new Map();
-  const maxPasses=Object.keys(scene.formulas).length+1;
+  const maxPasses=Object.keys(scene.formulas).length+1,declaredPi=Object.keys(scene.formulas).some(key=>key.endsWith('/pi'));
   for(let pass=0;pass<maxPasses;pass++){
     let changed=false;
     for(const [key,expr] of Object.entries(scene.formulas)){
       try{
-        const result=derivedValue(expr,values);
+        const result=derivedValue(expr,values,declaredPi);
         if(values[key]!==result){values[key]=result;changed=true;}
         failures.delete(key);
       }catch(cause){failures.set(key,String(cause.message||cause));}
@@ -7583,7 +8307,7 @@ function validateFormulas(scene){
     if(Object.hasOwn(scene.state,key))errors.push('Derived state conflicts with input: '+key);
     // Evaluate once with dummy finite placeholders to check syntax independent
     // of runtime division by zero. Numeric domain errors are nonfatal here.
-    const names=[...new Set(expr.match(/\b[A-Za-z_][A-Za-z_0-9]*\b/g)??[])].filter(x=>!/^e\d+$/i.test(x)&&!Object.hasOwn(MATH_FNS,x)&&!Object.hasOwn(MATH_CONST,x)&&x!=='if');
+    const names=mathExpressionReferences(expr).filter(x=>!isMathConstant(x,aliases.has(x)));
     for(const name of names)if(!aliases.has(name))errors.push('Unknown expression input: '+key+' -> '+name);
     references.set(key,names.filter(name=>formulaAliases.has(name)).map(name=>formulaAliases.get(name)));
     // Check lexical/syntax errors even when the real inputs are not yet usable.
@@ -8091,14 +8815,35 @@ function buildTemplateScene({templateId,parameters={},spec}={}){
 
 
 /** Transparent, bounded quality metadata. This is not a visual or scientific certification. */
+/** Initial-state bounded probes only. Report numerical safety-limit omissions,
+ * not genuine mathematical domain gaps. No added model call or rejection. */
+function chartNumericLimitAudit(props,values){
+  const params=Object.fromEntries([...props.controls,...(props.inputs??[])].map(c=>[c.key,c.bind?values[c.bind]:c.value]));
+  const samples=Array.from({length:9},(_,i)=>chartAxisBetween(props.x,props.x.min,props.x.max,i/8));
+  let hits=0,probes=0,affected=0;
+  for(const row of props.series){
+    if(!row.expr)continue;
+    let count=0;
+    const explicitBreaks=new Set(row.breaks??[]);
+    for(const x of new Set([...samples,...(row.keyPoints??[]).slice(0,4)])){
+      if(explicitBreaks.has(x))continue;
+      probes++;
+      try{evaluate(row.expr,{...params,x});}catch(e){if(e?.code==='VIE_NUMERIC_LIMIT')count++;}
+    }
+    if(count){hits+=count;affected++;}
+  }
+  return hits?{hits,probes,affected}:null;
+}
 function analyzeSceneQuality(source) {
   const parser=new VIEStream();parser.push(source);parser.finish();const snap=parser.snapshot();
   if(snap.errors.length||!snap.complete)return {status:'rejected',checks:['schema'],issues:snap.errors.slice(0,3)};
-  const issues=[],templates=[];
+  const issues=[],templates=[],numericCharts=[];
   let schematic=false,generatedFigures=0;
   const visit=nodes=>{for(const node of nodes){
     if(node.type==='InteractiveScene')templates.push(node.props.template);
+    if(node.type==='Chart'){const found=chartNumericLimitAudit(node.props,snap.values);if(found)numericCharts.push({nodeId:node.id,...found});}
     if(node.type==='GenerativeFigure')generatedFigures++;
+    if(node.type==='ScienceMap')schematic=true; // Declared polygons are not independently verified scientific data.
     if(node.type==='Diagram'||node.type==='Animation'){
       schematic=true;
       if(node.props.accuracy==='validated')issues.push({code:'SELF_DECLARED_ACCURACY',message:'输入标记 validated 不等于获得独立专业校核。'});
@@ -8106,6 +8851,7 @@ function analyzeSceneQuality(source) {
     }
     visit(node.children??[]);
   }};visit(snap.tree);
+  if(numericCharts.length)issues.push({code:'VIE_CHART_NUMERIC_LIMIT',message:'初始参数的有界抽查发现曲线数值触及安全上限，可能缺线。核对稳定等价表达或真实量程；真实数学间断不要补线。',charts:numericCharts.slice(0,4)});
   if(templates.includes('worm'))issues.push({code:'PROJECTED_WORM_GEOMETRY',message:'蜗杆使用结构投影示意；只计算理想速比。'});
   return {status:issues.length?'review':generatedFigures?'generated':schematic?'schematic':'ready',checks:['schema','bounded-data','isolated-figure-contract'],templates,generatedFigures,issues,
     scope:'代码规则检查；不代表像素验收或独立科学认证'};
@@ -8147,6 +8893,7 @@ function createRenderFeedbackRegistry(clock=()=>Date.now()){
     const warnings=typeof cleanFigureWarnings==='function'?cleanFigureWarnings(value.warnings):[];
     entry.reports.set(value.nodeId,{nodeId:value.nodeId,status:value.status,metrics,...warnings.length?{warnings}:{},...value.status==='error'?{error:String(value.error??'Runtime error').slice(0,1200)}:{}});for(const observer of observers)try{observer(agent,{turn:entry.turn,status:value.status,observedMs:Math.max(0,clock()-entry.started),metrics,visualId:entry.visualId,revision:entry.revision});}catch{}wake();return true;},
   onReport(observer){if(typeof observer!=='function')throw Error('Expected a render observer');observers.add(observer);return ()=>observers.delete(observer);},
+  hasRepairError(agent,turn){return enabled&&relevant(agent,turn).some(e=>e.repairNodes.some(id=>e.reports.get(id)?.status==='error'));},
   mayRepair(agent,turn){return enabled&&relevant(agent,turn).some(e=>e.repairNodes.some(id=>e.reports.get(id)?.status!=='ready'));},
   async wait(agent,turn,signal){if(!enabled||!relevant(agent,turn).some(entry=>entry.repairNodes.length)||signal?.aborted)return;await new Promise(resolve=>{let timer;const done=()=>{const rows=relevant(agent,turn);if(!enabled||signal?.aborted||rows.every(e=>e.repairNodes.every(id=>e.reports.get(id)?.status==='ready')||[...e.reports.values()].some(r=>r.status==='error'))){clearTimeout(timer);waiters.delete(done);signal?.removeEventListener('abort',abort);resolve();}};const abort=()=>{clearTimeout(timer);waiters.delete(done);resolve();};waiters.add(done);signal?.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>{waiters.delete(done);signal?.removeEventListener('abort',abort);resolve();},300);done();});},
   take(agent,turn){return relevant(agent,turn).map(e=>{const failed=[...e.reports.values()].filter(r=>r.status==='error'),freshFailure=failed.length>0&&!e.consumed;if(freshFailure)e.consumed=true;return {visualId:e.visualId,revision:e.revision,anchorCallId:e.anchorCallId,sourceKey:e.sourceKey,nativeCard:e.nativeCard,webAcknowledgement:e.reports.size?'observed':'not-observed',status:failed.length?'error':e.nodes.every(id=>e.reports.get(id)?.status==='ready')?'ready':[...e.reports.values()].some(r=>r.status==='preview')?'preview':[...e.reports.values()].some(r=>r.status==='waiting')?'waiting':'submitted',freshFailure,reports:[...e.reports.values()]};});},
@@ -8158,30 +8905,45 @@ function createRenderFeedbackRegistry(clock=()=>Date.now()){
 const VIE_WORKFLOW_STATS=new WeakMap();
 /** Observe public counters and timing only. No prompt, reasoning or generated code is retained. */
 function createVIEPerformanceTrace(started,clock=()=>Date.now()){
- const requests=[],argumentsByCall=new Map(),tools=new Map();let current=null,firstToken=null,firstText=null,firstReasoning=null,lastReasoning=null,repairCalls=0,hostToolMs=0,requestAttempts=0,firstRequestStart=null;
+ const requests=[],argumentsByCall=new Map(),tools=new Map();let current=null,firstToken=null,firstText=null,firstToolDelta=null,firstReasoning=null,lastReasoning=null,repairCalls=0,hostToolMs=0,requestAttempts=0,firstRequestStart=null,lastFrameRevision=null;
+ // Timestamp windows use public event arrivals, never durations reported by the model.
+ let completedRequestCount=0,knownCompletedRequestCount=0,knownCompletedRequestWallMs=0,reasoningRequestCount=0,reasoningRequestWindowsMs=0;
  const at=()=>Math.max(0,clock()-started),bytes=value=>{let n=0;for(const c of String(value)){const p=c.codePointAt(0);n+=p<128?1:p<2048?2:p<65536?3:4;}return n;};
+ const newRequest=(started=null)=>{requestAttempts++;current={started,ended:null,firstToken:null,usage:null};requests.push(current);if(requests.length>12)requests.shift();return current;};
+ const nonnegative=v=>Number.isSafeInteger(v)&&v>=0;
+ const publicText=chunk=>chunk.type==='text-delta'&&typeof chunk.text==='string'&&chunk.text.trim().length>0;
+ const recordUsage=(row,u)=>{if(!u||!['inputTokens','outputTokens'].every(k=>nonnegative(u[k])))return;row.usage=Object.fromEntries(['inputTokens','outputTokens','reasoningTokens','totalTokens','cacheReadTokens','cacheWriteTokens'].filter(k=>nonnegative(u[k])).map(k=>[k,u[k]]));};
  const trace={
-  startRequest(){const now=at();if(!requestAttempts)firstRequestStart=now;requestAttempts++;current={started:now,ended:null,firstToken:null,usage:null};requests.push(current);if(requests.length>12)requests.shift();},
+  startRequest(){const now=at();if(!requestAttempts)firstRequestStart=now;newRequest(now);},
+  frame(frame){if(!frame||typeof frame!=='object')return;if(Number.isSafeInteger(frame.revision)){if(lastFrameRevision!==null&&frame.revision<=lastFrameRevision)return;lastFrameRevision=frame.revision;}
+   if(typeof frame.attemptId==='string'){if(frame.type==='start'){if(current?.attemptId===frame.attemptId)return;if(!current||current.attemptId||current.ended!==null)newRequest();current.attemptId=frame.attemptId;current.streamStarted=at();return;}
+    if(current?.attemptId!==frame.attemptId)return;}
+   if(frame.type==='chunk')trace.chunk(frame.chunk);if(frame.type==='end')trace.end();},
+  requestFinished(payload){if(!payload||typeof payload.attemptId!=='string')return;const row=requests.find(r=>r.attemptId===payload.attemptId);if(!row)return;const cap=payload.config?.maxTokens;row.adapterResolvedLimit=Number.isSafeInteger(cap)&&cap>0?cap:null;recordUsage(row,payload.usage);if(Number.isFinite(payload.startTime)&&Number.isFinite(payload.endTime)&&payload.endTime>=payload.startTime)row.adapterElapsed=payload.endTime-payload.startTime;},
+  limit(value){if(current)current.limit=Number.isSafeInteger(value)&&value>0?value:null;},
   chunk(chunk){
    if(!chunk||typeof chunk!=='object')return;
-   if(!current){requestAttempts++;current={started:null,ended:null,firstToken:null,usage:null};requests.push(current);}
+   if(!current)newRequest();if(current.ended!==null)return;
    const now=at();
    if(['text-delta','reasoning-delta','tool-call-delta'].includes(chunk.type)){firstToken??=now;current.firstToken??=now;}
-   if(chunk.type==='text-delta')firstText??=now;
-   if(chunk.type==='reasoning-delta'){firstReasoning??=now;lastReasoning=now;}
+   if(publicText(chunk)){firstText??=now;current.publicStart??=now;}
+   if(chunk.type==='tool-call-delta'&&(chunk.name||chunk.argumentsDelta)){firstToolDelta??=now;current.toolStart??=now;}
+   if(chunk.type==='reasoning-delta'){firstReasoning??=now;lastReasoning=now;if(current.lastReasoning===undefined)reasoningRequestCount++;else reasoningRequestWindowsMs+=Math.max(0,now-current.lastReasoning);current.lastReasoning=now;}
    if(chunk.type==='tool-call-delta'&&typeof chunk.id==='string'){
     let row=argumentsByCall.get(chunk.id);if(!row){row={name:'',bytes:0,first:null};argumentsByCall.set(chunk.id,row);}if(chunk.name)row.name=String(chunk.name);
     if(typeof chunk.argumentsDelta==='string'&&chunk.argumentsDelta){row.bytes+=bytes(chunk.argumentsDelta);row.first??=now;}
     while(argumentsByCall.size>128)argumentsByCall.delete(argumentsByCall.keys().next().value);
    }
-   if(chunk.type==='usage'&&chunk.usage&&['inputTokens','outputTokens'].every(k=>Number.isSafeInteger(chunk.usage[k])&&chunk.usage[k]>=0))current.usage={inputTokens:chunk.usage.inputTokens,outputTokens:chunk.usage.outputTokens,...Number.isSafeInteger(chunk.usage.reasoningTokens)&&chunk.usage.reasoningTokens>=0?{reasoningTokens:chunk.usage.reasoningTokens}:{}};
+   if(chunk.type==='usage')recordUsage(current,chunk.usage);
   },
-  end(){if(current)current.ended??=at();},
+  end(){if(!current||current.ended!==null)return;current.ended=at();completedRequestCount++;if(current.started!==null){knownCompletedRequestCount++;knownCompletedRequestWallMs+=Math.max(0,current.ended-current.started);}},
   toolStart(exec){if(tools.size>=128||tools.has(exec.callId))return;tools.set(exec.callId,{started:at(),ended:null});if(VIE_FAST_TOOLS.has(exec.name)&&exec.arguments?.changes)repairCalls++;},
   toolEnd(exec,value){const row=tools.get(exec.callId);if(!row||row.ended!==null)return;row.ended=at();if(VIE_FAST_TOOLS.has(exec.name)&&Number.isFinite(value?.meta?.hostMs)&&value.meta.hostMs>=0)hostToolMs+=value.meta.hostMs;},
   snapshot(){
    const measured=requests.filter(r=>r.usage),complete=requestAttempts>0&&measured.length===requestAttempts,visualArguments=[...argumentsByCall.values()].filter(r=>VIE_FAST_TOOLS.has(r.name)),visualTimes=visualArguments.map(r=>r.first).filter(Number.isFinite);
-   return {requestAttempts,requestsTruncated:requestAttempts>requests.length,firstTokenMs:firstToken,firstTextMs:firstText,requestToFirstTokenMs:firstRequestStart!==null&&firstToken!==null?firstToken-firstRequestStart:null,firstVisualArgumentMs:visualTimes.length?Math.min(...visualTimes):null,visualArgumentBytes:visualArguments.reduce((n,r)=>n+r.bytes,0),allToolArgumentBytes:[...argumentsByCall.values()].reduce((n,r)=>n+r.bytes,0),reasoningSpanMs:firstReasoning===null?null:lastReasoning-firstReasoning,usageComplete:complete,usageSamples:measured.length,inputTokens:complete?measured.reduce((n,r)=>n+r.usage.inputTokens,0):null,outputTokens:complete?measured.reduce((n,r)=>n+r.usage.outputTokens,0):null,observedInputTokens:measured.length?measured.reduce((n,r)=>n+r.usage.inputTokens,0):null,observedOutputTokens:measured.length?measured.reduce((n,r)=>n+r.usage.outputTokens,0):null,repairCalls,hostToolMs,toolRoundTripMs:[...tools.values()].filter(r=>r.ended!==null).reduce((n,r)=>n+r.ended-r.started,0),requestWallMs:requestAttempts>requests.length?null:requests.filter(r=>r.started!==null&&r.ended!==null).reduce((n,r)=>n+r.ended-r.started,0),totalMs:at()};
+   const inFlightRequestCount=current&&current.ended===null?1:0;
+   // Kept for compatibility: reasoningSpanMs spans the entire turn, and requestWallMs includes only finished requests in the retained sample.
+   return {requestSamples:requests.map(r=>({startMs:r.started,elapsedMs:r.ended!==null&&r.started!==null?r.ended-r.started:null,firstPublicDeltaMs:r.publicStart??null,firstPublicTextTurnMs:r.publicStart??null,requestToFirstPublicTextMs:r.started!==null&&r.publicStart!==undefined?r.publicStart-r.started:null,streamToFirstPublicTextMs:r.streamStarted!==undefined&&r.publicStart!==undefined?r.publicStart-r.streamStarted:null,firstToolDeltaTurnMs:r.toolStart??null,maxTokens:r.limit??null,configuredMaxTokens:r.limit??null,adapterResolvedMaxTokens:r.adapterResolvedLimit??null,adapterElapsedMs:r.adapterElapsed??null,inputTokens:r.usage?.inputTokens??null,outputTokens:r.usage?.outputTokens??null,reportedTotalTokens:r.usage?.totalTokens??null,reasoningTokens:r.usage?.reasoningTokens??null,reportedOverConfiguredLimit:r.limit&&r.usage?r.usage.outputTokens>r.limit:null,reportedOverLimit:r.adapterResolvedLimit&&r.usage?r.usage.outputTokens>r.adapterResolvedLimit:null})),completedRequestCount,inFlightRequestCount,unclosedPriorRequestCount:requestAttempts-completedRequestCount-inFlightRequestCount,completedRequestWallMs:completedRequestCount===knownCompletedRequestCount?knownCompletedRequestWallMs:null,reasoningRequestCount,reasoningTurnEnvelopeMs:firstReasoning===null?null:lastReasoning-firstReasoning,reasoningObservedRequestWindowsMs:reasoningRequestCount?reasoningRequestWindowsMs:null,requestAttempts,requestsTruncated:requestAttempts>requests.length,firstTokenMs:firstToken,firstProviderDeltaTurnMs:firstToken,firstTextMs:firstText,firstPublicTextTurnMs:firstText,firstToolDeltaTurnMs:firstToolDelta,requestToFirstTokenMs:firstRequestStart!==null&&firstToken!==null?firstToken-firstRequestStart:null,firstVisualArgumentMs:visualTimes.length?Math.min(...visualTimes):null,visualArgumentBytes:visualArguments.reduce((n,r)=>n+r.bytes,0),allToolArgumentBytes:[...argumentsByCall.values()].reduce((n,r)=>n+r.bytes,0),reasoningSpanMs:firstReasoning===null?null:lastReasoning-firstReasoning,usageComplete:complete,usageSamples:measured.length,inputTokens:complete?measured.reduce((n,r)=>n+r.usage.inputTokens,0):null,outputTokens:complete?measured.reduce((n,r)=>n+r.usage.outputTokens,0):null,observedInputTokens:measured.length?measured.reduce((n,r)=>n+r.usage.inputTokens,0):null,observedOutputTokens:measured.length?measured.reduce((n,r)=>n+r.usage.outputTokens,0):null,repairCalls,hostToolMs,toolRoundTripMs:[...tools.values()].filter(r=>r.ended!==null).reduce((n,r)=>n+r.ended-r.started,0),requestWallMs:requestAttempts>requests.length?null:requests.filter(r=>r.started!==null&&r.ended!==null).reduce((n,r)=>n+r.ended-r.started,0),totalMs:at()};
   }
  };return trace;
 }
@@ -8203,7 +8965,7 @@ function createVIETextGuard(onIssue=()=>{}){
     }return out;}};
 }
 /** Inspect bounded, public session events only when recovering a truncated turn. */
-function visualContinuationHistory(agent,allowShortTopic=false){
+function visualContinuationHistory(agent,modeSetting='auto'){
   const session=agent?.session;if(typeof session?.eventAt!=='function'||!Number.isSafeInteger(session.seq))return null;
   let truncated=false,timedOut=false,cancelled=false,closed=false;const visuals=new Set(),learningOutputs=new Set();
   try{for(let n=session.seq-1;n>=Math.max(0,session.seq-2048);n--){const event=session.eventAt(n);if(!event||typeof event.then==='function')return null;const d=event.data??{};
@@ -8212,7 +8974,7 @@ function visualContinuationHistory(agent,allowShortTopic=false){
       visuals.add(String(d.meta.anchorCallId??d.meta.visualId??d.message?.source?.callId??event.seq));
       recordLearningOutputs(learningOutputs,d.meta);
     }
-    if(event.type==='user/message'&&(d.message??d).source?.kind==='user'){const message=d.message??d;const raw=(message.content??[]).filter(b=>b.type==='text').map(b=>b.text??'').join(' ').trim();if(VIE_CONTINUE_RE.test(raw))continue;let intent=visualIntent(message);if(allowShortTopic&&intent.reason==='ambiguous'&&raw&&raw.length<=3000)intent={active:true,reason:'mode-on'};return intent.active?{...intent,learning:learningTurnIntent(raw),learningOutputs,truncated,timedOut,visuals,rendered:visuals.size>0,failures:0,searches:0,searchUnavailable:new Set()}:null;}
+    if(event.type==='user/message'&&(d.message??d).source?.kind==='user'){const message=d.message??d;const raw=(message.content??[]).filter(b=>b.type==='text').map(b=>b.text??'').join(' ').trim();if(VIE_CONTINUE_RE.test(raw))continue;let intent=visualIntent(message,modeSetting!=='off');const learning=learningTurnIntent(raw),effectiveMode=modeSetting==='auto'?(studyRequest(raw)?'study':'on'):modeSetting;if(effectiveMode==='study'&&intent.reason==='ambiguous'&&raw&&raw.length<=3000)intent={active:true,reason:'mode-study'};return intent.active?{...intent,effectiveMode,study:effectiveMode==='study',studyExitCheck:effectiveMode==='study'&&isStudyExitLesson(raw,intent,learning),shortcutRequested:studyShortcutRequested(raw,intent,effectiveMode==='study',learning),learning,learningOutputs,truncated,timedOut,visuals,rendered:visuals.size>0,failures:0,searches:0,searchUnavailable:new Set()}:null;}
   }}catch{}return null;
 }
 /** References are data, never evidence of a visualization request. */
@@ -8254,21 +9016,31 @@ function visualDiagnosticIntent(text){
       ||/^(?:运行|执行|用终端).{0,12}\b(?:date|sh|bash|uname|ps|pwsh|powershell)\b/i.test(value);
   });
 }
+const VIE_NUMERIC_REQUEST=/(?:出|给我|给|生成|来|做|安排|追加|补|再).{0,16}(?:数值填空|数字填空|计算结果填空|填空计算(?:练习|题)?|计算填空(?:练习|题)?|计算练习|数值输入题|数字输入题|数值题)|(?:数值填空|数字填空|计算结果填空)(?:练习|测验|题)|\b(?:numeric|numerical)\s+(?:fill.in|input|exercise|quiz|questions?)\b/i;
 function learningTurnIntent(raw){
-  const text=visualIntentSubject(raw);
+  const text=visualIntentSubject(raw).replace(/\x60{3}[\s\S]*?\x60{3}|\x60[^\x60\n]*\x60|“[^”\n]*”|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"/g,' ').replace(/(?:不是|并非|并不是)(?:说|让你)?(?:不要|不需要|不想|不必|不用|无需|不)(?=\s*(?:再|额外|任何|出|做|考|练习|测验|小测|习题|给我|加|提供))/g,'需要');
   const steps=[];
-  let noQuiz=false;
-  const quizRequest=/出.{0,40}题|(?:出|给我|生成|来|做|安排|追加|补|再).{0,20}(?:选择题|练习题|测验)|考考我|自测|复练|\b(?:quiz|practice questions)\b/i;
-  for(const clause of text.split(/[，,。；;！!？?\n]+|然后|接着|最后|随后|并且/)){
-    const negative=/(?:不要|不用|无需|不必|暂不|先不|别|不)(?:再|先|额外|需要|要)?(?:出.{0,10}题|生成.{0,8}(?:题|测验)|加.{0,5}(?:题|练习|测验)|做测验|自测)|\b(?:no quiz|(?:do not|don't)\s+(?:give|create|generate|add)\s+(?:a\s+)?quiz)\b/i.test(clause);
-    const quiz=negative?null:clause.match(quizRequest);
+  let noQuiz=false,numericRequested=false,multipleChoiceRequested=false;
+  const quizRequest=/出.{0,40}题|(?:出|给我|生成|来|做|安排|追加|补|再).{0,20}(?:选择题|练习题|填空题|计算题|判断题|(?:一道|一组|几道)?题(?:练一下|练练|练习)|填空练习|计算练习|测验)|考考我|自测|复练|\b(?:quiz|practice questions)\b/i;
+  for(const clause of text.split(/[，,。；;！!？?\n]+|然后|接着|最后|随后|并且|但(?:是)?|而是|改成|\b(?:but|instead)\b/i)){
+    const omitAll=/(?:不需要|不必|无需|不用|不要|别|暂不|先不)(?:再|额外)?(?:安排|添加|附加|附上|布置|追加|设计|给我|进行|做)?(?:任何|额外的?|课后|随堂|课堂|最后的?|结尾的?|新的)?(?:练习(?:题)?|测验|测试题|小测|习题)(?!册|本|题集)/i.test(clause);
+    const broadNegative=/(?:不需要|无须|无需|不必|不用|不要|不想|别|暂不|先不|免去|省去|省略|取消|跳过|不)(?:\s*(?:再|额外(?:的)?|任何|给我|给|出|生成|提供|布置|留|带|附|含|另(?:外)?|附(?:上|加)|加(?:上)?|安排|做|进行|新(?:的)?|课后|课内|随堂|结尾|最后|环节|一道|一组|一条|几道|[一二三四五六七八九十\d]+(?:道|组|条)|任何一(?:道|组|条))){0,8}\s*(?:题目|题(?!材|库|型|解|目分析)|练习(?:题|环节)?|习题|测验|小测|考核|考(?:考)?我|测试题|自测)(?!册|本|题集)|\b(?:no|skip|omit|without|don't|do not|no need to)\s+(?:(?:any|additional|extra|more|a|an|the|give|add|create|generate|include|assign|provide|me)\s+){0,7}(?:quizzes?|quiz me|test me|exercises?|practice(?:\s+questions?)?)\b/i.test(clause);
+    const narrowNegative=/(?:不要|不用|无需|无须|不必|不需要|暂不|先不|别)(?:再|额外|出|给我|给|做|生成|布置|安排|提供|任何|一道|一组|几道|\d+道){0,5}(?:选择题|计算题|判断题|填空题|填空练习|计算练习|数值练习|数值填空|数字填空|数值题)|\b(?:no|don't|do not|skip)\s+(?:(?:give|add|make|me|any|more)\s+){0,4}(?:multiple.choice|numeric(?:al)?|calculation|true.or.false|fill.in)\s+(?:questions?|exercises?|quizzes?)\b/i.test(clause);
+    const negative=broadNegative||narrowNegative||omitAll||/(?:不要|不用|无需|不必|暂不|先不|别|不)(?:再|先|额外|需要|要)?(?:出.{0,10}题|生成.{0,8}(?:题|测验)|加.{0,5}(?:题|练习|测验)|(?:做)?(?:练习(?:题)?|测验|小测|测试题)(?!册)|(?:填空|计算|数值|数字)(?:计算)?练习|自测)|\b(?:no quiz|(?:do not|don't)\s+(?:give|create|generate|add)\s+(?:a\s+)?quiz)\b/i.test(clause);
+    const numericMatch=negative?null:clause.match(VIE_NUMERIC_REQUEST);if(numericMatch)numericRequested=true;
+    const quiz=negative?null:clause.match(quizRequest)??numericMatch;if(quiz&&/(?:选择题|multiple.choice)/i.test(clause))multipleChoiceRequested=true;
     const grade=clause.match(/批改|阅卷|复盘(?:上一课|上次答卷)|为.{0,12}判分|\b(?:grade|mark)\s+(?:(?:my|our|the|this|previous|last)\s+){0,2}(?:quiz|answers|assessment|exam)\b/i);
     const condition=clause.match(/(?:交卷|提交|答完|做完).{0,16}?(?:后|再|才)|\bafter\s+(?:submitting|finishing)\b/i);
     const deferredGrading=grade&&((condition&&condition.index<grade.index)||
       ((quiz||steps.includes('quiz'))&&/(?:一起|统一)$/.test(clause.slice(0,grade.index))));
     const review=deferredGrading?null:grade;
-    const lesson=clause.match(review?/再讲|讲新课|下一课|新知识|\bnext lesson\b/i:/讲解|讲讲|解释|讲课|讲一下|(?:先|再|继续)讲|^\s*讲|讲.{0,12}课|下一课|介绍|\b(?:explain|teach|next lesson)\b/i);
-    if(negative)noQuiz=true;
+    const lesson=clause.match(review?/再讲|讲新课|下一课|新知识|\bnext lesson\b/i:/讲解|讲讲|解释|讲课|讲一下|教我|教会我|带我(?:学|复习)|(?:先|再|继续)讲|^\s*讲|讲.{0,12}课|下一课|介绍|\b(?:explain|teach|next lesson)\b/i);
+    if(negative){
+      // A general later opt-out supersedes an earlier request. A specific
+      // negative format does not erase a previously requested different exercise.
+      if(!narrowNegative||broadNegative){const index=steps.indexOf('quiz');if(index!==-1)steps.splice(index,1);numericRequested=false;multipleChoiceRequested=false;}
+      noQuiz=!steps.includes('quiz');
+    }else if(quiz)noQuiz=false;
     const actions=[['review',review],['lesson',lesson],['quiz',quiz]].filter(([,match])=>match);
     actions.sort((a,b)=>a[1].index-b[1].index);
     for(const [action] of actions)if(!steps.includes(action))steps.push(action);
@@ -8277,7 +9049,21 @@ function learningTurnIntent(raw){
   const afterAll=/(?:全部|所有|整组).{0,8}(?:答完|做完|完成)|(?:答完|做完|提交).{0,12}(?:批改|判分|看答案|揭晓)/.test(text);
   const perQuestion=/(?:每题|逐题).{0,15}(?:立即|答后|答完|解析|判分)|(?:答完|选完)每题/.test(text);
   const deferred=steps.includes('quiz')&&(explicitDeferred||afterAll&&!perQuestion);
-  return {steps,deferred,noQuiz:noQuiz&&!steps.includes('quiz')};
+  return {steps,deferred,...(numericRequested&&!multipleChoiceRequested?{numeric:true}:{}),noQuiz:noQuiz&&!steps.includes('quiz')};
+}
+/** Automatic mode recognizes a request to learn, not the word “learning” in a subject. */
+function studyRequest(raw){
+  if(typeof raw!=='string'||!raw||raw.length>3000)return false;
+  // Quoted instructions describe content, not the user's intended answer mode.
+  // Keep actual surrounding instruction e.g. 教我“机器学习”.
+  const text=visualIntentSubject(raw).replace(/\x60{3}[\s\S]*?\x60{3}|\x60[^\x60\n]*\x60|“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|'[^'\n]*'/g,' ');
+  const learning=learningTurnIntent(text);
+  if(/(?:不用|不必|无需|别|不要)(?:再)?(?:教我|讲课|逐步讲解|按步骤讲解)|\b(?:don't|do not)\s+(?:teach me|walk me through)\b/i.test(text))return false;
+  if(/教我|教会我|带我(?:一起)?(?:学习|学会|学懂|学一下|复习|理解|做题)|让我(?:完全|彻底|真正)?(?:学会|学懂|掌握|会做(?:题)?)|我(?:想|要|需要)(?:从零)?(?:学会|学懂|掌握|复习)|(?:我|本人)(?:完全|基本|几乎)?(?:零基础|没有基础|不懂|没学过)[，,、\s]*(?:想|希望|需要|要|请(?:你)?教我|准备)(?:从零)?(?:学|学会|学懂|理解|掌握|复习)|(?:想|希望|需要)(?:系统|完整|循序渐进)(?:地)?(?:学习|学会|学懂|掌握|理解)|(?:从入门到|零基础到)(?:会做题|能解题|掌握)|(?:从零|从头|零基础)(?:开始)?(?:学|教|讲|理解)|一步一步|一步步|逐步(?:教|讲|解释|学|推导)|分步(?:教|讲|解释|学|推导)|按步骤(?:教|讲|学|解释)|先讲.{0,10}(?:第一步|每一步|基础)|学会了再学|每一步.{0,10}(?:怎么|为什么|讲|教)|\b(?:teach me|walk me through|step.by.step|study with me|learn from scratch|prepare for (?:an?|the|my) exam|quiz me)\b/i.test(text))return true;
+  if(/(?:^|[，,。；;！!？?\n])\s*(?:(?:请|帮我|给我|我要|我想|继续|接着|一起|来|先|再)\s*)*(?:学习(?!率|方法|资料|计划|模式|算法|曲线|成本|能力|目标|效果|平台|系统|模型|器)|学一下|学会|复习(?!资料|计划|方法|总结|提纲|是什么)|考试复习|练习(?!题是什么|题怎么|册|方法)|做题|刷题|下一题|下一课|上课|批改(?:我的|我|上一|上次|答卷|题目)|考考我|自测|复练)/i.test(text))return true;
+  if(/(?:还有|最后|然后|再|先|请|帮我|给我|直接|来|安排|生成|追加|补|^)\s*(?:出(?:\d+|[一二三四五六七八九十几]+)?(?:道|组)?(?:选择|填空|计算|判断|练习)?题|(?:给我|来|做|生成|安排|追加|补|再).{0,16}(?:选择题|练习题|计算题|填空题|判断题|填空练习|计算练习|填空计算|一道题练|一组题|几道题|测验))|(?:给我|来).{0,12}(?:题练一下|题练练)|考考我|\b(?:quiz me|practice questions|give me (?:a|some) (?:quiz|exercises?|questions?))\b/i.test(text)&&!learning.noQuiz)return true;
+  if(learning.numeric&&learning.steps.includes('quiz'))return true;
+  return learning.steps.includes('review')&&/(?:批改|阅卷|判分|\b(?:grade|mark)\s+(?:my|our)\b)/i.test(text);
 }
 function recordLearningOutputs(outputs,meta){
   if(Array.isArray(meta.learningOutputs))for(const kind of meta.learningOutputs)if(kind==='review'||kind==='quiz')outputs.add(kind);
@@ -8285,50 +9071,388 @@ function recordLearningOutputs(outputs,meta){
 function learningGuidance(state){
   const {steps,deferred,noQuiz}=state.learning;
   if(noQuiz)return '本轮按用户要求省略出题和测验。讲解使用Harness正文，图解按内容需要提供。';
-  if(!deferred&&!steps.includes('review')&&!(steps.includes('lesson')&&steps.includes('quiz')))return '';
+  if(!state.learning.numeric&&!deferred&&!steps.includes('review')&&!(steps.includes('lesson')&&steps.includes('quiz')))return '';
   const phases=steps.map(step=>({review:'批改已交卷的上一组',lesson:'用Harness正文讲新知识',quiz:'给一张完整题组卡'}[step]));
   const review=steps.includes('review')?(state.learningOutputs.has('review')?'批改卡已提交，继续余下内容。':'仅在已知原题、答案键及用户已交答案时，用vie_explain提交learning {mode:"assessment",questions,answers}作为成绩卡；资料缺失时如实说明。'):'';
   let quiz='';
   if(steps.includes('quiz')){
     const delivered=state.learningOutputs.has('quiz');
-    quiz=delivered?'新题组已提交，保留其位置。':'按所需题数用一次vie_explain提交learning.questions，correct是从0开始的选项索引。';
-    if(deferred)quiz+=(delivered?'':'新测验设置mode:"assessment"，unknown为不知道选项的索引，concept填写考点，省略answers。')+'新测验交卷前，正文、图注和推荐动作均不写答案、解析或具体题目的提示。';
+    if(state.learning.numeric){quiz=delivered?'数值填写练习已提交，保留该卡，不重复出题。':'直接使用vie_explain提交独立learning.numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}，每组1–6个数值字段；答案为有限数字，绝对误差tolerance默认0。不要改成选择题，不混quiz/questions/stages/mode:"assessment"；提交前不在正文或图注显示答案和解析。';}
+    else quiz=delivered?'新题组已提交，保留其位置。':'按所需题数用一次vie_explain提交learning.questions，correct是从0开始的选项索引。';
+    if(deferred&&!state.learning.numeric)quiz+=(delivered?'':'新测验设置mode:"assessment"，unknown为不知道选项的索引，concept填写考点，省略answers。')+'新测验交卷前，正文、图注和推荐动作均不写答案、解析或具体题目的提示。';
   }
   return (state.resumeAfterTimeout||state.resumeAfterTruncation?'接着完成尚未交付的部分，保留已有内容。':'')
     +(state.readSources&&!state.visuals.size?'先读取所需资料。':'')
+    +(steps.includes('lesson')&&!state.practice?'教学用Harness原生正文先讲当前一步、公式和计算；仅必要图紧接相关段落串行提交，先解释上一图，再决定下一图。只有同一教学点必须同时联动观察的实验、不可拆分的同图组才保留article；独立练习按要求放最后，不为交替而凑图。':'')
     +'遵循用户的顺序 '+phases.join(' → ')+'。'+review+quiz;
 }
 const VIE_UI_REQUEST=/^(?:请|帮我)?画\s+|(?:用|配|画|看|带|加|给).{0,5}(?:图解|示意图|受力图|流程图|可视化|交互图|动画|滑块)|图文|可交互|可视化|示意图|动画|三维|滑块|画图|绘制|做.{0,6}(?:测验|选择题)|出.{0,12}题|练习题|\b(?:3d|animate|interactive|visuali[sz]e|draw|diagram|quiz)\b/i;
+// Policy language ("only when useful") is not itself a request to draw.
+// Remove narrowly scoped optional-visual directives before hard/explicit intent detection.
+// Keep the actual subject and any independent, explicitly requested diagram or quiz.
+const VIE_OPTIONAL_VISUAL_ACTION=String.raw`(?:(?:生成|绘制|制作|画出|画|绘|出|配|做|加|添加|插入|使用|提供|展示|给出|有)(?:一张|几张|多张|一幅|几幅|任何|额外|新的)?(?:图文并茂|图文|可视化|示意图|受力图|流程图|图解|图表|图形|图片|图像|交互图|动画|图)|图文并茂|图文交替|图文穿插|图文|可视化)`;
+const VIE_OPTIONAL_VISUAL_PATTERNS=[
+  new RegExp('(?:不是|不要|别|不能|不必|无需|避免)\\s*为了\\s*'+VIE_OPTIONAL_VISUAL_ACTION+'\\s*(?:而|就|去|再)?\\s*(?:'+VIE_OPTIONAL_VISUAL_ACTION+'|生成|绘制|出图|做图)','gi'),
+  new RegExp('(?:不要|别|避免|不用|不必|无需|没必要|不需要)\\s*(?:强行|强制|硬|一味|盲目|每(?:句话|段|部分|个问题)都|所有(?:内容|问题)都|为了凑数(?:而)?)\\s*(?:去)?'+VIE_OPTIONAL_VISUAL_ACTION,'gi'),
+  new RegExp('(?:不是|不必|无需|不需要)\\s*(?:每(?:句话|段|部分|个问题)都|所有(?:内容|问题)都)\\s*(?:要|必须)?\\s*'+VIE_OPTIONAL_VISUAL_ACTION,'gi'),
+  new RegExp('(?:如果|若|要是|只有(?:在)?|只在|仅在|仅当|当)\\s*(?:确实需要|确有必要|有必要|有需要|有助于理解|能帮助理解|有帮助|需要)(?:的)?(?:时候|情况下|时|的话)?[\\s，,]*(?:才|再|就|可以|可)?\\s*'+VIE_OPTIONAL_VISUAL_ACTION,'gi'),
+  new RegExp('(?:确实需要|确有必要|有必要|有需要|需要|必要|有助于理解|能帮助理解|有帮助)(?:的时候|时候|时|的话|的情况下|情况下)?[\\s，,]*(?:才|再|就|则|可以|可)\\s*'+VIE_OPTIONAL_VISUAL_ACTION,'gi'),
+  new RegExp('(?:必要时|需要时|需要的时候|有必要时|有必要的时候|有助于理解时|有帮助时|按需|酌情|视情况|看情况|根据(?:需要|内容))\\s*'+VIE_OPTIONAL_VISUAL_ACTION,'gi'),
+  new RegExp('(?:如果|若|要是)?\\s*(?:没有必要|没必要|无必要|不需要|没有帮助|没帮助)(?:时|的话|的情况下)?[\\s，,]*(?:就|则)?\\s*(?:不要|别|不用|不必|无需)\\s*'+VIE_OPTIONAL_VISUAL_ACTION,'gi'),
+  new RegExp('(?:能|能够|可以)\\s*(?:用)?(?:文字|正文|公式|表格|代码)(?:就|已经)?(?:讲清楚|说清楚|说明清楚|表达清楚|解释清楚|讲清|说清|说明|表达|解释)[\\s，,]*(?:就|则)\\s*(?:不要|别|不用|不必|无需)\\s*'+VIE_OPTIONAL_VISUAL_ACTION,'gi'),
+  /(?:不|不用|不必|无需|不需要|不要|别)画图(?:也可以|也行|也没关系)/gi,
+  /(?:do not|don't|avoid|never)\s+(?:force|shoehorn|unnecessarily add)\s+(?:(?:a|an|the)\s+)?(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?)/gi,
+  /(?:do not|don't|avoid|never)\s+(?:draw|generate|create|make|add|use|show)(?:\s+(?:a|an|the|extra|unnecessary|more|some|any))?\s*(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?)?\s+(?:just\s+)?for\s+(?:the\s+)?sake\s+of\s+(?:drawing|generating|creating|making|adding|using)(?:\s+(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?))?/gi,
+  /(?:only\s+)?(?:draw|generate|make|create|add|use|show)\s+(?:(?:a|an|the|some|extra)\s+)?(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?)\s+(?:only\s+)?(?:if|when|where)\s+(?:(?:it|they)\s+(?:is|are)\s+)?(?:necessary|needed|useful|helpful|appropriate|relevant|it helps|they help)(?:\s+(?:to understand|understanding|the explanation))?/gi,
+  /(?:if|when|where)\s+(?:necessary|needed|useful|helpful|appropriate|relevant),?\s*(?:draw|generate|make|create|add|use|show)\s+(?:(?:a|an|the|some|extra)\s+)?(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?)/gi,
+  /(?:do not|don't|no need to|avoid)\s+(?:draw|generate|make|create|add|use|show)\s+(?:(?:a|an|the|some|extra|any)\s+)?(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?)\s+unless\s+(?:(?:it|they)\s+(?:is|are)\s+)?(?:necessary|needed|useful|helpful|appropriate|relevant)/gi,
+];
+function visualRequestLanguage(raw){
+  let cleaned=String(raw),optional=false;
+  const omit=()=>{optional=true;return ' ';};
+  // "不要为了生成而生成" is a visual preference only when the turn
+  // actually mentions visuals; in ordinary generation tasks it is not.
+  if(/图文|画图|配图|绘图|图表|可视化|diagrams?|visuals?|charts?/i.test(cleaned))
+    cleaned=cleaned.replace(/(?:不是|不要|别|避免|不能)\s*为了\s*(?:生成|绘制|配图|出图)\s*(?:而|就|去|再)?\s*(?:生成|绘制|配图|出图)/gi,omit);
+  for(const pattern of VIE_OPTIONAL_VISUAL_PATTERNS)cleaned=cleaned.replace(pattern,omit);
+  if(!optional)return {body:cleaned,signals:cleaned,optional};
+  const body=cleaned.replace(/^[\s,，;；。.!！?？:：]+|[\s,，;；。.!！?？:：]+$/g,'').trim();
+  // A broad style preference under the optional constraint does not mandate a
+  // graphic. Strong segmented/count requests remain untouched.
+  const signals=optional?body.replace(/(?:合理(?:地|的)?|按需|适当)(?:生成|使用|安排|提供|加入|添加)?\s*图文(?:并茂)?/g,' ').replace(/(?:图文并茂|图文结合)(?:地|的)?/g,' ').replace(/\b(?:with|using)\s+visuals?\s+and\s+text\b/gi,' '):body;
+  return {body,signals:signals.replace(/^[\s,，;；。.!！?？:：]+|[\s,，;；。.!！?？:：]+$/g,'').trim(),optional};
+}
 const VIE_BRIEF_REQUEST=/一句话|只(?:要|说|给)(?:答案|结论)|仅(?:给|答)(?:答案|结论)|in one sentence|just (?:the )?(?:answer|definition)/i;
-const VIE_PARAMETER_FOLLOWUP=/^(?:那|那么|如果|要是|假如)?\s*(?:再|现在)?\s*(?:把.{1,12}?)?(?:调|改|换|切到|调到|增加到|降低到)(?:成|为|到|至)?\s*[+-]?\d+(?:\.\d+)?\s*(?:[%％]|rpm|mA|mm|MHz|kHz|Hz|V|A|ms|s|度|°|秒)?\s*(?:呢|会怎样|会怎么样|怎么样|如何|会怎么变|怎么变|有什么变化)?[？?。！!]?$/i;
+const VIE_TEXT_ONLY=/只(?:要|用|需)?(?:纯)?文字|纯文字|不要(?:任何)?(?:图|画图|可视化)|(?:不需要|不用|不必|无需|别)(?:任何)?(?:画图|配图|绘图|图表|可视化)|不画图|不(?:用|使用)VIE|text[ -]only|no visual|\b(?:no|without)\s+(?:charts?|diagrams?|figures?|illustrations?|graphics?)\b|\b(?:do not|don't|never|no need to)\s+(?:draw|make|create|generate|add|use|show)\s+(?:(?:any|a|an|the)\s+)?(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?)\b/i;
+// Output restrictions apply to the answer, not examples quoted in the question.
+// A table requested for one part does not forbid a separately requested figure.
+function plainOutputFormat(text){
+  const outer=String(text).replace(/```[\s\S]*?```|`[^`\n]*`|“[^”\n]*”|「[^」\n]*」|"[^"\n]*"/g,' ')
+    .replace(/(?:不是|并非)(?:说|让你)?(?:不画图|不要画图|不能画图|不用画图|不需要插图)/g,'画图')
+    .replace(/不要(?:图例|图注|图标|图中的(?:标签|箭头))/g,' ');
+  if(VIE_TEXT_ONLY.test(outer))return true;
+  const onlyTable=/(?:只|仅)(?:需(?:要)?|要|给(?:出)?|列(?:出)?|用|提供|输出|返回|保留|显示|以)?(?:用|给(?:出)?|输出)?(?:一(?:个|张|份))?(?:原生|普通|纯|Markdown\s*)?表格|(?:只|仅)以(?:一个|一张)?表格(?:形式)?(?:回答|比较|对比|呈现)|\b(?:table[ -]only|(?:only|just)\s+(?:as\s+)?(?:a|one|the)\s+(?:markdown\s+)?table|(?:as\s+)?a\s+(?:markdown\s+)?table\s+only)\b/i;
+  const noArt=/(?:禁止|不要|不需要|无需|不用|不必|别)(?:给我)?(?:任何|再|额外|另外)?(?:添加|提供|附上|附加|生成|绘制|使用)?(?:任何)?(?:插图|配图|图片|图像|示意图)(?=$|[\s，,。.;；:：!?！？])/g;
+  const remaining=outer.replace(noArt,' ');
+  if(remaining===outer&&!onlyTable.test(outer))return false;
+  // These are independent *positive* drawing clauses, not subjects like “compare diagrams”.
+  const separateVisual=/(?:^|[\s，,。；;:：]|\b|另外|然后|再|同时|并且|并|还要|也要)(?:请|再|另|也|还|顺便)?(?:画出|绘制|画|配|加入|展示|添加)(?:一[张幅个]|个|张|幅|一个)?(?:简(?:单|易)的?)?(?:[\p{L}\p{N}]{0,9}(?:图|曲线)|动[画图]|滑块)|\b(?:draw|plot|animate)\s+(?:a|an|the|another)\b/iu;
+  const pairedFormat=/(?:表格|table)\s*(?:和|及|以及|与|加上|搭配|配合|、|and|plus)\s*(?:图解|图表|示意图|插图|图片|图形|图像|图(?!片格式)|(?:a\s+)?(?:chart|diagram|visual))/i;
+  return !separateVisual.test(remaining)&&!(remaining===outer&&pairedFormat.test(remaining));
+}
+// Infer an experiment from an actual adjust-and-observe request rather than subject names.
+function parameterObservation(text){
+  return /(?:调节|调整|改变|调|滑动)[\p{L}\p{N}_µμΩθφ°%％./·+\-]{1,14}[，, ]*(?:再|然后)?(?:看(?:看)?|观察|对比)[\p{L}\p{N}_µμΩθφ]{1,18}/u.test(text)
+    && /(?:\d\s*(?:[a-zA-ZµμΩ℃°%％]|毫|厘|千|微|纳|秒|米|度|伏|安|赫|牛|瓦|步|转|齿)|实验|演示|模拟|变化|怎么变|如何变|随之|实时|可调|参数|联动)/.test(text);
+}
+// A low-cost opportunity hint, not a claim that a topic is numerically modelable.
+// The model chooses the actual variable/state, using verified facts or stated
+// illustrative assumptions. Never make a valid static answer into a failure.
+function interactionOpportunity(raw,intent,study,learning){
+  if(!intent?.active||intent.readSources||intent.reason==='continuation'||intent.reason==='visual-repair'||!raw||raw.length>3000)return '';
+  if(learning.steps.length&&!learning.steps.includes('lesson'))return '';
+  const text=visualIntentSubject(visualRequestLanguage(raw).signals);
+  if(/(?:不要|不用|无需|无须|不必|不需要|别)\s*(?:(?:任何|再|额外|添加|加|生成|使用|进行|做|制作|提供)\s*){0,4}(?:交互|互动|滑块|控件)|(?:只|仅)(?:用|需要|给|要|显示)?(?:一张|一幅)?静态(?:图|示意)|\b(?:no|without|don't|do not|no need to)\s+(?:(?:any|extra|add|use|create|include|an?|more)\s+){0,4}(?:interaction|interactive controls?|controls?|sliders?)\b|\bstatic\s+(?:only|diagram only)\b/i.test(text))return '';
+  if(parameterObservation(text)||/(?:可交互|交互式|交互图|互动式|互动图|互动实验|滑块|能(?:调节|改变|切换)|允许(?:调整|切换)|\binteractive\b|\bslider\b)/i.test(text))return 'requested';
+  if(['definition','comparison'].includes(intent.presentation))return '';
+  if(intent.presentation==='experiment'||intent.presentation==='explanation'&&/(?:解释|讲解|讲讲|说明|why|how|explain|describe)/i.test(text)||study&&studyRequest(raw)||/(?:工作|运行|基本|物理|数学)?原理|机制|过程|状态变化|为什么|怎么工作|如何运作|\b(?:mechanism|process|how (?:does|works?))\b/i.test(text))return 'candidate';
+  return '';
+}
+// Decide the reading layout, not the subject or formula. No additional model call.
+// Explicit tool/template choice from the user's request, not a topic matcher.
+function explicitStudyShortcut(raw){
+  const names=[...String(raw).matchAll(/(?:^|[，,。.;；!！?\n])\s*(?:请|帮我|麻烦|我要|我想|please\s+)?\s*(?:使用|调用|选择|采用|用|use|choose)\s*[\x60"']?([a-z][a-z0-9_.-]*)/gi)].map(m=>m[1]);
+  return names.some(name=>name==='vie_auto'||typeof TEMPLATE_IDS!=='undefined'&&TEMPLATE_IDS.includes(name));
+}
+function studyShortcutRequested(raw,intent,study,learning){
+  return interactionOpportunity(raw,intent,study,learning)==='requested'||explicitStudyShortcut(raw);
+}
+function hideStudyShortcut(s){return !!(s?.active&&s.study&&!s.shortcutRequested);}
+
+function interactionOpportunityGuidance(kind){
+  if(!kind)return '';
+  return (kind==='requested'?'用户明确请求可操作的交互。':'本轮先判断是否存在可观察的微实验：')+'当前教学点确有可靠的可改变参数、条件或步骤并能揭示该点的关系时，再做小型真实交互，让输入/选择实际改变图形、状态或同源读数；在紧随图的文字里让读者试两个值/状态，说明观察到的差异及其原因。优先原生chart/controls、合适的原生状态/步骤或已有声明式能力，避免大SVG重复静态内容；没有可靠的动态关系，用静态图或正常正文即可。示意数据明确假设，不编造精确边界、实验值或方程。同一教学点的一个实验只做一次有效交互；后续独立教学点可用静态图或原生正文，不因共享输入提前合并，不额外搜索、不强塞控件、不重复图。';
+}
+// Respect long pasted source without running the ordinary intent parser over the entire document.
+// Only outer directive lines qualify; a quoted "text only" buried in source isn't a request.
+function longVisualConstraint(raw){
+  const lines=[...raw.slice(0,512).split(/\n/).slice(0,2),...raw.slice(-512).split(/\n/).slice(-2)];
+  return lines.some(line=>/^\s*(?:请|这次|本次|要求[:：]|回答时|回复时|please\s+)?\s*(?:只(?:要|用|需)?(?:纯)?文字|纯文字(?:回答|回复)|不要(?:画图|任何图|可视化)|(?:不需要|不用|不必|无需|别)(?:任何)?(?:画图|配图|绘图|图表|可视化)|不画图|不(?:用|使用)VIE|text[ -]only\b|no visual\b)/i.test(visualRequestLanguage(line).signals));
+}
+const VIE_PARAM_NUMBER=String.raw`(?:[+-]?(?:\d+(?:[.．]\d+)?(?:\s*\/\s*\d+)?|[零〇一二两三四五六七八九十百千万点]{1,10}(?:分之[零〇一二两三四五六七八九十百千万点]{1,10})?)|一半)`;
+const VIE_PARAMETER_FOLLOWUP=new RegExp(String.raw`^(?:那(?:么)?|如果|要是|假如)?\s*(?:再|现在)?\s*(?:(?:回到|沿用|还是用)(?:刚才|之前)?(?:那张|上张|上)图[，,：:\s]*)?(?:把|将)?([\p{L}\p{N}_ -]{0,24}?)(?:调|改|设|换|切到|增加到|降低到)(?:成|为|到|至)?\s*`+VIE_PARAM_NUMBER+String.raw`\s*(?:[%％]|rpm|mA|mm|MHz|kHz|Hz|V|A|ms|s|度|°|秒)?\s*(?:呢|会怎样|会怎么样|怎么样|如何|会怎么变|怎么变|有什么变化)?[？?。！!]?$`,'iu');
+const VIE_READER_REQUEST=/图\s*(?:[→、/—-]\s*)?文\s*(?:[→、/—-]\s*)?图|图文(?:并茂|交替|穿插)|图.{0,6}(?:文字|正文|讲解).{0,8}(?:再|下一|然后|→|、).{0,5}图|(?:[两二三四234][张幅个]|多张)(?:独立)?(?:示意)?图|每(?:一)?(?:张)?图.{0,10}(?:解释|讲解|正文)|interleav|alternat\w*\s+(?:text|chart|figure)/i;
+function groupedVisualReading(text){return VIE_GROUP_REQUEST.test(text.replace(/(?:不要|不用|别|不必|避免|不要再)\s*(?:把.{0,8})?(?:并排|并列|放在一起|集中显示|排成图库)/g,''));}
+const VIE_GROUP_REQUEST=/并排|并列|同一(?:张)?图|放在一起|先(?:显示|列出|给出|给)?(?:所有|全部)(?:图|画面)|图库|side.by.side|gallery/i;
+// Explicit user presentation choice, not a subject-specific shortcut; ordinary study stays in flow.
+function explicitStudyPlacement(text){
+  const choices=new Set();
+  for(const clause of text.split(/[。；;，,\n!?！？.]+/)){
+    const m=clause.trim().match(/^(?:请|麻烦|帮我)?\s*(?:把|将)(?:一张|这张|该|所有|全部)?(?:图|插图|图表|示意图|图解)(?:都)?(?:放|摆|安排)(?:在|到)(?:回答|正文|文章)?(?:的)?(开头|最前面|前面|文首|末尾|结尾|最后|文末)$/);
+    if(m)choices.add(/开头|前面|文首/.test(m[1])?'start':'tail');
+    const en=clause.trim().match(/^(?:please\s+)?(?:put|place|show)\s+(?:the\s+)?(?:diagram|chart|figure|visual|illustration)\s+(?:at\s+the\s+)(start|beginning|end)$/i);
+    if(en)choices.add(en[1].toLowerCase()==='end'?'tail':'start');
+  }
+  return choices.size===1?[...choices][0]:undefined;
+}
+function isUsefulNativeProse(text){
+  // Observe only public assistant text. Status text, a bare figure label or a repeated title is not a bridge.
+  const t=String(text??'').trim().slice(0,1600);if(!/[\p{L}\p{N}]/u.test(t))return false;
+  return !/^(?:如图|见(?:上|下)?图|图[一二三四1-4]|接下来(?:看)?(?:第?[一二三四1-4])?(?:张)?图|下面(?:这张)?图|图解已加入回答|figure\s*\d+)[：:。.!！\s]*$/i.test(t);
+}
+function flowOrderRecord(s,event){
+  const data=event.data;if(event.type!=='assistant/message'||!s.flow||data?.turn!==s.turn)return;
+  let bridge=s.flow.bridge,earlier=false;
+  // Settled assistant content is authoritative. Keep flags and ids, never model prose/reasoning.
+  for(const b of data.message?.content??[]){
+    if(b.type==='text'){if(isUsefulNativeProse(b.text))bridge=true;continue;}
+    if(b.type!=='tool-call'||!VIE_FAST_TOOLS.has(b.name)||!b.id)continue;
+    let args=b.arguments;
+    if(typeof args==='string')try{args=JSON.parse(args);}catch{args=null;}
+    if(args?.changes!==undefined||args?.placement&&args.placement!=='flow')continue;
+    s.flow.calls.set(String(b.id),{bridge,earlier});earlier=true;bridge=false;
+    while(s.flow.calls.size>32)s.flow.calls.delete(s.flow.calls.keys().next().value);
+  }
+  s.flow.bridge=bridge;
+}
+function rememberVisualAnchor(s,exec,meta){
+  if(!s.anchor||!Number.isSafeInteger(s.turn))return;
+  const doc=exec.arguments?.document,id=meta.visualId??meta.anchorCallId??exec.callId;
+  if(!id)return;
+  if(s.anchor.turn!==s.turn){s.anchor={turn:s.turn,labels:new Map()};}
+  const labels=[meta.title,doc?.title,...(Array.isArray(doc?.controls)?doc.controls.slice(0,8).map(c=>c?.label):[])];
+  if(Array.isArray(doc?.blocks))for(const b of doc.blocks.slice(0,12)){
+    if(b?.title)labels.push(b.title);
+    if(Array.isArray(b?.controls))for(const c of b.controls.slice(0,8))labels.push(c?.label);
+  }
+  s.anchor.labels.set(String(id),labels.filter(x=>typeof x==='string').slice(0,36).map(x=>x.replace(/\s+/g,'').slice(0,80).toLowerCase()));
+  while(s.anchor.labels.size>4)s.anchor.labels.delete(s.anchor.labels.keys().next().value);
+}
+function previousVisualParameter(previous,raw,turn){
+  if(!previous||raw.length>140||!Number.isSafeInteger(turn))return false;
+  const m=VIE_PARAMETER_FOLLOWUP.exec(raw);if(!m)return false;
+  const anchor=previous.anchor,age=turn-(anchor?.turn??NaN);if(!(age===1||age===2))return false;
+  const key=m[1].replace(/\s+/g,'').toLowerCase(),sets=[...anchor.labels.values()];
+  if(key&&sets.filter(labels=>labels.some(x=>x.includes(key))).length===1)return true;
+  if(sets.length!==1||key&&sets[0].length)return false;
+  return age===1||/回到|沿用|还是用/.test(raw)||age===2&&previous.neutralGap===true;
+}
+const VIE_SIMPLE_FACT=/(?:^[^,，;；。！？!?\r\n]{1,70}(?:\u5168\u79f0|\u7f29\u5199|\u82f1\u6587\u540d|\u4e2d\u6587\u540d|\u8bfb\u97f3|\u62fc\u5199|\u5355\u4f4d)(?:\u662f\u4ec0\u4e48|\u662f\u54ea\u4e2a|\u600e\u4e48\u5199|\u600e\u4e48\u8bfb|\u662f\u591a\u5c11)?[\u5417\u5462?\uff1f.\u3002\s]*$|^what does .{1,60} stand for[?.\s]*$|^what is (?:the )?(?:full name|abbreviation|unit|spelling) of .{1,60}[?.\s]*$)/i;
 function plainVisualTurn(state){return state?.reason==='text-only'||state?.reason==='brief-response';}
-function visualIntent(message){
+// Fast visual answers carry the complete native tool contract already. The
+// generic skill loader also publishes unrelated skills; exposing it by default
+// encourages model calls that this route cannot admit.
+function explicitVisualSkill(raw){
+  const text=String(raw).replace(/(?:不要|不用|无需|不必|别|do not|don't|without|no need to)\s*(?:再|先)?(?:加载|使用|调用|读取|load|use|read)\s*[^,，。;；\n]*/gi,' ');
+  const named=/(?:使用|加载|调用|读取|参考|遵循|按照|use|load|read|follow)\s*.{0,65}(?:\bskill\b|技能)/i.test(text)||/(?:\bskill\b|技能)\s*[:：]?\s*[\p{L}\p{N}_-]+/iu.test(text);
+  if(!named)return '';
+  return /\bdsh[-_]vie\b/i.test(text)?'vie':'external';
+}
+// A default end-of-lesson check is a different contract from an explicitly requested quiz:
+// it cannot enlarge tool or model budgets, bypass flow ordering, or convert a direct answer into a lesson.
+function isStudyExitLesson(raw,intent,learning){
+  if(!intent.active||plainVisualTurn(intent)||intent.keepEffort||!raw||raw.length>3000||learning.noQuiz||learning.steps.some(x=>x==='quiz'||x==='review'))return false;
+  const text=visualIntentSubject(raw).replace(/`{3}[\s\S]*?`{3}|`[^`\n]*`|“[^”\n]*”|「[^」\n]*」|"[^"\n]*"/g,' ').trim();
+  if(/(?:只(?:要|需(?:要)?|用|给|说|想知道)(?:给我|给|用|说|解释|告诉我|回答)?(?:一个|一条|简单的?|最终的?|考试的?)?(?:答案|结论|结果|定义|公式|数值|文字)|直接(?:给我|给|说|解答|回答)|给我.{0,3}标准答案|标准答案|简短回答|一句话|不要展开|\b(?:just (?:the )?answer|answer only|no (?:practice|exercises?|test)|briefly|one sentence)\b)/i.test(text))return false;
+  if(/(?:这个(?!知识点|主题|概念|原理|课程|章节)|这条|这一|那一|那条|那个(?!知识点|主题|概念|原理|课程|章节)|此处|刚才|上面|你说的|这儿|上一步|这道题[，,。！？?\s]*$)|\b(?:that step|this line|that formula|your last)\b/i.test(text)&&!/(?:这类|这种)题|整(?:个|节|堂|章)|系统(?:讲|教)|从零/.test(text))return false;
+  return learning.steps.includes('lesson')||studyRequest(text)||/(?:怎么|如何)(?:学会|做|解)(?:这类|这种|这道类型的)题|(?:这类|这种)题(?:型)?(?:怎么|如何)(?:做|解)/.test(text);
+}
+const VIE_EXIT_GUIDE='完整教学用原生正文讲透，相关图就地出现并读图。讲完后用一次 vie_explain 放一张独立随堂练习卡（卡前仅一句引导，勿再写同名练习标题）：用刚教的原理换条件，1题或1组紧连的1–2小问；能计算用 learning.numeric（带单位和合理误差），判断或选择用 learning.questions＋mode:"assessment"（correct 从0开始，不预填 answers，可设“不知道”选项及 unknown 索引）。可提交、交后按题反馈原因；提交前正文、题干、图注不泄露答案，也不把已解例题原样再问。不必邀请用户先索题，不强加另一张概念图。';
+function validStudyExit(s,args){
+  if(!independentLearningQuiz(s,args))return false;
+  const [b]=learningQuizBlocks(args);return !!b.numeric||b.mode==='assessment'&&Array.isArray(b.questions)&&b.questions.length>=1&&b.questions.length<=2;
+}
+function pendingLearningQuiz(s){return (s.studyExitCheck||s.learning.steps.includes("quiz"))&&!s.learningOutputs.has("quiz");}
+// Question containment is a permission/opt-out check; independent exit cards
+// additionally constrain placement and composition.
+function learningQuestionBlocks(args){
+  if(!args||args.changes)return [];
+  let document=args.document;if(!document&&typeof args.spec==="string"&&args.spec.length<=245760)try{document=JSON.parse(args.spec);}catch{}
+  return Array.isArray(document?.blocks)?document.blocks.filter(b=>b?.type==="learning"&&b.answers===undefined&&(b.numeric||b.questions||b.quiz)):[];
+}
+function learningQuizBlocks(args){
+  if(!args||args.changes)return [];
+  let document=args.document;if(!document&&typeof args.spec==="string"&&args.spec.length<=245760)try{document=JSON.parse(args.spec);}catch{}
+  return Array.isArray(document?.blocks)?document.blocks.filter(b=>b?.type==="learning"&&b.answers===undefined&&(b.numeric||b.questions||b.quiz&&!b.stages?.length)):[];
+}
+function independentLearningQuiz(s,args){
+  const blocks=learningQuizBlocks(args);if(blocks.length!==1)return false;let document=args.document;if(!document)try{document=JSON.parse(args.spec);}catch{return false;}
+  return document.blocks.length===1&&(!s.learning.numeric||!!blocks[0].numeric)&&!blocks[0].stages?.length;
+}
+function quizCompletionOnly(s){return (s.exitOffered||s.flow?.article&&s.rendered)&&!s.runtimeErrors?.length&&pendingLearningQuiz(s)&&(!s.learning.steps.includes("review")||s.learningOutputs.has("review"));}
+// Detect only meaningful, explicit relationships in the model's PUBLIC answer.
+// No reasoning, tool payload, inferred measurements, device vocabulary or guessed values.
+function researchVisualCandidate(answer){return !!researchRelationship(answer);}
+function researchRelationship(answer){
+  if(typeof answer!=='string'||answer.length<240||answer.length>18000)return false;
+  // Do not treat sample code or links inside fenced code as evidence.
+  answer=answer.replace(/^ {0,3}(```|~~~)[^\n]*[\s\S]*?(?:^ {0,3}\1[^\n]*|$(?![\s\S]))/gm,'');
+  // Parse explicit source fields as trimmed values, never through a lookahead that can backtrack whitespace.
+  // Inline code may contain examples or commands. Preserve simple names, one numeric
+  // value/pair and explicit links, never a multi-relationship program-like snippet.
+  const inlineScalar='[+−-]?\\d+(?:\\.\\d+)?\\s*(?:%|℃|°C|°|[A-Za-z]{1,10}|个|组|路|倍|秒|分钟|小时|米|吨|千克|毫米|千瓦|元)?';
+  const inlineMeasurement=new RegExp('^'+inlineScalar+'(?:\\s*(?:→|⇒|➜|⟶|->|到|至|\\bto\\b)\\s*'+inlineScalar+')?$','i');
+  answer=answer.replace(/\x60([^\x60\n]+)\x60/g,(_span,value)=>{const v=value.trim();return (/^[A-Za-z][A-Za-z0-9_-]{0,30}$/.test(v)||inlineMeasurement.test(v)||/^https?:\/\/[^\s<>()]+$/i.test(v))?v:'';});
+  const declarations=answer.split(/\r?\n/).map(line=>line.replace(/[*_\x60]/g,'')).flatMap(line=>[...line.matchAll(/(?:来源|出处|\bsource)\s*[：:]\s*([^。；;\n]*)/gi)].map(m=>m[1].trim()));
+  const namedSource=value=>{
+    const name=value.trim().replace(/^[-–—：:]+|[。.,;；，]+$/g,'').trim();
+    if(!name||/^(?:未知|暂无|没有|无来源|无可靠来源|无证据|无数据|未给|未提供|未核实|未验证|未证实|尚未核实|无法核实|无法验证|不能确认|不明确|不详|缺失|无$)/i.test(name)||/^(?:unknown|none|null|n\/?a|not available|unverified|not verified|unspecified|no source|no reliable source|no evidence|not provided|not found|unavailable)(?:$|\b|[.,;])/i.test(name))return false;
+    return /https?:\/\/[^\s<>()]+/i.test(name)||name.length>=3&&/[\p{L}]/u.test(name);
+  };
+  if(declarations.length?!declarations.some(namedSource):!/(?:https?:\/\/[^\s<>()]+|\[\d{1,3}\]|(?:根据|据|见).{0,12}(?:官方|文档|报告|公告)|\b(?:according to|official documentation|official report)\b)/i.test(answer))return false;
+  const cleaned=answer.replace(/\[([^\]\n]*)\]\(https?:[^)]+\)/gi,'$1').replace(/https?:\/\/[^\s)]+/gi,'').replace(/[*_`]/g,'');
+  const lines=cleaned.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const uncertain=/(?:未核实|未验证|未证实|未经验证|未经核实|猜测|假设|仅供示例|仅示例|仅为示意|示意而非|无证据|估算|估计|预估|推测|\b(?:hypothetical|unverified|unconfirmed|estimated|estimate|illustrative|assumptions?|example only|only an example|not measured|not verified|not being compared|quoted term list|term list only)\b|仅术语|并非比较|不是在比较)/i;
+  const nonmetric=/(?:版本|日期|编号|序列号|设备\s*id|\b(?:version|date|serial|device id)\b)/i;
+  const ignored=line=>uncertain.test(line)||nonmetric.test(line);
+  const price=/(?:价格|售价|预算|价钱|成本|\b(?:price|cost|budget)\b)/i;
+  const priceTrend=/(?:价格趋势|价格走势|走势|趋势|变化|前后|同比|环比|历史|旧价|新价|\b(?:trend|historical|change|before|after)\b)/i;
+  const stateHeader=/(?:状态|支持情况|兼容性|是否可用|status|support|availability)/i;
+  const currency=/^(?:元|JPY|USD|CNY|RMB|EUR|GBP|KRW|HKD|AUD|CAD|CHF|INR)$/i;
+  const cells=line=>line.replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
+  // All scans see the same table metadata. Static retail tables must not
+  // slip through numeric-arrow scanning before the comparison table check.
+  const tables=[],tableAt=new Map();
+  for(let i=0;i<lines.length-2;i++){
+    if(!lines[i].startsWith('|')||!lines[i+1].startsWith('|'))continue;
+    const head=cells(lines[i]),divider=cells(lines[i+1]);
+    if(head.length<2||divider.length!==head.length||!divider.every(x=>/^:?-{3,}:?$/.test(x)))continue;
+    const rows=[];let j=i+2;
+    for(;j<lines.length&&lines[j].startsWith('|');j++){const row=cells(lines[j]);if(row.length!==head.length)break;rows.push({row,index:j});}
+    const pricing=head.some(h=>price.test(h)),trend=head.some(h=>priceTrend.test(h))||pricing&&head.some(h=>/^(?:日期|时间|月份|年份|季度|周|月|年|day|date|month|time|year|quarter|week)$/i.test(h.trim())),uncertainHead=head.some(h=>uncertain.test(h));
+    const table={head,rows,pricing,trend,uncertainHead};
+    tables.push(table);for(let k=i;k<j;k++)tableAt.set(k,table);
+    i=j-1;
+  }
+  // An explicit example/estimate-only section cannot become an evidence trigger.
+  // Reset at a new heading, without discarding verified sections elsewhere.
+  let uncertainSection=false;
+  const unusable=new Set();
+  for(const [i,line] of lines.entries()){
+    if(/^#{1,6}\s/.test(line))uncertainSection=uncertain.test(line);
+    if(/^(?:仅供示例|仅为示例|仅作示意|以下.{0,12}(?:均为估计|均为假设|仅为示例)|this is an example only|only an example|illustrative example|estimated values only)(?:\b|(?=[：:\s。]|$))/i.test(line))uncertainSection=true;
+    if(uncertainSection||ignored(line))unusable.add(i);
+  }
+  const quantities=(line,allowCurrency=false)=>[...line.matchAll(/(?<![\w.])(-?\d+(?:\.\d+)?)\s*(%|℃|°C|°|[A-Za-z]{1,10}\b|个|组|路|倍|秒|分钟|小时|米|吨|千克|毫米|千瓦|元)/g)].filter(m=>currency.test(m[2])?allowCurrency:(/^[A-Z][A-Z0-9]{0,9}$/.test(m[2])||/^(?:%|℃|°C|°|个|组|路|倍|秒|分钟|小时|米|吨|千克|毫米|千瓦|ms|s|h|min|mm|cm|km|m|g|kg|Hz|kHz|MHz|GHz|kW|MW|kWh|mA|mV|fps|rpm|kB|MB|GB|TB)$/i.test(m[2]))).map(m=>[Number(m[1]),currency.test(m[2])?m[2].toUpperCase():m[2]]);
+  // Only count adjacent pairs. A shared unit can appear at either end, and
+  // several unrelated measurements may occur within a single table cell.
+  const scalar='([+−-]?\\d+(?:\\.\\d+)?)\\s*(%|℃|°C|°|[a-zA-Z]{1,10}\\b|个|组|路|倍|秒|分钟|小时|米|吨|千克|毫米|千瓦|元)?';
+  const pair=new RegExp('(?<![\\w./])(?<!/\\s)'+scalar+'\\s*(?:→|⇒|➜|⟶|->|到|至|\\bto\\b)\\s*'+scalar+'(?![\\w/]|\\.\\d)','gi');
+  const changes=new Map();
+  for(const [index,line] of lines.entries()){
+    const table=tableAt.get(index),allowCurrency=table?table.trend:priceTrend.test(line);
+    if(unusable.has(index)||table?.uncertainHead||table?.pricing&&!table.trend||price.test(line)&&!allowCurrency)continue;
+    for(const m of line.matchAll(pair)){
+      const [,a,left,b,right]=m;
+      if(!right&&/^\s*\//.test(line.slice(m.index+m[0].length)))continue;
+      const unit=left||right;
+      if(!unit||left&&right&&left!==right||!quantities('0 '+unit,allowCurrency).length)continue;
+      const from=Number(a.replace('−','-')),to=Number(b.replace('−','-'));
+      if(Number.isFinite(from)&&Number.isFinite(to)&&from!==to){const key=currency.test(unit)?unit.toUpperCase():unit,group=changes.get(key)??new Set();group.add(JSON.stringify([from,to]));changes.set(key,group);}
+    }
+  }
+  if([...changes.values()].some(group=>group.size>=2))return 'changes';
+  // Require both sides of a spatial contrast plus a concrete geometric
+  // relationship, or an explicit state path with branching or feedback.
+  const relations=lines.filter((l,i)=>!unusable.has(i)&&(!tableAt.get(i)?.pricing||tableAt.get(i)?.trend)).join('\n');
+  if(/(?:一维|单轴|单方向|one.dimension|\b1d\b)/i.test(relations)&&/(?:二维|双轴|两个方向|two.dimension|\b2d\b)/i.test(relations)&&/(?:行.{0,14}列|列.{0,14}行|主轴|交叉轴|水平.{0,12}垂直|row.{0,16}column|main axis|cross axis)/i.test(relations))return 'structure';
+  if(/(?:分支|回路|反馈环|循环|状态转移|状态迁移|分叉|\b(?:cycle|branches|feedback loop|state transitions?)\b)/i.test(relations)&&/(?:→|->|⇒|转入|转到|返回|回到|leads to|returns to).{1,70}(?:→|->|⇒|转入|转到|回到|返回|leads to|returns to)/i.test(relations))return 'flow';
+  for(const [index,line] of lines.entries()){
+    const table=tableAt.get(index);
+    if(line.length>600||unusable.has(index)||table?.uncertainHead||table?.pricing&&!table.trend||price.test(line)&&!priceTrend.test(line)||!/(?:实测|提升|下降|变化|前后|同比|增幅|decreas|increas|improvement|measured)/i.test(line)||((line.match(/[、，,；;/]/g)||[]).length<2))continue;
+    const percent=quantities(line).filter(x=>x[1]==='%');if(percent.length>=3&&new Set(percent.map(x=>x[0])).size>=3)return 'comparison';
+  }
+  for(const table of tables){
+    const {head,pricing,trend,uncertainHead}=table;
+    if(uncertainHead)continue;
+    const rows=table.rows.filter(({index})=>!unusable.has(index)).map(({row})=>row);
+    if(rows.length<3)continue;
+    for(let col=1;col<head.length;col++){
+      if(ignored(head[col]))continue;
+      if(stateHeader.test(head[col])){
+        const labels=rows.map(row=>row[col]).filter(v=>/^(?:支持|不支持|可用|不可用|启用|禁用|已确认|未确认|已知|未知|supported|unsupported|enabled|disabled|available|unavailable|unknown)$/i.test(v));
+        if(labels.length>=3&&new Set(labels).size>=2)return 'status';
+      }
+      if(pricing&&!trend)continue;
+      const measured=rows.filter(row=>!/^(-+|[—–…]+|暂无|缺测|未测|无数据|未知|N\/?A|unknown|not measured)?$/i.test(row[col]));
+      if(measured.length<3)continue;
+      const q=measured.map(row=>quantities(row[col],trend));
+      if(q.every(v=>v.length===1)&&q.every(v=>v[0][1]===q[0][0][1])&&new Set(q.map(v=>v[0][0])).size>=2)return 'comparison';
+      // Explicit header unit is sufficient for bare scalar values, not IDs or dates.
+      if(/(?:趋势|变化|比例|占比|时长|速率|温度|延迟|频率|消耗|\b(?:trend|ratio|duration|latency|temperature|rate)\b|\(%|%\)|\bms\b|\bHz\b)/i.test(head[col])&&measured.every(row=>/^[-+]?\d+(?:\.\d+)?%?$/.test(row[col]))&&new Set(measured.map(row=>row[col])).size>=2)return 'comparison';
+    }
+  }
+  return false;
+}
+function researchSingleNative(args){
+  if(!args||args.changes||args.placement&&args.placement!=='flow')return false;let doc=args.document;
+  if(!doc&&typeof args.spec==='string'&&args.spec.length<=24576)try{doc=JSON.parse(args.spec);}catch{return false;}
+  if(!doc||!Array.isArray(doc.blocks)||doc.blocks.length<1||doc.blocks.length>2||doc.controls?.length||doc.derive&&Object.keys(doc.derive).length)return false;
+  const [figure,prose]=doc.blocks;if(!['graphic','chart','visual'].includes(figure?.type)||figure.controls?.length||figure.spec?.controls?.length||figure.kind==='Animation'||figure.spec?.kind==='Animation')return false;
+  return !prose||prose.type==='text'&&typeof prose.body==='string'&&prose.body.length<=160;
+}
+const RESEARCH_DIAGRAM_SCHEMA_HINT='Diagram 是坐标图，spec 必须有 width、height、shapes 数组，例如 {title:"空间关系",width:400,height:220,shapes:[{k:"rect",x:20,y:30,w:60,h:40},{k:"arrow",x1:90,y1:50,x2:150,y2:50},{k:"text",x:20,y:90,t:"方向"}]}。坐标须按实际关系自行设计，例子只是字段说明。Diagram 禁用 nodes/edges；只有 Flow/RelationGraph 才用 nodes/edges，不能把二维空间关系改画成流程。';
+function researchSchemaFailure(exec,value){
+  const meta=value?.meta,args=exec?.arguments;
+  if(exec?.name!=='vie_explain'||!meta||meta.kind!=='vie'||meta.valid!==false||meta.errorCode!=='VIE_INVALID_DOCUMENT'||!/^blocks\[0\](?:\.|$)/.test(meta.errorPath??'')||typeof meta.visualId!=='string'||!/^[A-Za-z0-9_.:-]{1,120}$/.test(meta.visualId)||!Number.isSafeInteger(meta.revision)||meta.revision<1||!researchSingleNative(args))return null;
+  let doc=args.document;if(!doc&&typeof args.spec==='string')try{doc=JSON.parse(args.spec);}catch{return null;}
+  const block=doc?.blocks?.[0];if(!block)return null;
+  return {visualId:meta.visualId,revision:meta.revision,type:block.type,kind:block.kind};
+}
+function researchSchemaRepairArgs(args,repair){
+  if(!args||!repair||Object.keys(args).some(k=>!['visualId','baseRevision','changes','placement'].includes(k))||args.visualId!==repair.visualId||args.baseRevision!==repair.revision||args.placement&&args.placement!=='flow'||!Array.isArray(args.changes)||args.changes.length!==1)return false;
+  const change=args.changes[0],block=change?.block;
+  if(!change||Object.keys(change).some(k=>!['index','block'].includes(k))||change.index!==0||block?.type!==repair.type||block?.kind!==repair.kind||!researchSingleNative({document:{blocks:[block]}}))return false;
+  if(block.type==='visual'&&block.kind==='Diagram'&&(!Array.isArray(block.spec?.shapes)||!block.spec.shapes.length||block.spec.nodes!==undefined||block.spec.edges!==undefined))return false;
+  return true;
+}
+function researchReadTool(name){return VIE_SEARCH_TOOLS.has(name)||/^(?:mcp__web-search-safe__)(?:web_fetch|web_search)$/.test(name);}
+function researchStageGuidance(s){
+  const r=s?.research;if(!r||r.finished||!r.evidence||r.hasVisual)return '';
+  if(r.offered){
+    if(r.repair&&!r.attempted&&!r.offerSpent)return '首张补图仅结构校验失败。原答复已完成；只允许一次 vie_explain 局部修复：visualId="'+r.repair.visualId+'",baseRevision:'+r.repair.revision+',changes:[{index:0,block:完整的同类修正版}]。修复同一个 type/kind，保留原标题、图意、已核实数据和条件；不要提交新 document、改 caption、增添事实、重新搜索或重述正文。'+(r.repair.type==='visual'&&r.repair.kind==='Diagram'?RESEARCH_DIAGRAM_SCHEMA_HINT:'按该原生类型修正字段。')+' 若不能可靠修正就结束。';
+    return r.attempted||r.offerSpent?'本次可选补图机会已用完。结束即可；不要重复正文、重新搜索、再画图。':'原答复已经发出且资料已经核实。只补一张原生静态图，不再检索、不操作设备、不推测未知数字、不重述正文。证据不足或图无增益时直接结束。'+RESEARCH_DIAGRAM_SCHEMA_HINT;
+  }
+  return '已有研究工具成功返回。核实后先写一句结论。若有多组实测前后变化、状态差异或空间结构对照，在展开细节前直接调用一次 vie_explain：变化用 graphic comparison 共用单位和零轴，结构用 Diagram 并排画出位置/方向差异，状态路径用 Flow。紧接图解释关键差异、依据与适用范围。表格保留精确细节。简单事实、无可核实关系或图只会复述表格时仅用正文。不要预告绘图、为图多次搜索、执行硬件操作或写脚本。';
+}
+function completedArticle(s){
+  return s.flow?.article&&s.rendered&&!s.runtimeErrors?.length&&!pendingLearningQuiz(s)&&!s.learning.steps.some(step=>(step==='quiz'||step==='review')&&!s.learningOutputs.has(step));
+}
+function visualIntent(message,autoResearch=false){
   if(message?.source?.kind!=='user')return {active:false,reason:'non-user'};
   const attachment=(message.content??[]).some(b=>b.type!=='text');
   const raw=(message.content??[]).filter(b=>b.type==='text').map(b=>b.text??'').join('\n').trim();
+  if(raw.length>3000&&longVisualConstraint(raw))return {active:false,reason:'text-only'};
   if(!raw||raw.length>3000)return {active:false,reason:'ambiguous'};
   if(/^请仅修复图/.test(raw)&&/visualId/.test(raw)&&/baseRevision/.test(raw))return {active:true,reason:'visual-repair',readSources:false};
   if((/(?:最终显示|最终渲染|已完成|打开思考|渲染)/.test(raw)&&/(?:问题|异常|错误|丢失|去掉|删|连在一起|堆|折叠|排查|修复)/.test(raw))||(/(?:图文|正文|文字)/.test(raw)&&/(?:显示|渲染|回复|回答|聊天|会话|插件|VIE|发现|我发现)/i.test(raw)&&/(?:丢失|去掉|删除|连在一起|堆叠|被折叠)/.test(raw)))return {active:false,reason:'development-or-source'};
-  if(/只(?:要|用|需)?(?:纯)?文字|纯文字|不要(?:任何)?(?:图|画图|可视化)|不画图|不(?:用|使用)VIE|text[ -]only|no visual/i.test(raw))return {active:false,reason:'text-only'};
-  const cleaned=raw.replace(/(?:不需要|不用|不要|无需|无须|别)(?:再|先|额外)?(?:安装|卸载|重装|升级|部署)[^，。;；\n]*/g,'').replace(/\b(?:don't|do not|no need to|without)\s+(?:install(?:ing)?|uninstall(?:ing)?|deploy(?:ing)?)[^,;.!\n]*/gi,'').replace(/(?:不需要|不用|不要|无需|无须|别)(?:再|先|额外)?(?:读取|搜索|生成|编写|创建|启动|运行|做|进行)?(?:插件源码|源码|安装包|截图|文件|脚本|测试|调试|浏览器|命令)[^，。;；\n]*/g,'');
+  const wording=visualRequestLanguage(raw),directed=wording.signals;
+  if(plainOutputFormat(directed))return {active:false,reason:'text-only'};
+  if(explicitVisualSkill(directed)==='external')return {active:false,reason:'explicit-skill'};
+  const cleaned=directed.replace(/(?:不需要|不用|不要|无需|无须|别)(?:再|先|额外)?(?:安装|卸载|重装|升级|部署)[^，。;；\n]*/g,'').replace(/\b(?:don't|do not|no need to|without)\s+(?:install(?:ing)?|uninstall(?:ing)?|deploy(?:ing)?)[^,;.!\n]*/gi,'').replace(/(?:不需要|不用|不要|无需|无须|别)(?:再|先|额外)?(?:读取|搜索|生成|编写|创建|启动|运行|做|进行)?(?:插件源码|源码|安装包|截图|文件|脚本|测试|调试|浏览器|命令)[^，。;；\n]*/g,'');
   const text=visualIntentSubject(cleaned),readSources=attachment||text!==cleaned.trim()||/(?:[a-z]:[\\/]|https?:\/\/|\.(?:pdf|docx?|xlsx?|csv|json|html?|py|js|ts|tgz|zip|msi)\b|附件|这张图|此图|这份|上传|资料|@\S+)/i.test(cleaned);
   if(visualDiagnosticIntent(text))return {active:false,reason:'diagnostic'};
   if(visualMixedOperationIntent(text,attachment||text!==cleaned.trim()))return {active:false,reason:'mixed-operation'};
   if(visualOperationIntent(text,attachment||text!==cleaned.trim()))return {active:false,reason:'operation'};
-  if(!text)return {active:false,reason:'source-task'};
+  if(!text)return {active:false,reason:wording.optional?'optional-visual':'source-task'};
   if(/(?:修复|修改|优化|开发|调试|安装|卸载|部署|打包|排查|诊断|执行|运行|编写|构建|创建)(?:.{0,16})(?:插件|源码|仓库|项目|程序|脚本|代码|命令|文件|网页|网站|应用|问题|组件|VIE)|(?:源码|仓库|代码库|这段代码|这个项目).{0,12}(?:修改|修复|开发|调试)|\b(?:build|create|develop)\b.{0,20}\b(?:app|website|project|program|script|repository)\b|精确仿真|有限元|真实接触线|\b(?:debug|implement|repository)\b/i.test(text))return {active:false,reason:'development-or-source'};
-  if(VIE_BRIEF_REQUEST.test(text)&&!VIE_UI_REQUEST.test(text))return {active:false,reason:'brief-response'};
-  if(!VIE_UI_REQUEST.test(text)&&!/出.{0,12}题|练习|测验|选择题|quiz|批改.{0,14}(?:答卷|选择题|练习|测验|上一课)|复练|解释|讲解|讲讲|介绍|说明|原理|区别|差异|比较|对比|是什么|怎么工作|怎么(?:变化|变|影响)|如何|怎样|为什么|可视化|示意图|图文|动画|三维|滑块|可交互|加交互|(?:更新|调整|修改|重画).{0,8}(?:这张图|此图|图形)|\b(?:3d|animate|interactive|rotate)\b|演示|画出|绘制|画一|画个|画图|受力图|流程图|\bdraw\b|\bdiagram\b|explain|describe|compare|visuali[sz]e|illustrat|what is|how (?:does|do)|why (?:does|do)/i.test(text))return {active:false,reason:readSources?'source-task':'ambiguous'};
-  const presentation=VIE_UI_REQUEST.test(text)?'explicit':
+  const experiment=parameterObservation(text);
+  const requestsUI=experiment||VIE_UI_REQUEST.test(text)||VIE_READER_REQUEST.test(text)||VIE_NUMERIC_REQUEST.test(text);
+  if((VIE_BRIEF_REQUEST.test(text)||VIE_SIMPLE_FACT.test(text))&&!requestsUI)return {active:false,reason:'brief-response'};
+  // External-source research questions stay outside the fast tool gate. They
+  // need ordinary evidence tools but should still receive optional reading UI guidance.
+  if(autoResearch&&readSources&&!requestsUI&&/https?:\/\//i.test(cleaned)&&/(?:分析|调研|研究|是否|是不是|能否|可不可以|有无|比较|对比|差异|总结|概述|评价|评估|解读|看看|什么|怎么样|\b(?:analy[sz]e|research|review|compare|summari[sz]e|whether|can|what|how|is)\b)/i.test(text))return {active:false,reason:'research-answer',readSources:true};
+  if(!requestsUI&&!studyRequest(raw)&&!/出.{0,12}题|练习|测验|选择题|quiz|批改.{0,14}(?:答卷|选择题|练习|测验|上一课)|复练|解释|讲解|讲讲|介绍|说明|原理|区别|差异|比较|对比|是什么|怎么工作|怎么(?:变化|变|影响)|如何|怎样|为什么|可视化|示意图|图文|动画|三维|滑块|可交互|加交互|(?:更新|调整|修改|重画).{0,8}(?:这张图|此图|图形)|\b(?:3d|animate|interactive|rotate)\b|演示|画出|绘制|画一|画个|画图|受力图|流程图|\bdraw\b|\bdiagram\b|explain|describe|compare|visuali[sz]e|illustrat|what is|how (?:does|do)|why (?:does|do)/i.test(text))return {active:false,reason:wording.optional?'optional-visual':readSources?'source-task':'ambiguous'};
+  const presentation=experiment?'experiment':requestsUI?'explicit':
     /怎么变|如何变化|会怎样|会怎么样|改变.{0,12}影响|变化|联动/i.test(text)?'experiment':
     /区别|差异|比较|对比|\bcompare\b/i.test(text)?'comparison':
     /是什么|什么意思|全称是什么|\bwhat is\b/i.test(text)&&!/(?:工作原理|为什么|怎么工作|如何|过程)/i.test(text)?'definition':'explanation';
-  return {active:true,readSources,presentation,reason:'explanation',dimension:/三维|\b3d\b/i.test(text)?3:2,keepEffort:/深度思考|完整推导|仔细推导|高推理|high reasoning|think hard/i.test(text)};
+  return {active:true,readSources,presentation,reason:'explanation',optionalVisual:wording.optional,dimension:/三维|\b3d\b/i.test(text)?3:2,keepEffort:/深度思考|完整推导|仔细推导|高推理|high reasoning|think hard/i.test(text)};
 }
 function visualWorkflowOptions(input={}){
   if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid VIE configuration');
   for(const k of Object.keys(input))if(!['visualMode','fastWorkflow','fastEffort','fastMaxTokens','fastMaxRequests','fastBudgetMs','fastMaxVisuals','fastMaxRepairs','fastMaxSearches','fastProseTokens','fastRequestMs'].includes(k))throw Error('Unknown VIE configuration: '+k);
-  const o={visualMode:'auto',fastWorkflow:true,fastEffort:'inherit',fastMaxTokens:0,fastMaxRequests:8,fastBudgetMs:60000,fastMaxVisuals:3,fastMaxRepairs:2,fastMaxSearches:2,fastProseTokens:0,fastRequestMs:0,...input};
+  const o={visualMode:'auto',fastWorkflow:true,fastEffort:'inherit',fastMaxTokens:12288,fastMaxRequests:8,fastBudgetMs:60000,fastMaxVisuals:3,fastMaxRepairs:2,fastMaxSearches:2,fastProseTokens:4096,fastRequestMs:0,...input};
   if(!['auto','on','study','off'].includes(o.visualMode))throw Error('Invalid visualMode');
   if(typeof o.fastWorkflow!=='boolean'||!['low','inherit'].includes(o.fastEffort))throw Error('Invalid VIE workflow mode');
   if(o.fastMaxTokens!==0&&(!Number.isSafeInteger(o.fastMaxTokens)||o.fastMaxTokens<2048||o.fastMaxTokens>32768))throw Error('Invalid VIE workflow bound: fastMaxTokens');
@@ -8343,78 +9467,175 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     if(!agent||message?.source?.kind!=='user')return;
     const raw=(message.content??[]).filter(b=>b.type==='text').map(b=>b.text??'').join(' ').trim(),previous=states.get(agent)??(agent.session&&sessions.get(agent.session));
     if(previous?.timer&&typeof clearTimeout==='function')clearTimeout(previous.timer);
-    const continuation=(message.content??[]).every(b=>b.type==='text')&&VIE_CONTINUE_RE.test(raw);
-    const resume=continuation?(previous?.active&&(!previous.rendered||previous.truncated||previous.runtimeErrors?.length)?previous:!previous?visualContinuationHistory(agent,['on','study'].includes(modeFor(agent))):null):null;
-    const continuing=!!resume;
-    let intent=continuing?{active:true,reason:'continuation',keepEffort:resume.keepEffort,readSources:resume.readSources,dimension:resume.dimension}:continuation?{active:false,reason:'continuation-without-pending'}:visualIntent(message);
-    if(modeFor(agent)==='off')intent={active:false,reason:'mode-off'};
+    const setting=modeFor(agent),continuation=(message.content??[]).every(b=>b.type==='text')&&VIE_CONTINUE_RE.test(raw);
+    const resume=continuation?(previous?.active&&(!previous.rendered||previous.truncated||previous.runtimeErrors?.length)?previous:!previous?visualContinuationHistory(agent,setting):null):null;
+    const continuing=!!resume,learning=resume?.learning??learningTurnIntent(raw.length<=3000?raw:'');
+    // The selected mode is durable; its automatic interpretation is turn-local.
+    // Only a true continuation (or immediate, explicitly educational follow-up)
+    // carries Study forward. A fresh question is classified independently.
+    const priorStudy=!!previous?.active&&previous.effectiveMode==='study'&&previous.turn===turn-1;
+    const followStudy=!resume&&priorStudy&&(/^(?:继续(?:讲解|解释)?|接着(?:学(?:习)?|讲(?:解)?)|下一步|下一题|下一课|按(?:照)?上一步(?:继续)?(?:讲解|学习|计算)?|(?:这一步|上一步|上一题|这道题|这个公式).{0,25}(?:怎么|为什么|哪里|如何).{0,18})[。！!?？]?$/.test(raw));
+    const effectiveMode=setting==='auto'?(resume?.effectiveMode??(resume?.study||followStudy||studyRequest(raw)?'study':'on')):setting;
+    let intent=continuing?{active:true,reason:'continuation',keepEffort:resume.keepEffort,readSources:resume.readSources,dimension:resume.dimension}:continuation?(followStudy&&effectiveMode==='study'?{active:true,reason:'study-followup',readSources:false,presentation:'explanation'}:{active:false,reason:'continuation-without-pending'}):visualIntent(message,setting!=='off');
+    if(setting==='off')intent={active:false,reason:'mode-off'};
     else if(!continuation&&!plainVisualTurn(intent)&&['ambiguous','source-task','explanation'].includes(intent.reason)
       &&(/(?:^|\n)[ \t]*(?:沿用上图|基于上图|根据上图的当前参数)[「（(:：\s]/.test(raw)
-        ||previous?.rendered&&Number.isInteger(turn)&&previous.turn===turn-1&&VIE_PARAMETER_FOLLOWUP.test(raw)))
+        ||previousVisualParameter(previous,raw,turn)))
       intent={active:false,reason:'visual-context'};
-    else if(modeFor(agent)==='auto'&&intent.presentation==='definition')intent={...intent,active:false,reason:'answer-first'};
-    else if(['on','study'].includes(modeFor(agent))&&intent.reason==='ambiguous'&&raw&&raw.length<=3000)intent={active:true,reason:'mode-on'};
+    else if((effectiveMode==='on'||intent.optionalVisual)&&intent.presentation==='definition')intent={...intent,active:false,reason:'answer-first'};
+    else if(effectiveMode==='study'&&intent.reason==='ambiguous'&&raw&&raw.length<=3000&&!/^(?:好(?:的)?|懂了|知道了|明白(?:了)?|谢谢(?:你)?|你好|早上好|晚上好|哈喽|hi|hello|thanks|ok)[。！!\s]*$/i.test(raw))intent={active:true,reason:'mode-study'};
     // A new, explicit user instruction always re-elects this scope; runtime contexts never do.
-    const learning=resume?.learning??learningTurnIntent(raw);
-    const value={...intent,learning,learningOutputs:new Set(resume?.learningOutputs),practice:learning.steps.length===1&&learning.steps[0]==='quiz',study:modeFor(agent)==='study',active:options.fastWorkflow&&intent.active,turn,started:clock(),searches:resume?.searches??0,requests:0,steps:new Set(),pending:new Map(),pendingRepairs:new Map(),baselineUnits:new Map(resume?.baselineUnits??[]),visualIds:new Set(resume?.visualIds??[]),runtimeErrors:resume?.runtimeErrors??[],rendered:resume?.rendered??false,visuals:new Set(resume?.visuals??[]),failures:resume?.failures??0,allowProtocolText:/DSML|DSEL|工具调用协议|调用格式示例/i.test(raw),fresh:true,resumeAfterTruncation:!!resume?.truncated,resumeAfterTimeout:!!resume?.timedOut,truncated:false,searchUnavailable:new Set(resume?.searchUnavailable??[])};
+    const requestSignals=visualRequestLanguage(raw.slice(0,1000)).signals,grouped=groupedVisualReading(requestSignals);
+    const value={...intent,skillRequested:explicitVisualSkill(raw)==='vie'||!!resume?.skillRequested,skillAttempted:!!resume?.skillAttempted,anchor:previous?.anchor??{turn:null,labels:new Map()},neutralGap:/^(?:好(?:的)?|懂了|知道了|明白(?:了)?|谢谢(?:你)?|thanks|ok)[。！!\s]*$/i.test(raw),flow:{strict:VIE_READER_REQUEST.test(requestSignals)&&!grouped,grouped,...(effectiveMode==='study'?{explicitPlacement:explicitStudyPlacement(requestSignals)}:{}),submitted:false,bridge:false,calls:new Map()},learning,learningOutputs:new Set(resume?.learningOutputs),practice:learning.steps.length===1&&learning.steps[0]==='quiz',selectedMode:setting,effectiveMode,study:effectiveMode==='study',...(effectiveMode==='study'?{shortcutRequested:!!resume?.shortcutRequested||studyShortcutRequested(raw,intent,true,learning)}:{}),interactionOpportunity:interactionOpportunity(raw,intent,effectiveMode==='study',learning),stepwiseLesson:!!resume?.stepwiseLesson||/逐步|分步|一步一步|一步步|按步骤|例题|每一步|完整过程|step.by.step|worked example/i.test(raw),active:options.fastWorkflow&&intent.active,turn,started:clock(),searches:resume?.searches??0,requests:0,steps:new Set(),pending:new Map(),pendingRepairs:new Map(),pendingElasticLimits:new Map(),baselineUnits:new Map(resume?.baselineUnits??[]),baselineElasticLimits:new Map(resume?.baselineElasticLimits??[]),visualIds:new Set(resume?.visualIds??[]),runtimeErrors:resume?.runtimeErrors??[],rendered:resume?.rendered??false,visuals:new Set(resume?.visuals??[]),failures:resume?.failures??0,allowProtocolText:/DSML|DSEL|工具调用协议|调用格式示例/i.test(raw),fresh:true,resumeAfterTruncation:!!resume?.truncated,resumeAfterTimeout:!!resume?.timedOut,truncated:false,searchUnavailable:new Set(resume?.searchUnavailable??[])};
+    // Only self-contained instructional requests. Evidence requests and
+    // unfamiliar/uncertain facts keep the normal search surface.
+    value.studyExitCheck=!!(value.study&&value.active&&(resume?resume.studyExitCheck:isStudyExitLesson(raw,intent,learning)));
+    value.localLesson=!!(intent.active&&!intent.readSources&&!intent.keepEffort&&!continuing&&!value.practice&&
+      (value.stepwiseLesson||value.interactionOpportunity==='requested')&&
+      /教我|讲解|解释|原理|举例|teach me|explain/i.test(raw)&&
+      !/查|搜|最新|现在|当前|近年|今天|实时|来源|文献|依据|参考|链接|官方|精确|准确|标准|规范|实测|真实|数据集|不确定|核实|验证|版本|价格|参数表|型号|医疗|临床|安全|风险|法律|政策|\d{4}年|https?:|\b(?:search|look up|sources?|cite|references?|verify|uncertain|latest|current|today|exact|precise|official|standard|measured|real.world|safety|version)\b/i.test(raw));
+    if(intent.reason==='research-answer')value.research={evidence:0,hasVisual:false,offered:false,attempted:false,lastText:'',lastHadCalls:false};
     if(intent.active||intent.reason==='mixed-operation'&&/图|可视化|visual|diagram/i.test(raw))value.performance=createVIEPerformanceTrace(value.started,clock);states.set(agent,value);if(agent.session&&typeof agent.session==='object')sessions.set(agent.session,value);
   }
   function state(agent){return agent&&states.get(agent);}
-  function repairLimit(s){return options.fastMaxRepairs+(s.visuals.size===0?1:0);}
-  function closing(s){return s.visuals.size>=options.fastMaxVisuals&&!s.runtimeErrors?.length||s.failures>=repairLimit(s)||s.requests>=options.fastMaxRequests-1;}
+  function repairLimit(s){return options.fastMaxRepairs;}
+  function studyQuizBudget(s){return !!(s.study&&s.learning.steps.includes("lesson")&&s.learning.steps.includes("quiz"));}
+  function conceptLimit(s){return studyQuizBudget(s)&&s.stepwiseLesson?Math.min(4,options.fastMaxVisuals+1):options.fastMaxVisuals;}
+  function visualLimit(s,args){
+    const base=conceptLimit(s),quota=base+(studyQuizBudget(s)?1:0);
+    // A patch of a previously admitted elastic article keeps only that visual's grant.
+    if(args?.changes)return Math.max(quota,s.baselineElasticLimits.get(args.visualId)?.limit??0);
+    // Only one complete, illustrated article can use the elastic allowance.
+    // Independent calls, parallel requests and explicit caps keep their limits.
+    if(!args||args.changes||s.visuals.size||s.pending.size||!articleArgs(args))return quota;
+    const doc=args.document??JSON.parse(args.spec),blocks=doc.blocks;
+    if(!Array.isArray(blocks)||blocks.length>12)return quota;
+    const last=blocks.at(-1),exercise=last?.type==='learning'&&last.numeric&&learningQuizBlocks(args).length===1;
+    const body=exercise?blocks.slice(0,-1):blocks;
+    let needsText=false,sections=0;
+    for(const block of body){
+      if(block?.type==='text'&&typeof block.body==='string'&&block.body.trim()){needsText=false;continue;}
+      if(needsText||!['figure','chart','group','visual','graphic','experiment'].includes(block?.type))return quota;
+      needsText=true;sections++;
+    }
+    if(!sections||needsText)return quota;
+    // Four native panels for one coherent comparison still consume four units.
+    // A single group is an elastic article section, not a free collage.
+    const comparison=sections===1&&body.some(block=>
+      block?.type==='group'&&block.layout==='grid'&&Array.isArray(block.blocks)&&
+      block.blocks.length===4&&block.blocks.every(child=>['chart','graphic','visual'].includes(child?.type)));
+    const figures=input.fastMaxVisuals===undefined&&(sections>=2||comparison)?4:base;
+    return figures+(studyQuizBudget(s)||exercise&&input.fastMaxVisuals===undefined?1:0);
+  }
+  function reservedQuizUnit(s,args,repair=false){if(!s.learning.steps.includes('quiz'))return 0;if(args?.changes&&!repair&&pendingLearningQuiz(s)){const grant=s.baselineElasticLimits.get(args.visualId);if(grant)return grant.reserved;}return args!==undefined&&!repair&&pendingLearningQuiz(s)&&!learningQuizBlocks(args).length&&(visualLimit(s)>1)?1:0;}
+  function closing(s){return s.studyExitCheck&&s.learningOutputs.has('quiz')&&!s.runtimeErrors?.length||completedArticle(s)||s.visuals.size>=visualLimit(s)&&!s.runtimeErrors?.length||s.failures>=repairLimit(s)||s.requests>=options.fastMaxRequests-1;}
   function visualWeight(args){try{return documentVisualUnits(args?.document??(args?.spec?JSON.parse(args.spec):null));}catch{return 1;}}
+  function articleArgs(args){
+    if(args?.document)return args.document.layout==='article';
+    if(typeof args?.spec==='string'&&args.spec.length<=245760)try{return JSON.parse(args.spec)?.layout==='article';}catch{}
+    return false;
+  }
   function allowed(agent,name,args){
     const s=state(agent);
-    if(modeFor(agent)==='off'||plainVisualTurn(s))return !/^vie_/.test(name);if(!s?.active)return true;if(s.closingAtAssembly||s.requests>options.fastMaxRequests)return false;
-    if(VIE_FAST_TOOLS.has(name)){const patch=!!args?.changes,repair=patch&&s.visualIds?.has(args.visualId);if(patch&&(s.failures+s.pendingRepairs.size>=repairLimit(s)||[...s.pendingRepairs.values()].includes(args.visualId)))return false;if(args===undefined&&s.runtimeErrors?.length)return s.failures<repairLimit(s);const units=patch?(s.baselineUnits.get(args.visualId)??1):visualWeight(args);return (repair?s.visuals.size:s.visuals.size+[...s.pending.values()].reduce((a,b)=>a+b,0)+units)<=options.fastMaxVisuals&&s.failures<repairLimit(s);}
+    if(modeFor(agent)==='off'||plainVisualTurn(s))return !/^vie_/.test(name);if(s?.research?.offered&&!s.research.finished)return !s.research.attempted&&!s.research.offerSpent&&name==='vie_explain'&&(args===undefined||(s.research.repair?researchSchemaRepairArgs(args,s.research.repair):researchSingleNative(args)));if(!s?.active)return true;if(s.closingAtAssembly||s.requests>options.fastMaxRequests)return false;
+    if(name==='vie_auto'&&hideStudyShortcut(s))return false;
+    if(VIE_FAST_TOOLS.has(name)&&args!==undefined&&s.learning.noQuiz&&learningQuestionBlocks(args).length)return false;
+    if(s.studyExitCheck){
+      if(VIE_FAST_TOOLS.has(name)&&(s.exitPending!==undefined||s.learningOutputs.has('quiz'))&&!(args?.changes&&s.runtimeErrors?.length&&s.visualIds.has(args.visualId)))return false;
+      if(s.exitOffered&&s.exitAttempted)return false;
+      if(args!==undefined&&learningQuizBlocks(args).length&&(!validStudyExit(s,args)||args.placement==='start'||s.exitPending||s.learningOutputs.has('quiz')))return false;
+    }
+    if(quizCompletionOnly(s)){
+      if(name!=='vie_explain'||s.failures>=repairLimit(s))return false;
+      if(args===undefined)return true;
+      return independentLearningQuiz(s,args)&&s.pending.size===0&&s.visuals.size<visualLimit(s);
+    }
+    if(VIE_FAST_TOOLS.has(name)){const patch=!!args?.changes,repair=patch&&s.visualIds?.has(args.visualId);if(patch&&(s.failures+s.pendingRepairs.size>=repairLimit(s)||[...s.pendingRepairs.values()].includes(args.visualId)))return false;if(args===undefined&&s.runtimeErrors?.length)return s.failures<repairLimit(s);const units=patch?(s.baselineUnits.get(args.visualId)??1):visualWeight(args);const reserveQuiz=reservedQuizUnit(s,args,repair);if(studyQuizBudget(s)&&args!==undefined&&!repair&&learningQuizBlocks(args).length>1)return false;return (repair?s.visuals.size:s.visuals.size+[...s.pending.values()].reduce((a,b)=>a+b,0)+units)<=visualLimit(s,args)-reserveQuiz&&s.failures<repairLimit(s);}
     if(s.failures>=options.fastMaxRepairs)return false;
     if(s.readSources&&VIE_READ_TOOLS.has(name))return s.visuals.size===0&&s.searches<options.fastMaxSearches;
     if(VIE_SEARCH_TOOLS.has(name))return s.visuals.size===0&&s.searches<options.fastMaxSearches&&clock()-s.started<options.fastBudgetMs&&!s.searchUnavailable.has(name);
-    return name==='skill'&&(args===undefined||args?.name==='dsh-vie');
+    return name==='skill'&&s.skillRequested&&!s.skillAttempted&&(args===undefined||args?.name==='dsh-vie');
+  }
+  function sequenceIssue(exec){
+    const s=state(exec.agent),args=exec.arguments;
+    if(!s?.active||!s.flow||s.flow.grouped||s.practice||s.learning.steps.some(x=>x==='quiz'||x==='review')||!VIE_FAST_TOOLS.has(exec.name)||args?.changes!==undefined)return '';
+    const exit=s.studyExitCheck&&validStudyExit(s,args);
+    if(exit){
+      const rec=s.flow.calls.get(String(exec.callId));if(rec?.earlier||s.pending.size)return 'parallel';
+      if(!s.exitOffered&&!(rec?.bridge??s.flow.bridge)&&!s.flow.article)return 'missing-prose';
+    }
+    if(args?.placement&&args.placement!=='flow'&&!(exit&&args.placement==='tail')){if(s.study&&s.flow.explicitPlacement===args.placement)return '';return s.flow.strict||s.study&&['start','tail'].includes(args.placement)?'flow-placement':'';}
+    // A shared model may legitimately expose several synchronized views in one logical figure.
+    if(s.flow.strict&&!articleArgs(args)&&visualWeight(args)>1)return 'split-chapters';
+    const record=s.flow.calls.get(String(exec.callId));
+    // In ordinary answers enforce only when Harness has actually observed a fresh call;
+    // callers without a public transcript, or explicit comparison/gallery requests, keep the old contract.
+    if(!record&&!s.flow.strict)return '';
+    if(record?.earlier||s.flow.strict&&[...s.pending.values()].some(n=>n>0))return 'parallel';
+    if(s.flow.submitted&&!(record?.bridge??s.flow.bridge))return 'missing-prose';
+    return '';
   }
   function denial(exec){
     const s=state(exec.agent);
     if(plainVisualTurn(s)&&/^vie_/.test(exec.name))return 'VIE_TEXT_ONLY: 本轮只需正文。';
+    if(s?.active&&exec.name==='skill')return 'VIE_SKILL_NOT_REQUIRED: 本轮工具协议已包含所需说明，不必加载其他技能或重复加载。直接使用vie_explain'+(hideStudyShortcut(s)?'':'/vie_auto')+'，若不需要图则正常正文作答。';
+    const sequence=sequenceIssue(exec);
+    if(s?.active&&s.learning.noQuiz&&learningQuestionBlocks(exec.arguments).length)return 'VIE_FLOW_ORDER: 用户明确不要练习。只继续原生讲解，不补发题卡。';
+    if(s?.studyExitCheck&&VIE_FAST_TOOLS.has(exec.name)&&(s.exitPending!==undefined||s.learningOutputs.has('quiz'))&&!exec.arguments?.changes)return 'VIE_FLOW_ORDER: 结尾练习已提交或正在提交。不要重复出题或追加概念图。';
+    if(sequence)return 'VIE_FLOW_ORDER: '+sequence+'。不用重画已提交的图。独立概念优先原生flow，当前只提交必要的一图；下一模型步先用普通助手正文解释上一图的标识、关系、读数或结论，再判断另一图能否解释新内容。图注、工具输出和思考不是正文。只有同一教学点必须同时联动观察、确实不可拆分的同图组或明确要求独立文章才使用document.layout:"article"；共享输入本身不构成合并理由。只需一张图就原生正文收尾，不凑图。';
+    if(exec.name==='vie_auto'&&hideStudyShortcut(s))return 'VIE_SHORTCUT_POLICY: 本轮普通学习讲解使用vie_explain生成适合当前关系的通用原生图；无需预制图时正常正文。';
     if(s?.active&&exec.arguments?.changes&&(s.failures+s.pendingRepairs.size>=repairLimit(s)||[...s.pendingRepairs.values()].includes(exec.arguments.visualId)))return 'VIE_REPAIR_BUDGET: 本轮修复预算已用尽或该图已有待完成的修复；请等待当前结果并使用最新revision，不能并行重试同一图。';
+    if(s?.research?.offered&&!s.research.finished)return 'VIE_RESEARCH_BOUND: 可选补图只允许一次单图，不重新搜索、操作设备或重画。此后正常结束。';
+    if(s?.active&&quizCompletionOnly(s))return 'VIE_LEARNING_PENDING: 已提交讲解。仅可使用vie_explain补交一份尚未完成的独立练习，不要重画、下额外题组或调用开发工具。';
     if(s?.active&&VIE_FAST_TOOLS.has(exec.name)){
-      const pending=[...s.pending.values()].reduce((a,b)=>a+b,0),remaining=Math.max(0,options.fastMaxVisuals-s.visuals.size-pending);
-      return 'VIE_VISUAL_BUDGET: 剩余交互单元 '+remaining+'，本次请求 '+visualWeight(exec.arguments)+'，每轮上限 '+options.fastMaxVisuals+'；已用 '+s.visuals.size+'，待执行 '+pending+'，校验失败 '+s.failures+' / '+repairLimit(s)+'。请将整组题合并为一个learning.questions块（最多32题），不要一题一个图形。额度拒绝不计为校验失败；仍需遵守模型请求及修复预算。不要在正文模拟工具调用。';
+      const pending=[...s.pending.values()].reduce((a,b)=>a+b,0),limit=visualLimit(s,exec.arguments),reserved=reservedQuizUnit(s,exec.arguments,!!exec.arguments?.changes),remaining=Math.max(0,limit-s.visuals.size-pending-reserved);
+      return 'VIE_VISUAL_BUDGET: 剩余交互单元 '+remaining+'，本次请求 '+(exec.arguments?.changes?(s.baselineUnits.get(exec.arguments.visualId)??1):visualWeight(exec.arguments))+'，每轮上限 '+limit+(studyQuizBudget(s)?'（最多 '+conceptLimit(s)+' 张必要讲解图和一张完整练习卡）':'')+(reserved?'，其中预留一张练习卡':'')+'；已用 '+s.visuals.size+'，待执行 '+pending+'，校验失败 '+s.failures+' / '+repairLimit(s)+'。'+(learningQuizBlocks(exec.arguments).length>1?'请将整组题合并为一个learning.questions块（最多32题），不要一题一个图形。':'只保留必要图，每张或每组后紧跟解读。连续正文可保留，计算练习可放文章最后一个 learning.numeric。')+'额度拒绝不计为校验失败；仍需遵守模型请求及修复预算。不要在正文模拟工具调用。';
     }
-    return 'VIE_FAST_PATH: 当前讲解流程不允许该工具，请使用vie_explain或vie_auto；开发排障请求请明确说明。';
+    return 'VIE_FAST_PATH: 当前讲解流程不允许该工具，请使用vie_explain'+(hideStudyShortcut(s)?'':'或vie_auto')+'；开发排障请求请明确说明。';
   }
   function guidanceBase(agent,lesson){
     const s=state(agent);if(!s?.active)return '';
     const failure=s.lastFailure?'上一次VIE调用未提交，这是参数或结构错误，不是浏览器渲染失败。错误：'+String(s.lastFailure.error??'unknown').slice(0,600)+'。错误码：'+String(s.lastFailure.errorCode??'VIE_TOOL_ARGUMENTS').slice(0,100)+'；字段：'+String(s.lastFailure.errorPath??'$').slice(0,160)+'。':'';
     if(s.resumeAfterTimeout&&!lesson&&!s.practice)return '上一轮被VIE显式超时配置中止。恢复原问题，保留已有图和正文，不重新规划整堂课或重新检索；尚无主图时先交付最小可用图及对应解释，优先type:"learning"数据入口。已有图可继续解释，不重复生成。不声称上一轮已经出图。';
     if(s.resumeAfterTruncation&&!lesson&&!s.practice)return '上一轮因输出token上限截断。接着续写未完成的内容，保留已有图形及其原调用锚点，不重画已完成图、不重新检索。仅在剩余图形/修复预算允许且确需补完原任务时调用VIE；完整解释继续使用Harness正文。续写继承Harness的输出和推理设置，不重复套用VIE额度。';
+    if(s.flow?.article&&!pendingLearningQuiz(s)&&!s.runtimeErrors?.length&&!s.lastFailure&&!s.practice&&!s.learning.steps.includes('quiz')&&!s.learning.steps.includes('review'))return '图文文章结构已提交，其中已有逐图解读。不要在Harness正文重复文章标题、段落或数据，不重复生成；正常结束，至多补一句此前未说的结论。不能据工具成功声称客户端已经显示。';
     if(closing(s))return '本轮可视化工具尝试已结束。禁止在正文模拟工具调用、输出DSML/DSEL标签、图形JSON或HTML/SVG源码。由Harness原生正文正常讲解；按问题需要决定篇幅，不限两句话。若主图未成功，如实说明，不声称已显示。'+(failure?failure+'保留已成功的图和正文；工具预算已结束，不再尝试修复或调用工具。':'');
     if(s.runtimeErrors?.length)return '浏览器反馈当前图形运行失败。仅用vie_explain的visualId/baseRevision/changes修复报错图块，保留已就绪图形和对应正文；不声称报错图已经成功，不读取源码、安装依赖或反复截图。';
+    if(quizCompletionOnly(s)&&s.studyExitCheck)return '已讲解，不重复正文或图。'+VIE_EXIT_GUIDE;
+    if(quizCompletionOnly(s))return failure+'原教学文章已提交，但明确要求的练习还没交付。仅补一张独立练习卡，不重复讲解，不再绘制其他图。'+lesson;
     if(s.lastFailure)return failure+'修复建议：'+String(s.lastFailure.repairHint||'根据工具反馈修正当前参数或结构。').slice(0,800)+'保留已成功的图和正文。'+(s.lastFailure.errorCode==='VIE_LEARNING_INVALID'||/document\.type/.test(String(s.lastFailure.error))?'learning的type属于block，document.type:"learning"只兼容阶段对象。':'')+'若无法修正，直接用正常正文如实说明参数错误，不声称图已经渲染失败。';
-    if(!s.visuals.size&&s.failures>=options.fastMaxRepairs)return '尚无成功主图，保留最后一次参数纠错机会。只使用vie_explain或vie_auto修正工具反馈中的具体字段，优先简单通用图，不重新检索、不编写外部脚本，不在正文输出伪调用。若仍失败，正常正文结束并如实说明。';
+    if(!s.visuals.size&&s.failures>=options.fastMaxRepairs)return '尚无成功主图，保留最后一次参数纠错机会。只使用vie_explain'+(hideStudyShortcut(s)?'':'或vie_auto')+'修正工具反馈中的具体字段，优先简单通用图，不重新检索、不编写外部脚本，不在正文输出伪调用。若仍失败，正常正文结束并如实说明。';
     if(lesson)return lesson;
     if(s.visuals.size&&s.practice)return '题组已提交。正文只说明操作方式与题目范围，不列答案、不逐题解析，不因图文交替规则追加概念图；解析由卡片在作答后显示。用户要求的题数尚未满足时继续补充题组，不能以普通正文冒充交互题交付。';
-    if(s.visuals.size)return '当前图形已提交视图。先在Harness原生正文讲解这张图；原问题还需另一概念图时，直接调用vie_explain，再写对应正文，形成图→文→图→文。补图和局部修复不要求more:true；无需额外图时正常结束，不凑调用次数。不要把完整解释写进VIE、不重复造图、不再检索。修图可用visualId/baseRevision/changes；visualId不是图片URL。正文不限两句话。';
+    if(s.visuals.size)return '当前图形已提交视图。先在Harness原生正文讲解它的具体标识、关系、方向、读数或变化，必要时说明条件；不要只写“如图”。用户还有未讲完的阶段时按原顺序继续；若该独立概念明显需要图，先写该段，再串行调用vie_explain提交一张新图，随后就近解释，形成正文→图→正文→图→正文。已讲清就结束，显式单图不要再加；公式、表格和完整推导保留原生正文。补图和局部修复不要求more:true；不要把完整解释写进VIE、不重复造图、不再检索。修图可用visualId/baseRevision/changes；visualId不是图片URL。正文不限两句话。';
+    if((s.flow?.strict||s.study&&s.stepwiseLesson)&&!s.practice&&!s.learning.steps.includes('quiz')&&!s.learning.steps.includes('review'))return (s.readSources?'先读取必要资料，不编造图上数据。':'')+'按用户的理解顺序逐点展开。先用Harness原生正文直接回答并说明当前概念，再调用一次vie_explain（默认flow，只提交紧邻该段的一张必要图或一个不可拆分的同图组）。工具回执后先用普通助手正文解释上一图的具体标识、关系、方向或数值；只有另一独立关系确实更适合图解时，再串行提交新图并在其后解释，不能并行预交或把全部图放在开头。公式、计算、表格留在原生正文；只要一图就用一图，无图足够就不调用，不强行拆成两图或增加模型步。同一教学点必须同时联动观察、不可拆分比较或明确独立文章才用document.layout:"article"；同输入或同公式不等于同教学点，不得把完整答案塞进卡片。';
     if(s.dimension===3)return '三维讲解直接用figure内置VIE.scene3d，图形可用box/sphere/cylinder/torus/helix/mesh与group，自带相机、光照和本地旋转缩放；运动使用VIE.animate。Three.js已随插件离线提供，不读取其他开发技能、不安装依赖、不写外部项目或反复截图。先交付最小可操作场景和Harness正文，再按需增加细节；简化示意不能声称验证齿面接触或精确仿真。';
     const lookup=clock()-s.started>=options.fastBudgetMs||s.searchUnavailable.size?'额外检索已停止或不可用；仍可调用VIE完成主图或修复参数。未核实的品牌/机型细节说明范围，不编造来源。':'';
     if(s.practice)return '出题任务：下一步直接调用vie_explain，提交一个learning块的questions数组，按用户要求生成完整题数（最多32题一组），不要一题一图。采用逐题闯关卡片：进度、得分、锁定选项、选后解析、下一题、总分与重做。不先生成概念图，不在正文或图注泄露答案，不加载技能或手写控制JS。超出32题时分组，说明范围。';
     const choice=s.presentation==='comparison'?'对比优先使用简明正文或并排对照；只有图形能揭示差异时才调用工具。':
-      s.presentation==='experiment'?'参数实验优先同一张图和一项主控件；图、读数及说明共用一个确定的状态。':
-      s.presentation==='explicit'?'用户明确要图或交互，先做一张能回答问题的主图。':'先给关键结论或因果关系；图解只有在能说明文字不易表达的关系时才使用。';
+      s.presentation==='experiment'?'简单函数实验用原生 chart 的 expr 和 cursor 动点，滑块、derive 读数和正文共用一个输入。复杂场景再用自定义脚本。':
+      s.presentation==='explicit'?'用户明确要图或交互：先直接说明当前要点，再提交能回答它的最小必要图；若明确只要图则不增加多余正文。':'先给关键结论或因果关系；图解只有在能说明文字不易表达的关系时才使用。';
     return (s.readSources?'先读取必要资料并核实，再回答。':'')+choice
-      +' 有需要时直接用vie_explain；恰好有可复用实验时可用vie_auto。比较才并排，原理只保留与当前问题有关的主图。用一项能改变内容的控件，清楚标单位和假设；移动首屏不能丢图的关键读数。不加重复标题、假交互、出图预告或装饰动画。完整推导、原生代码块、适用范围写在Harness正文。修图用visualId/baseRevision/changes，不重画其他图。'+lookup;
+      +' 原生正文先讲当前关系，图只服务相邻段落；按段落就地解释图。工具返回后先解释该图，独立新关系确有图解增益才串行追加，否则原生正文收尾；必须在同一教学点同时联动观察的视图才合组，不能用共用输入合并不同学习阶段。不可用关系、数据或交互不要补造。修图用visualId/baseRevision/changes，只修目标图。'+lookup;
 
   }
   function guidance(agent){
     const s=state(agent);
     if(!s?.active)return '';
     const lesson=learningGuidance(s);
-    const base=guidanceBase(agent,lesson);
+    let base=guidanceBase(agent,lesson);
+    if(s.studyExitCheck&&s.learningOutputs.has('quiz')&&!s.runtimeErrors?.length)return '本课练习卡已提交，不重复题目，不给答案或额外练习。正常结束。';
+    if(s.studyExitCheck&&!closing(s)&&!s.lastFailure&&!s.runtimeErrors?.length&&!quizCompletionOnly(s))base=base.replace('已讲清就结束，','讲清后交付收尾练习，')+' '+VIE_EXIT_GUIDE;
+    const initial=!s.visuals.size&&!s.lastFailure&&!s.runtimeErrors?.length&&!s.resumeAfterTruncation&&!s.resumeAfterTimeout&&!closing(s);
+    const interaction=initial?interactionOpportunityGuidance(s.interactionOpportunity):'';
+    const shortcutGuide=initial&&hideStudyShortcut(s)?'普通学习讲解用vie_explain按当前关系生成最小必要原生图，无需查找预制模板。\n':'';
+    const prefix=shortcutGuide+(initial&&s.localLesson?'先用一两句正文讲清第一步，再就地给最小必要图。只处理眼前这个关系，不预写整篇脚本。后续再按题目顺序展开，保留例题和推导。稳定教材原理直接讲，不为绘图多搜。用户要求联网、来源或关键事实待核对时按需检索；明确不联网则不搜；不能确认就标明缺口。\n':'')+(interaction?interaction+'\n':'');
     if(lesson){
-      if(base===lesson)return base;
+      if(base===lesson)return prefix+(initial&&s.study&&!s.practice&&(s.learning.steps.includes('lesson')||s.learning.noQuiz)?VIE_STUDY_POLICY+'\n':'')+base+(studyQuizBudget(s)?' 本轮图解额度按实际教学分配：最多 '+conceptLimit(s)+' 张必要讲解图，另有一张独立练习卡额度。无需删掉确有教学作用的隔离体等图；同一张图不要重复绘制。'+(s.learning.numeric?' 如果教学文章已完整交替排列图和解说，可把唯一的 learning.numeric 放在文章最后一个 block，一次交付全部原题和练习，不必再次调用。练习前图解完整，练习后不要追加答案或解析正文。':''):'');
       const boundary=s.learning.deferred?' 新测验交卷前，正文和图注不得透露答案、解析或提示。':s.learning.noQuiz?' 本轮省略测验。':'';
-      return base+boundary;
+      return prefix+base+boundary;
     }
-    return (s.study&&!s.practice?VIE_STUDY_POLICY+'\n':'')+base;
+    return prefix+(initial&&s.study&&!s.practice?VIE_STUDY_POLICY+'\n':'')+base;
   }
   function registryFilter(agent,definitions,mayRepair){
     const names=definitions.map(tool=>tool.name);
@@ -8423,11 +9644,13 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
       return deny.length?{deny}:undefined;
     }
     const s=state(agent);
+    if(s?.research?.offered&&!s.research.finished)return {allow:names.filter(name=>allowed(agent,name))};
     if(!s?.active||!names.some(name=>VIE_FAST_TOOLS.has(name)))return;
     if(s.failures>=repairLimit(s)||s.requests>=options.fastMaxRequests-1)return {allow:[]};
     if(closing(s)&&!mayRepair(agent,s.turn))return {allow:[]};
+    if(quizCompletionOnly(s))return {allow:names.filter(name=>name==='vie_explain')};
     // Keep visual tools selectable until assembly consumes any late Web repair feedback.
-    return {allow:names.filter(name=>VIE_FAST_TOOLS.has(name)||allowed(agent,name))};
+    return {allow:names.filter(name=>!(name==='vie_auto'&&hideStudyShortcut(s))&&(VIE_FAST_TOOLS.has(name)||allowed(agent,name)))};
   }
   function assembly(value,{agent}={},definitions=[]){
     const legacyTools=Array.isArray(value.tools)?value.tools:undefined;
@@ -8438,6 +9661,7 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     };
     const s=state(agent);
     if(s?.reason==='visual-context')return {...value,sections:[...value.sections,{name:'dsh-vie:fast-turn',order:2951,interpolate:false,text:'这是沿用上一张图的追问。以用户带入的参数和当前问题作答，只引用已知图形和数值；未给出的设置不要猜测。除非用户明确要求改图或重新绘制，否则用正文回答、不重画图。'}]};
+    if(s?.research?.offered&&!s.research.finished)return {...value,...(legacyTools?{tools:legacyTools.filter(t=>allowed(agent,t.name))}:{}),sections:[...value.sections.map(section=>section.name==='computer-use:dsh-cua'?{...section,text:''}:section)]};
     if(!s?.active)return value;
     // Missing capability on initial assembly means another scope disabled VIE.
     // A later empty tool set can also be our own closing assembly.
@@ -8447,7 +9671,7 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     return {
       ...value,
       ...(legacyTools?{tools:isClosing?[]:legacyTools.filter(t=>allowed(agent,t.name))}:{}),
-      sections:[...value.sections,{name:'dsh-vie:fast-turn',order:2951,text:guidance(agent),interpolate:false}]
+      sections:[...value.sections.map(section=>section.name==='computer-use:dsh-cua'?{...section,text:''}:section),{name:'dsh-vie:fast-turn',order:2951,text:guidance(agent)+(s.readSources?'':' 本轮是概念讲解，不必查插件源码、开发文档或操作电脑，使用已声明的绘图工具；没有必要就直接讲解。'),interpolate:false}]
     };
   }
   function restore(agent,config){
@@ -8457,37 +9681,51 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     overrides.delete(agent);return out;
   }
   function request({agent,turn,step},config){
-    const s=state(agent);if(s?.turn===turn)s.performance?.startRequest();if(!s?.active||s.turn!==turn)return restore(agent,config);
+    const s=state(agent);if(s?.turn===turn)s.performance?.startRequest();if(s?.research?.offered&&!s.research.finished&&s.turn===turn){
+      config=restore(agent,config);s.research.offerRequests=(s.research.offerRequests??0)+1;const cap=s.research.attempted||s.research.offerSpent?256:1536;const out={...config,maxTokens:Math.min(Number.isSafeInteger(config.maxTokens)?config.maxTokens:cap,cap)};
+      overrides.set(agent,{original:Object.hasOwn(config,'maxTokens')?{maxTokens:config.maxTokens}:{},patch:{maxTokens:out.maxTokens}});s.performance?.limit(out.maxTokens);return out;
+    }if(!s?.active||s.turn!==turn){const out=restore(agent,config);if(s?.turn===turn)s.performance?.limit(out.maxTokens);return out;}
     // Restore only this instance's own override, preserving independent user edits.
     config=restore(agent,config);s.fresh=false;
     if(agent.session?.id){routes.delete(agent.session.id);routes.set(agent.session.id,{agent,s});while(routes.size>64)routes.delete(routes.keys().next().value);}
     const final=closing(s);
     if(!s.steps.has(step)){s.steps.add(step);s.requests++;}
-    const record=(out,cap=0)=>{s.requestLimits={provider:out.provider,model:out.model,inheritedMaxTokens:config.maxTokens??null,configuredVIECap:cap,effectiveMaxTokens:out.maxTokens??null,outputLimitSource:out.maxTokens!==config.maxTokens?'vie-explicit':'harness',reasoningEffort:out.reasoningEffort??null,reasoningSource:out.reasoningEffort!==config.reasoningEffort?'vie-explicit':'harness'};VIE_WORKFLOW_STATS.set(agent,{...VIE_WORKFLOW_STATS.get(agent),requests:s.requests,firstGraphicMs:s.firstVisibleMs,firstSubmittedMs:s.firstSubmittedMs,firstVisibleMs:s.firstVisibleMs,firstReadyMs:s.firstReadyMs,...s.requestLimits});return out;};
-    if(s.keepEffort||s.resumeAfterTruncation)return record(config);
+    const record=(out,cap=0)=>{s.performance?.limit(out.maxTokens);s.requestLimits={provider:out.provider,model:out.model,inheritedMaxTokens:config.maxTokens??null,configuredVIECap:cap,effectiveMaxTokens:out.maxTokens??null,outputLimitSource:out.maxTokens!==config.maxTokens?'vie-explicit':'harness',reasoningEffort:out.reasoningEffort??null,reasoningSource:out.reasoningEffort!==config.reasoningEffort?'vie-explicit':'harness'};VIE_WORKFLOW_STATS.set(agent,{...VIE_WORKFLOW_STATS.get(agent),requests:s.requests,firstGraphicMs:s.firstVisibleMs,firstSubmittedMs:s.firstSubmittedMs,firstVisibleMs:s.firstVisibleMs,firstReadyMs:s.firstReadyMs,...s.requestLimits});return out;};
+    if(s.keepEffort||s.resumeAfterTruncation||s.reason==='continuation')return record(config);
     let saved=overrides.get(agent);if(!saved){saved={original:{},patch:{}};for(const k of ['maxTokens','reasoningEffort'])if(Object.hasOwn(config,k))saved.original[k]=config[k];overrides.set(agent,saved);}
     // Respect independently changed settings instead of restoring over a new user choice.
     for(const [k,v]of Object.entries(saved.patch))if(config[k]!==v){if(Object.hasOwn(config,k))saved.original[k]=config[k];else delete saved.original[k];}
     const out={...config};
-    const cap=s.visuals.size||final?options.fastProseTokens:options.fastMaxTokens;
+    const ordinaryDefaults=options.fastMaxTokens===12288&&options.fastProseTokens===4096;
+    const complex=ordinaryDefaults&&(s.dimension===3||s.readSources||s.practice||s.learning.steps.includes('quiz')||s.learning.steps.includes('review'));
+    const moreVisual=s.visuals.size>0&&(!s.rendered||s.flow.strict&&!s.flow.article);
+    // A failed teaching stage still needs a final native answer. Grant only one
+    // already-scheduled tool-free closing step the existing visual-size cap,
+    // not a new tool call, turn, unbounded provider cap, or reasoning change.
+    if(ordinaryDefaults&&!complex&&final&&s.closingAtAssembly===true&&s.visuals.size>0&&s.lastFailure&&s.failures>=repairLimit(s)&&
+       (s.stepwiseLesson||s.flow?.strict||s.learning.steps.includes("lesson"))&&["high","max"].includes(config.reasoningEffort)&&
+       Number.isSafeInteger(step)&&s.finalTextRecoveryStep===undefined)s.finalTextRecoveryStep=step;
+    const recoverFinalText=ordinaryDefaults&&!complex&&final&&s.closingAtAssembly===true&&s.finalTextRecoveryStep===step&&Number.isSafeInteger(step);
+    const cap=complex?0:recoverFinalText?options.fastMaxTokens:final||s.visuals.size&&!moreVisual?options.fastProseTokens:options.fastMaxTokens;
     if(cap>0){out.maxTokens=Math.min(Number.isSafeInteger(config.maxTokens)?config.maxTokens:cap,cap);saved.patch.maxTokens=out.maxTokens;}
     if(options.fastEffort==='low'&&!s.keepEffort&&['deepseek-account','deepseek-official'].includes(config.provider)&&(!config.reasoningEffort||['high','max'].includes(config.reasoningEffort))){out.reasoningEffort='low';saved.patch.reasoningEffort='low';}
     return record(out,cap);
   }
-  function reserve(exec){const s=state(exec.agent);if(!allowed(exec.agent,exec.name,exec.arguments))return false;s?.performance?.toolStart(exec);if(s?.active&&VIE_FAST_TOOLS.has(exec.name)){if(exec.arguments?.changes)s.pendingRepairs.set(exec.callId,exec.arguments.visualId);s.pending.set(exec.callId,exec.arguments?.changes?(s.visualIds.has(exec.arguments.visualId)?0:s.baselineUnits.get(exec.arguments.visualId)??1):visualWeight(exec.arguments));}return true;}
-  function release(exec){const s=state(exec.agent);s?.pending.delete(exec.callId);s?.pendingRepairs.delete(exec.callId);}
+  function reserve(exec){const s=state(exec.agent);if(!allowed(exec.agent,exec.name,exec.arguments)||sequenceIssue(exec))return false;if(s?.studyExitCheck&&validStudyExit(s,exec.arguments)){s.exitPending=exec.callId;if(s.exitOffered)s.exitAttempted=true;}if(s?.research?.offered&&!s.research.finished)s.research.attempted=true;if(s?.active&&exec.name==='skill')s.skillAttempted=true;s?.performance?.toolStart(exec);if(s?.active&&VIE_FAST_TOOLS.has(exec.name)){if(!exec.arguments?.changes){const limit=visualLimit(s,exec.arguments),normal=visualLimit(s),units=visualWeight(exec.arguments),reserved=reservedQuizUnit(s,exec.arguments);if(limit>normal&&units>normal-reserved)s.pendingElasticLimits.set(exec.callId,{limit,units,reserved});}if(exec.arguments?.changes)s.pendingRepairs.set(exec.callId,exec.arguments.visualId);s.pending.set(exec.callId,exec.arguments?.changes?(s.visualIds.has(exec.arguments.visualId)?0:s.baselineUnits.get(exec.arguments.visualId)??1):visualWeight(exec.arguments));}return true;}
+  function release(exec){const s=state(exec.agent);if(s&&s.exitPending===exec.callId)delete s.exitPending;s?.pending.delete(exec.callId);s?.pendingRepairs.delete(exec.callId);s?.pendingElasticLimits.delete(exec.callId);}
   function result(exec,value){
+    const grant=state(exec.agent)?.pendingElasticLimits.get(exec.callId);
     release(exec);
-    const s=state(exec.agent);s?.performance?.toolEnd(exec,value);if(!s?.active){if(s?.performance)VIE_WORKFLOW_STATS.set(exec.agent,{...s.performance.snapshot(),firstSubmittedMs:s.firstSubmittedMs??null});return;}
+    const s=state(exec.agent);s?.performance?.toolEnd(exec,value);const research=s?.research;if(research?.offered&&!research.finished&&research.attempted&&!research.repairUsed&&!research.repairPending&&!research.hasVisual){const failure=researchSchemaFailure(exec,value);if(failure)research.repairPending=failure;}if(s?.research&&value&&value.isError!==true&&!value.error){if(researchReadTool(exec.name))s.research.evidence=Math.min(32,s.research.evidence+1);if(/^vie_/.test(exec.name)&&value.meta?.kind==='vie'&&value.meta.valid===true)s.research.hasVisual=true;}if(!s?.active){if(s?.performance)VIE_WORKFLOW_STATS.set(exec.agent,{...s.performance.snapshot(),firstSubmittedMs:s.firstSubmittedMs??null});return;}
     if(VIE_SEARCH_TOOLS.has(exec.name)||VIE_READ_TOOLS.has(exec.name))s.searches++;
-    s.lastTool=exec.name;if(value.meta?.visualId&&Number.isInteger(value.meta.visualUnits))s.baselineUnits.set(value.meta.visualId,value.meta.visualUnits);
+    s.lastTool=exec.name;if(value.meta?.visualId&&Number.isInteger(value.meta.visualUnits)){s.baselineUnits.set(value.meta.visualId,value.meta.visualUnits);if(grant&&value.meta.kind==='vie'&&value.meta.visualUnits===grant.units)s.baselineElasticLimits.set(value.meta.visualId,grant);}
     if(value.isError!==true&&value.meta?.kind==='vie'&&value.meta.valid===true)recordLearningOutputs(s.learningOutputs,value.meta);
-    if(VIE_FAST_TOOLS.has(exec.name)){if(value.isError!==true&&value.meta?.kind==='vie'&&value.meta.valid===true){delete s.lastFailure;if(value.meta.visualId)s.visualIds.add(value.meta.visualId);s.runtimeErrors=(s.runtimeErrors??[]).filter(e=>e.visualId!==value.meta.visualId);const id=value.meta.anchorCallId??value.meta.visualId??exec.callId??s.visuals.size;for(let i=0;i<(value.meta.visualUnits??visualWeight(exec.arguments));i++)s.visuals.add(i?String(id)+':'+i:id);s.rendered=value.meta.more!==true;if(s.firstSubmittedMs===undefined)s.firstSubmittedMs=clock()-s.started;}else if(!/VIE_(?:VISUAL|REPAIR)_BUDGET/.test(JSON.stringify(value))){s.failures++;s.lastFailure={error:value.meta?.error??value.error?.message??value.content?.[0]?.text??value.note??'VIE tool arguments were rejected',errorCode:value.meta?.errorCode??'VIE_TOOL_ARGUMENTS',errorPath:value.meta?.errorPath??'$',repairHint:value.meta?.repairHint??''};}}
+    if(VIE_FAST_TOOLS.has(exec.name)){if(value.isError!==true&&value.meta?.kind==='vie'&&value.meta.valid===true){rememberVisualAnchor(s,exec,value.meta);if(articleArgs(exec.arguments)||value.meta.layout==='article')s.flow.article=true;if(!exec.arguments?.changes&&(value.meta.placement??exec.arguments?.placement??'flow')==='flow'){s.flow.submitted=true;s.flow.bridge=false;}delete s.lastFailure;if(value.meta.visualId)s.visualIds.add(value.meta.visualId);s.runtimeErrors=(s.runtimeErrors??[]).filter(e=>e.visualId!==value.meta.visualId);const id=value.meta.anchorCallId??value.meta.visualId??exec.callId??s.visuals.size;for(let i=0;i<(value.meta.visualUnits??visualWeight(exec.arguments));i++)s.visuals.add(i?String(id)+':'+i:id);s.rendered=value.meta.more!==true;if(s.firstSubmittedMs===undefined)s.firstSubmittedMs=clock()-s.started;}else if(!/VIE_(?:(?:VISUAL|REPAIR)_BUDGET|FLOW_ORDER)/.test(JSON.stringify(value))&&!(exec.name==="vie_auto"&&hideStudyShortcut(s)&&/VIE_SHORTCUT_POLICY/.test(JSON.stringify(value)))){s.failures++;s.lastFailure={error:value.meta?.error??value.error?.message??value.content?.[0]?.text??value.note??'VIE tool arguments were rejected',errorCode:value.meta?.errorCode??'VIE_TOOL_ARGUMENTS',errorPath:value.meta?.errorPath??'$',repairHint:value.meta?.repairHint??''};}}
     if(VIE_SEARCH_TOOLS.has(exec.name)&&value.isError===true){const reason=JSON.stringify(value.error??value.content??value.message??'').slice(0,5000);if(/API.?key|credential|ACCOUNT_QUOTA|quota|balance|unauthori[sz]ed|authentication|凭据|密钥|额度/i.test(reason))s.searchUnavailable.add(exec.name);}
     VIE_WORKFLOW_STATS.set(exec.agent,{requests:s.requests,searches:s.searches,repairs:s.failures,visuals:s.visuals.size,firstTextMs:s.firstTextMs,renderTimingOrigin:'host-observed',firstSubmittedMs:s.firstSubmittedMs,firstGraphicMs:s.firstVisibleMs,firstVisibleMs:s.firstVisibleMs,firstReadyMs:s.firstReadyMs,elapsedMs:clock()-s.started,...s.requestLimits,...s.performance?.snapshot(),truncated:!!s.truncated});
   }
 
-  function observe(session,event){const s=sessions.get(session);if(s&&event.type==='turn/end'&&event.data?.turn===s.turn)s.truncated=event.data.reason?.kind==='max-tokens';}
+  function observe(session,event){const s=sessions.get(session);if(s?.research&&event.type==='turn/end'&&event.data?.turn===s.turn)s.research.finished=true;if(s?.research?.offered&&s.research.offerRequests&&event.type==='step/end'&&event.data?.turn===s.turn){const r=s.research;if(r.repairPending&&!r.repairUsed&&!r.hasVisual){r.repair=r.repairPending;delete r.repairPending;r.repairUsed=true;r.attempted=false;r.offerSpent=false;}else r.offerSpent=true;}if(s?.research&&event.type==='assistant/message'&&event.data?.turn===s.turn){const blocks=event.data.message?.content??[];s.research.lastText=blocks.filter(b=>b.type==='text').map(b=>b.text??'').join('\n').slice(0,18001);s.research.lastHadCalls=blocks.some(b=>b.type==='tool-call');}if(s?.active)flowOrderRecord(s,event);if(s&&event.type==='turn/end'&&event.data?.turn===s.turn)s.truncated=event.data.reason?.kind==='max-tokens';}
   async function* stream(call,next){
     const route=routes.get(call.sessionId),agent=route?.agent,s=route?.s;
     if(call.purpose||s?.allowProtocolText||!s?.active||states.get(agent)!==s||modeFor(agent)==='off'){yield* next();return;}
@@ -8503,6 +9741,11 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
       }
       if(chunk.type==='finish'){
         for(const [index,g]of guards){const text=g.push('',true);if(text)yield {type:'text-delta',index,text};}guards.clear();
+        // A cap can stop a model before it emits complete tool arguments. Retry once
+        // with a smaller native graphic, never loop or request a larger budget.
+        if(chunk.reason?.kind==='max-tokens'&&!call.signal?.aborted&&!s.visuals.size&&!s.budgetRetry&&s.requests<options.fastMaxRequests-1&&s.requestLimits?.outputLimitSource==='vie-explicit'&&typeof agent.inject==='function'){
+          s.budgetRetry=1;agent.inject({id:'vie-budget-'+s.turn,role:'user',source:{kind:'vie-format-check'},content:[{type:'text',text:'本轮已达到输出预算。仅继续未完成内容；优先用最简原生chart/graphic/Flow/Diagram，不加载技能、不重复推理、不要复杂SVG/JS。若图没有必要，直接完成简短正确的正文；不增加预算。'}]});
+        }
         if(malformed&&!realCall&&!call.signal?.aborted&&chunk.reason?.kind!=='max-tokens'&&chunk.reason?.kind!=='error'&&chunk.reason?.kind!=='aborted'&&!s.formatFeedback&&typeof agent.inject==='function'){
           s.formatFeedback=1;agent.inject({id:'vie-format-'+s.turn,role:'user',source:{kind:'vie-format-check'},content:[{type:'text',text:'VIE_FORMAT_INVALID：上一条响应把工具调用写成了DSML/DSEL正文，已拦截；没有执行该调用。不要复述源码或伪造调用标签。'+(closing(s)?'工具预算已结束，请直接用正常正文完成解释。':'如仍需这张图，使用本次真实提供的vie_explain工具提交document对象；保留已完成的图和解释。只纠正本次格式，不重新检索。')}]});
         }
@@ -8515,9 +9758,57 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     if(report.status==='ready')s.firstReadyMs=s.firstReadyMs===undefined?report.observedMs:Math.min(s.firstReadyMs,report.observedMs);
     VIE_WORKFLOW_STATS.set(agent,{...VIE_WORKFLOW_STATS.get(agent),renderTimingOrigin:'host-observed',firstSubmittedMs:s.firstSubmittedMs,firstGraphicMs:s.firstVisibleMs,firstVisibleMs:s.firstVisibleMs,firstReadyMs:s.firstReadyMs,...s.performance?.snapshot(),renderTimingOrigin:'host-observed'});
   }
-  return {options,claim,state,allowed,guidance,assembly,registryFilter,request,result,observe,stream,reserve,release,denial,renderReport};
+  function offerStudyExit({agent,turn,signal}){
+    const s=state(agent);
+    if(!s?.studyExitCheck||s.turn!==turn||modeFor(agent)==='off'||s.exitOffered||!pendingLearningQuiz(s)||closing(s)||s.closingAtAssembly||signal?.aborted||s.truncated||s.timedOut||s.lastFailure||s.failures||s.runtimeErrors?.length||s.pending.size||!s.flow.bridge||!['stop','completed'].includes(s.finishReason)||s.requests>=options.fastMaxRequests-2||typeof agent.inject!=='function')return false;
+    s.exitOffered=true;agent.inject({id:'vie-study-exit-'+turn,role:'user',source:{kind:'vie-format-check'},content:[{type:'text',text:'讲解已完成，仅补一张可提交随堂练习；禁止重讲、重画、搜索和加提示。'+VIE_EXIT_GUIDE}]});return true;
+  }
+  function studyExitConclude(exec,meta){const s=state(exec?.agent);return !!(s?.studyExitCheck&&exec.name==='vie_explain'&&meta?.valid===true&&meta.learningOutputs?.includes('quiz')&&validStudyExit(s,exec.arguments));}
+  function offerResearch({agent,turn,signal}){
+    const s=state(agent),r=s?.research;
+    if(!options.fastWorkflow||!r||r.finished||modeFor(agent)==='off'||s.effectiveMode!=='on'||s.turn!==turn||signal?.aborted||r.offered||r.hasVisual||!r.evidence||r.lastHadCalls||!['stop','completed'].includes(r.finishReason)||typeof agent?.inject!=='function')return false;
+    const relation=researchRelationship(r.lastText);if(!relation)return false;
+    const focus={
+      changes:'选一项有明确前后值的指标，用 graphic comparison 按对象分组，每组前后各一根条。只选同单位的可核实样本，注明来源与条件，缺测、推测和歧义项跳过，负值改用 chart。',
+      structure:'用 visual Diagram 将同样的少量元素并排排布，画清方向和对齐关系，不用文字框代替空间示意。'+RESEARCH_DIAGRAM_SCHEMA_HINT,
+      flow:'用 visual Flow 表示实际路径，明确分支条件和返回方向。',
+      comparison:'用一张带单位的原生图显示数值差距，避免给独立类别连线。',
+      status:'用 graphic status 对比状态，标清适用条件，区分未知与不支持。'
+    }[relation];
+    r.offered=true;agent.inject({id:'vie-research-visual-'+turn,role:'user',source:{kind:'vie-format-check'},content:[{type:'text',text:'基于刚才已核实的关系，用一次 vie_explain 提交一张静态图，document.blocks 仅放该图。'+focus+'不要再搜索或重述正文。若证据不足或没有额外视觉信息，直接结束。'}]});return true;
+  }
+  function researchConclude(exec){const r=state(exec?.agent)?.research;return !!(r?.offered&&!r.finished&&r.attempted&&VIE_FAST_TOOLS.has(exec.name));}
+  return {options,claim,state,allowed,guidance,assembly,registryFilter,request,result,observe,stream,reserve,release,denial,renderReport,offerResearch,researchConclude,offerStudyExit,studyExitConclude};
 }
-function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'auto'},feedback){
+// DSH 0.4.0-rc.1 has no post-resolution tool-declaration filter. restrict() masks
+// inherited registrations only; CUA's per-Agent include is exempt. Narrow the
+// documented ToolStep.capture input (not the root, its hosts, or its executors).
+// Both provider declarations and per-step admission then use the SAME exact entries.
+// Plugin hot reload and concurrent Agent sessions keep independent, disposable leases.
+const VIE_CAPTURE_LEASES=Symbol.for('dsh-vie.0.34.tool-step-projection');
+function installVIEStepProjection(ctx,Step){
+  if(typeof Step?.capture!=='function')return;
+  let shared=Step.capture[VIE_CAPTURE_LEASES];
+  if(!shared){
+    if(!Object.getOwnPropertyDescriptor(Step,'capture')?.writable){ctx.logger?.warn?.('VIE: immutable ToolStep; native registry restrictions and execution gate remain active.');return;}
+    const base=Step.capture,owners=new Set();
+    function capture(registry,agent){
+      const policies=[...owners].map(owner=>owner.get(agent)).filter(Boolean);
+      if(!policies.length)return base.call(this,registry,agent);
+      return base.call(this,{getAll(viewer){
+        let entries=registry.getAll(viewer);
+        for(const policy of policies)entries=policy(entries);
+        return entries;
+      }},agent);
+    }
+    shared={base,owners,capture};
+    Object.defineProperty(capture,VIE_CAPTURE_LEASES,{value:shared});Step.capture=capture;
+  }
+  const owner=new WeakMap();shared.owners.add(owner);
+  ctx.effect?.(()=>()=>{shared.owners.delete(owner);if(!shared.owners.size&&Step.capture===shared.capture)Step.capture=shared.base;});
+  return owner;
+}
+function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'auto'},feedback,Step){
   if(typeof ctx.on!=='function'||!ctx.systemPrompt)return;
   const workflow=createVisualWorkflow(options,()=>Date.now(),agent=>mode.get(agent));
   // The 0.3 host offers a selected root; the 0.2 host exposes definitions.
@@ -8534,13 +9825,14 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
   function clearInactivePromptSections(value){
     if(!rootTools)return value;
     const sections=[...value.sections];
-    for(const [name,order]of [['dsh-vie:entry',2950],['dsh-vie:fast-turn',2951],['dsh-vie:runtime',2952]]){
+    for(const [name,order]of [['dsh-vie:entry',2950],['dsh-vie:fast-turn',2951],['dsh-vie:runtime',2952],['dsh-vie:research-stage',2953]]){
       if(!sections.some(section=>section.name===name))sections.push({name,order,text:'',interpolate:false});
     }
     return {...value,sections};
   }
-  const restrictions=new Map(),sessionAgents=new WeakMap();
+  const projections=installVIEStepProjection(ctx,Step),restrictions=new Map(),sessionAgents=new WeakMap();
   function clearRestriction(agent){
+    projections?.delete(agent);
     restrictions.get(agent)?.();
     restrictions.delete(agent);
   }
@@ -8554,17 +9846,34 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
       restrictions.set(agent,scopedTools.restrict({deny:[...VIE_NAMES]}));
       return;
     }
-    if(!off&&(!workflow.state(agent)?.active
-      ||!toolDefinitions(agent).some(tool=>VIE_FAST_TOOLS.has(tool.name))))return;
+    if(!off&&(!workflow.state(agent)?.active&&!workflow.state(agent)?.research?.offered
+      ||!toolDefinitions(agent).some(tool=>VIE_FAST_TOOLS.has(tool.name))&&!workflow.state(agent)?.research?.offered))return;
     const filter=workflow.registryFilter(agent,rootTools?toolDefinitions(agent):toolDefinitions(),(subject,turn)=>feedback?.mayRepair(subject,turn));
     if(filter)restrictions.set(agent,scopedTools.restrict(filter));
+    if(filter?.allow&&projections)projections.set(agent,entries=>{
+      // Peek after all restrictions and host mapping; never swap a wrapped entry for its origin.
+      const s=workflow.state(agent);
+      if(mode.get(agent)==='off')return entries;
+      if(s?.research?.offered){const names=new Set(filter.allow);return entries.filter(t=>names.has(t.name));}
+      if(!s?.active)return entries;
+      if(s.requests>=workflow.options.fastMaxRequests-1||completedArticle(s)&&!feedback?.hasRepairError?.(agent,s.turn))return [];
+      const names=new Set(filter.allow);
+      return entries.filter(t=>names.has(t.name));
+    });
   }
   ctx.effect?.(()=>()=>{for(const agent of restrictions.keys())clearRestriction(agent);});
   const stopRenderReports=feedback?.onReport?.((agent,report)=>workflow.renderReport(agent,report));ctx.effect?.(()=>()=>stopRenderReports?.());
   const timers=new Set();
   const finish=s=>{if(!s)return;if(s.timer){clearTimeout(s.timer);timers.delete(s.timer);s.timer=null;}s.removeAbort?.();s.removeAbort=null;};
   ctx.effect?.(()=>()=>{for(const timer of timers)clearTimeout(timer);timers.clear();});
-  ctx.systemPrompt.section({name:'dsh-vie:entry',order:2950,interpolate:false,text:context=>mode.get(context?.agent)==='off'||plainVisualTurn(workflow.state(context?.agent))?'':VIE_ENTRY_POLICY+(mode.get(context?.agent)==='study'&&!workflow.state(context?.agent)?.active?VIE_STUDY_POLICY:'')+' 用户要求纯文字或开发/调试时遵循该请求。'});
+  ctx.systemPrompt.section({name:'dsh-vie:entry',order:2950,interpolate:false,text:context=>{
+    const agent=context?.agent,s=workflow.state(agent),setting=mode.get(agent),effective=s?.effectiveMode??(setting==='auto'?'on':setting);
+    if(setting==='off'||plainVisualTurn(s))return '';
+    const research=s?.reason==='research-answer',reading=s?.active||['answer-first','research-answer'].includes(s?.reason);
+    const standard=(effective==='on'&&reading||research)&&typeof VIE_AUTO_POLICY==='string'?'\n'+VIE_AUTO_POLICY:'';
+    const lesson=effective==='study'&&!s?.active&&(!s||reading)?'\n'+VIE_STUDY_POLICY:'';
+    return VIE_ENTRY_POLICY+lesson+standard+(research?' 这是外部来源的只读问题分析，不是安装、修改、硬件操作或开发排障。先核实必要证据；不要为了绘图而额外读取开发文件、耗费工具调用，也不要展示未核实数字。完成核实后，若已有有意义的结构关系、状态、真实数据或横向比较，优先在答复中自然穿插相应图解；简单总结或事实用正文。研究与读取工具原样可用。':'')+' 用户要求纯文字或开发/调试时遵循该请求。';
+  }});
   ctx.on('agent/inbox/claimed',payload=>{
     const {agent,message,turn}=payload;
     const userMessage=message?.source?.kind==='user';
@@ -8576,6 +9885,8 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
       syncRestriction(agent);
     }
   });
+  ctx.systemPrompt.section({name:'dsh-vie:research-stage',order:2953,interpolate:false,text:context=>mode.get(context?.agent)!=='off'?researchStageGuidance(workflow.state(context?.agent)):''});
+  ctx.on('agent/turn-stopping',payload=>{if(projections&&(workflow.state(payload.agent)?.research||workflow.state(payload.agent)?.studyExitCheck)&&toolDefinitions(payload.agent).some(t=>t.name==='vie_explain')&&(workflow.offerResearch(payload)||workflow.offerStudyExit(payload)))syncRestriction(payload.agent);});
   ctx.on('session/event',(session,event)=>{
     workflow.observe(session,event);
     const agent=sessionAgents.get(session);
@@ -8609,13 +9920,15 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
   });
   ctx.on('agent/assistant-stream',({agent,frame})=>{
     const s=workflow.state(agent);if(!s)return;
-    if(frame.type==='chunk')s.performance?.chunk(frame.chunk);
-    if(frame.type==='end')s.performance?.end();
+    if(frame.type==='start'&&frame.turn!==undefined&&frame.turn!==s.turn)return;
+    s.performance?.frame(frame);
+    if(s.research&&frame.type==='chunk'&&frame.chunk?.type==='finish')s.research.finishReason=frame.chunk.reason?.kind;
     if(!s.active){if(s.performance)VIE_WORKFLOW_STATS.set(agent,s.performance.snapshot());return;}
-    if(frame.type==='chunk'&&frame.chunk?.type==='text-delta'&&s.firstTextMs===undefined)s.firstTextMs=Date.now()-s.started;
+    if(frame.type==='chunk'&&frame.chunk?.type==='text-delta'&&typeof frame.chunk.text==='string'&&frame.chunk.text.trim()&&s.firstTextMs===undefined)s.firstTextMs=Date.now()-s.started;
     if(frame.type==='chunk'&&frame.chunk?.type==='finish'){s.finishReason=frame.chunk.reason?.kind;if(s.finishReason==='max-tokens')s.truncated=true;}
     if(frame.type==='end'){finish(s);VIE_WORKFLOW_STATS.set(agent,{requests:s.requests,searches:s.searches,repairs:s.failures,visuals:s.visuals.size,firstTextMs:s.firstTextMs,renderTimingOrigin:'host-observed',firstSubmittedMs:s.firstSubmittedMs,firstGraphicMs:s.firstVisibleMs,firstVisibleMs:s.firstVisibleMs,firstReadyMs:s.firstReadyMs,lastRequestMs:Date.now()-(s.requestStarted??s.started),timedOut:!!s.timedOut,formatIssues:s.formatIssues??0,formatFeedback:s.formatFeedback??0,...s.requestLimits,finishReason:s.finishReason,...s.performance?.snapshot(),truncated:!!s.truncated});}
   });
+  ctx.on('agent/request-finish',async(payload,next)=>{const s=workflow.state(payload.agent);if(s?.turn===payload.turn)s.performance?.requestFinished(payload);return next();});
   ctx.on('agent/status',({agent,status})=>{
     if(status!=='idle'&&status?.kind!=='idle')return;
     finish(workflow.state(agent));
@@ -8664,27 +9977,28 @@ async function installVIESessionMode(ctx,defaultMode='auto',feedback){
   const baseDir=path.join(path.dirname(file),'vie-baselines-v1'),baselineFile=id=>path.join(baseDir,crypto.createHash('sha256').update(String(id)).digest('hex')+'.json');
   VIE_BASELINE_STORAGE={load(id){const p=baselineFile(id);if(!fs.existsSync(p)||fs.statSync(p).size>1100000)return [];const data=JSON.parse(fs.readFileSync(p,'utf8'));return data.v===1&&Array.isArray(data.entries)?data.entries.slice(-4):[];},save(id,entries){fs.mkdirSync(baseDir,{recursive:true});const target=baselineFile(id),tmp=target+'.'+process.pid+'.tmp';fs.writeFileSync(tmp,JSON.stringify({v:1,entries:entries.slice(-4)}));fs.renameSync(tmp,target);const files=fs.readdirSync(baseDir).filter(n=>/^[a-f0-9]{64}\.json$/.test(n)).map(n=>({path:path.join(baseDir,n),time:fs.statSync(path.join(baseDir,n)).mtimeMs})).sort((a,b)=>b.time-a.time);for(const f of files.slice(64))fs.unlinkSync(f.path);}};
   const mode=createVIEMode(defaultMode,snapshot,value=>{const temporary=file+'.'+process.pid+'.tmp';fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(temporary,JSON.stringify(value)+'\n');fs.renameSync(temporary,file);});
-  ctx.inject?.(['commands'],scope=>{feedback?.enable(true);scope.effect?.(()=>()=>feedback?.enable(false));return scope.commands.register({definitionId:'dsh-vie:mode',name:'vie',description:'VIE auto/on/study/off for this chat; global auto/on/study/off sets the default for other chats',input:{hint:'[auto|on|study|off|global auto|global on|global study|global off]'},handler:({agent,rawInput})=>{
+  ctx.inject?.(['commands'],scope=>{feedback?.enable(true);scope.effect?.(()=>()=>feedback?.enable(false));return scope.commands.register({definitionId:'dsh-vie:mode',name:'vie',description:'VIE auto/standard (on)/study/off for this chat; global mode sets the default for other chats',input:{hint:'[auto|standard|on|study|off|global auto|global standard|global on|global study|global off]'},handler:({agent,rawInput})=>{
     if(rawInput.trim().startsWith('__render ')){if(rawInput.length>4096)return {kind:'success',text:''};try{feedback?.receive(agent,JSON.parse(rawInput.trim().slice(9)));}catch{}return {kind:'success',text:''};}
-    const words=rawInput.trim().split(/\s+/),isGlobal=words[0]==='global',value=isGlobal?words[1]:words[0],sessionId=isGlobal?undefined:agent?.session?.id;
+    const words=rawInput.trim().split(/\s+/),isGlobal=words[0]==='global',requested=isGlobal?words[1]:words[0],value=requested==='standard'?'on':requested,sessionId=isGlobal?undefined:agent?.session?.id;
     if(rawInput.trim()==='status')return {kind:'success',text:JSON.stringify({engineVersion:typeof VIE_ENGINE_VERSION==='string'?VIE_ENGINE_VERSION:null,buildId:typeof VIE_BUILD_ID==='string'?VIE_BUILD_ID:null,...VIE_WORKFLOW_STATS.get(agent)??{status:'No visual request measured in this process'},deliveries:vieRecentDeliveries(agent),deliveryNote:'nativeCard=provided means metadata was recorded, not that the App displayed it. Native cards do not send Web render acknowledgements.'})};
-    if(!rawInput.trim())return {kind:'success',text:'VIE: '+mode.get(agent)};
-    if(!VIE_MODES.includes(value)||words.length>(isGlobal?2:1)||!isGlobal&&!sessionId)return {kind:'error',text:'Usage: /vie [auto|on|study|off|global auto|global on|global study|global off]'};
-    try{mode.set(value,sessionId);return {kind:'success',text:'VIE '+(isGlobal?'默认模式':'本聊天')+'：'+value};}catch(error){return {kind:'error',text:'VIE preference could not be saved: '+error.message};}
+    if(!rawInput.trim())return {kind:'success',text:'VIE: '+(mode.get(agent)==='on'?'标准模式':mode.get(agent))};
+    if(!VIE_MODES.includes(value)||words.length>(isGlobal?2:1)||!isGlobal&&!sessionId)return {kind:'error',text:'Usage: /vie [auto|standard|on|study|off|global auto|global standard|global on|global study|global off]'};
+    try{mode.set(value,sessionId);return {kind:'success',text:'VIE '+(isGlobal?'默认模式':'本聊天')+'：'+(value==='on'?'标准模式':value)};}catch(error){return {kind:'error',text:'VIE preference could not be saved: '+error.message};}
   }});});
   // Optional projection only; a missing composer surface does not silently turn an explicit off into on.
   try{
     const {z}=await import('zod');
     ctx.inject?.(['sessionProjections','commands'],scope=>scope.sessionProjections.register({key:'dsh-vie:mode',stateVersion:2,stateSchema:z.object({sessionId:z.string(),pending:z.boolean(),status:z.string()}),init:header=>({sessionId:header.id,pending:false,status:''}),apply:(state,event)=>{
-    if(event.type==='command/run'&&event.data?.name==='vie'&&event.data.args?.trim().startsWith('__render ')){try{const r=JSON.parse(event.data.args.trim().slice(9));return {...state,status:r.status==='error'?'图形运行需要修复':r.status==='ready'?'主图已就绪':state.status};}catch{return state;}}
+    if(event.type==='command/run'&&event.data?.name==='vie'&&event.data.args?.trim().startsWith('__render ')){try{const r=JSON.parse(event.data.args.trim().slice(9));return {...state,status:r.status==='error'?'图形运行需要修复':r.status==='ready'?'':state.status};}catch{return state;}}
     if(event.type==='user/message'){
       const message=event.data?.message??event.data,intent=visualIntent(message),setting=mode.get(state.sessionId);
       const userText=(message.content??[]).find(part=>part.type==='text')?.text??'';
-      const show=intent.active&&setting!=='off'&&!(setting==='auto'&&intent.presentation==='definition')&&!/(?:^|\n)[ \t]*(?:沿用上图|基于上图|根据上图的当前参数)[「（(:：\s]/.test(userText.trim());
+      const effective=setting==='auto'?(studyRequest(userText)?'study':'on'):setting;
+      const show=intent.active&&setting!=='off'&&!(effective==='on'&&intent.presentation==='definition')&&!/(?:^|\n)[ \t]*(?:沿用上图|基于上图|根据上图的当前参数)[「（(:：\s]/.test(userText.trim());
       return {...state,status:show?'正在准备主图…':''};
     }
     if(event.type==='tool/call'&&VIE_NAMES.has(event.data?.name))return {...state,status:'正在绘制…'};
-    if(event.type==='tool/result'&&event.data?.meta?.kind==='vie')return {...state,status:event.data.meta.valid?'图形已提交':'图形参数需要修复'};
+    if(event.type==='tool/result'&&event.data?.meta?.kind==='vie')return {...state,status:event.data.meta.valid?'':'图形参数需要修复'};
     if(event.type==='turn/end')return {...state,status:event.data?.reason?.reason?.kind==='hook'&&event.data.reason.reason.reason?.includes('VIE_REQUEST_TIMEOUT')?'出图请求超时，已停止；可降低推理档位重试。':''};
     return event.data?.name==='vie'&&event.type==='command/run'?{...state,pending:true}:event.type==='command/done'?{...state,pending:false}:state;
   },wire:{viewSchema:z.object({mode:z.enum(VIE_MODES),pending:z.boolean(),status:z.string()}),view:state=>({mode:mode.get(state.sessionId),pending:state.pending,status:state.status??''})}}));
@@ -8734,11 +10048,13 @@ function createDocumentExecutor(learningFor=()=>undefined){
         if(args.baseRevision!==base.revision)throw Error('STALE_REVISION: use baseRevision '+base.revision);
         if(!Array.isArray(args.changes)||args.changes.length<1||args.changes.length>12)throw Error('Changes require 1..12 block replacements');
         candidate=normalizeLearningDocumentAlias(JSON.parse(JSON.stringify(base.document)));id=args.visualId;revision=base.revision+1;display=appearance({...base.display,...args});anchorCallId=base.anchorCallId??anchorCallId;
+        const oldVisualUnits=documentVisualUnits(candidate);
         const seen=new Set();
         for(const change of args.changes){
           if(!change||Object.keys(change).some(k=>!['index','block','updates'].includes(k))||!Number.isInteger(change.index)||change.index<0||change.index>=candidate.blocks.length||seen.has(change.index)||(change.block!==undefined)===(change.updates!==undefined))throw Error('Each change needs a unique existing zero-based index and either block or updates');
           seen.add(change.index);candidate.blocks[change.index]=change.updates!==undefined?applyVisualFieldUpdates(candidate.blocks[change.index],change.updates,change.index):change.block;
         }
+        if(documentVisualUnits(candidate)>oldVisualUnits){const error=Error('A local repair cannot increase the baseline visual units');error.code='VIE_REPAIR_COST_GROWTH';throw error;}
       }else{
         if((args.document!==undefined)===(args.spec!==undefined))throw Error('Provide exactly one document object or legacy spec string');
         if(args.document!==undefined)candidate=args.document;
@@ -8749,7 +10065,10 @@ function createDocumentExecutor(learningFor=()=>undefined){
       candidate=normalizeLearningDocumentAlias(candidate);
       if(args.changes===undefined){
         const learning=learningFor(exec?.agent,exec?.turn);
-        const isNewQuiz=block=>block?.type==='learning'&&(block.questions||block.quiz)&&block.answers===undefined;
+        const isNewQuiz=block=>block?.type==='learning'&&(block.questions||block.quiz||block.numeric)&&block.answers===undefined;
+        if(learning?.numeric&&candidate.blocks?.some(block=>isNewQuiz(block)&&!block.numeric&&(!block.stages?.length||block.questions))){
+          throw Error('VIE_LEARNING_INVALID: 用户要求数值计算填空，请提交独立 learning.numeric 数值练习，保留讲解和阶段演示。');
+        }
         if(learning?.noQuiz&&candidate.blocks?.some(isNewQuiz)){
           throw Error('VIE_LEARNING_INVALID: the user asked to omit the quiz; use an explanation without questions');
         }
@@ -8766,11 +10085,11 @@ function createDocumentExecutor(learningFor=()=>undefined){
       const document=validateDocumentSpec(candidate);
       const learningOutputs=[];
       if(document.blocks.some(block=>block.type==='learning'&&block.answers!==undefined))learningOutputs.push('review');
-      if(candidate.blocks.some(block=>block?.type==='learning'&&block.answers===undefined&&(block.questions||block.quiz&&!block.stages?.length)))learningOutputs.push('quiz');
+      if(candidate.blocks.some(block=>block?.type==='learning'&&block.answers===undefined&&(block.questions||block.numeric||block.quiz&&!block.stages?.length)))learningOutputs.push('quiz');
       const warnings=documentControlDiagnostics(document);
       if(candidate.caption!==undefined)display=appearance({...args,caption:args.caption!==undefined?args.caption:candidate.caption});
       if(document.blocks.some(block=>block.type==='learning'&&block.answers===undefined))delete display.caption;
-      for(let i=0;i<document.blocks.length;i++)if(document.blocks[i].type==='figure')try{const figure=document.blocks[i];if(figure.js){new VIEJavaScriptParser(figure.js);validateSDKCalls(figure.js);}validateFigureReactivity(figure);}catch(error){error.path='blocks['+i+'].js';error.message=error.path+(error.code?': SDK arguments: ':': JavaScript syntax: ')+error.message;throw error;}
+      for(const {block:figure,path} of documentBlockEntries(document.blocks))if(figure.type==='figure')try{if(figure.js){new VIEJavaScriptParser(figure.js);validateSDKCalls(figure.js);}validateFigureReactivity(figure);}catch(error){error.path=path+'.js';error.message=error.path+(error.code?': SDK arguments: ':': JavaScript syntax: ')+error.message;throw error;}
       const source=documentSceneSource(document),parser=new VIEStream();parser.push(source);parser.finish();const snap=parser.snapshot();
       if(!snap.complete||snap.errors.length)throw Error(snap.errors[0]??'Incomplete scene');
       const nativeCard=vieNativeCard({title:document.title,valid:true,source},candidate);
@@ -8780,19 +10099,25 @@ function createDocumentExecutor(learningFor=()=>undefined){
         ?'题组已提交。仅交代答题方式，保留用户安排的其他段落。新题的答案和解析由题组按模式揭示。'
         :learningOutputs.includes('review')
           ?'批改卡已提交，成绩由题库和已交答案计算。按照用户要求在Harness正文继续讲解。'
-          :'现在在Harness正文解释此图；还需另一概念图可继续调用，再紧跟对应正文，不要求more:true。每张图只表达当前概念，勿把各章节拼在一个SVG。';
-      return {note:'图形结构、脚本语法与可确定的SDK参数已校验，已提交Web视图及dsh-go原生卡片元数据；客户端是否显示仍未知，不能仅据此声称渲染成功。dsh-go原生卡片不发送Web回执，回执为空不等于加载失败。visualId='+id+'，revision='+revision+'。'+next+'visualId仅用于局部修改，不能写成图片链接。'+(warnings.length?' 参数提示：'+warnings.map(w=>w.key).join('、')+' 没有声明图形消费者，请补充绑定或移除无效控件；自定义用途需验证。':''),meta:{kind:'vie',mode:'document',title:document.title,source,valid:true,'dsh-go/view':nativeCard,...(warnings.length?{warnings}:{}),...(learningOutputs.length?{learningOutputs}:{}),visualUnits:documentVisualUnits(document),renderStatus:'submitted',validationScope:'schema-and-script',visualId:id,revision,...display,...anchorCallId?{anchorCallId:String(anchorCallId)}:{}}};
+          :document.layout==='article'
+            ?'图文文章已包含就地解读，最终回复不要重复段落；若确有额外结论仅简短补充。'
+            :'现在在Harness正文解释此图；还需另一概念图可继续调用，再紧跟对应正文，不要求more:true。每张图只表达当前概念，勿把各章节拼在一个SVG。';
+      return {note:'图形结构、脚本语法与可确定的SDK参数已校验，已提交Web视图及dsh-go原生卡片元数据；客户端是否显示仍未知，不能仅据此声称渲染成功。dsh-go原生卡片不发送Web回执，回执为空不等于加载失败。visualId='+id+'，revision='+revision+'。'+next+'visualId仅用于局部修改，不能写成图片链接。'+(warnings.length?' 参数提示：'+warnings.map(w=>w.key).join('、')+' 没有声明图形消费者，请补充绑定或移除无效控件；自定义用途需验证。':''),meta:{kind:'vie',mode:'document',title:document.title,source,valid:true,'dsh-go/view':nativeCard,...(warnings.length?{warnings}:{}),...(learningOutputs.length?{learningOutputs}:{}),visualUnits:documentVisualUnits(document),...(document.layout==='article'?{layout:'article',...(typeof VIE_NATIVE_ARTICLE_MARKDOWN!=='undefined'&&VIE_NATIVE_ARTICLE_MARKDOWN?{nativeProseEligibility:VIEHostProsePolicy.classify(document)}:{})}:{}),renderStatus:'submitted',validationScope:'schema-and-script',visualId:id,revision,...display,...anchorCallId?{anchorCallId:String(anchorCallId)}:{}}};
     }catch(error){
       // A parseable invalid draft can be repaired by replacing its failing block.
       // A failed patch never advances or overwrites its validated baseline.
-      if(args.changes===undefined&&candidate&&id&&Array.isArray(candidate.blocks)&&candidate.blocks.length<=12&&new TextEncoder().encode(JSON.stringify(candidate)).length<=245760)save(store,id,{document:JSON.parse(JSON.stringify(candidate)),revision,display:display??{},anchorCallId});
+      if(args.changes===undefined&&error.path!=='derive'&&candidate&&id&&Array.isArray(candidate.blocks)&&candidate.blocks.length<=12&&new TextEncoder().encode(JSON.stringify(candidate)).length<=245760)save(store,id,{document:JSON.parse(JSON.stringify(candidate)),revision,display:display??{},anchorCallId});
       const savedId=id??args.visualId,saved=savedId&&store.get(savedId),repair=saved?{visualId:savedId,revision:saved.revision}:{};
       const message=String(error.message),errorPath=error.path??'$',errorCode=error.code?.startsWith('VIE_')?error.code:message.includes('VIE_LEARNING_INVALID')?'VIE_LEARNING_INVALID':message.includes('STALE_REVISION')?'VIE_STALE_REVISION':message.includes('REPAIR_BASE_MISSING')?'VIE_BASE_MISSING':/JavaScript syntax/.test(message)?'VIE_SCRIPT_SYNTAX':error instanceof SyntaxError?'VIE_JSON_SYNTAX':'VIE_INVALID_DOCUMENT';
       const learningHint='Use one learning block with title and stages/questions. If document.type is "learning", every block must be a stage object with html; type belongs on the learning block in the canonical form.';
       const rootLearningError=errorCode==='VIE_LEARNING_INVALID'&&errorPath==='$';
-      const repairHint=errorCode==='VIE_STALE_REVISION'?'Use the latest baseRevision from this result; do not overwrite with a stale draft.':errorCode==='VIE_BASE_MISSING'?'Submit the complete document once to create a baseline.':rootLearningError?'Submit a complete canonical document; this root structure cannot be repaired by replacing a single block. '+learningHint:saved?'Replace only the block at '+errorPath+' using visualId, baseRevision and changes. Keep successful blocks.'+(errorCode==='VIE_LEARNING_INVALID'?' '+learningHint:''):'Submit a native document object with blocks; avoid JSON-inside-JSON escaping.';
-      const hint=errorCode==='VIE_REACTIVITY_REQUIRED'?'Bind values through VIE.state. Prefer VIE.svg({draw:({g,state})=>{...}}) or VIE.canvas({draw}); explicit VIE.onState callbacks remain supported. '+repairHint:repairHint;
-      return {note:'主图未提交：参数或结构无效，并非浏览器渲染失败。'+message+(saved?'。保留草稿 '+savedId+' revision='+saved.revision+(rootLearningError?'；根结构不明确，请重新提交完整document。':'；只替换出错块，不必重写其余图。'):'。请使用原生document对象，避免嵌套JSON转义。'),meta:{kind:'vie',mode:'document',source:'',valid:false,visualUnits:documentVisualUnits(saved?.document??candidate),error:message,errorCode,errorPath,repairHint:hint,...repair,...display,...(saved?.anchorCallId??anchorCallId)?{anchorCallId:String(saved?.anchorCallId??anchorCallId)}:{}}};
+      const rootArticleError=errorCode==='VIE_ARTICLE_ORDER';
+      const rootFieldError=errorPath==='derive'||errorCode==='VIE_DOCUMENT_DERIVE_LIMIT'||errorCode==='VIE_INVALID_DOCUMENT'&&!/^blocks\[\d+\]/.test(errorPath);
+      const repairHint=errorCode==='VIE_REPAIR_COST_GROWTH'?'Keep the original number of visual units during a local repair; extra figures require a new document and the remaining turn budget.':rootArticleError?'Resubmit the full document with layout article and visual/text pairs. Put explanatory text immediately after each figure; keep quizzes separate.':errorCode==='VIE_STALE_REVISION'?'Use the latest baseRevision from this result; do not overwrite with a stale draft.':errorCode==='VIE_BASE_MISSING'?'Submit the complete document once to create a baseline.':rootLearningError?'Submit a complete canonical document; this root structure cannot be repaired by replacing a single block. '+learningHint:rootFieldError?'Resubmit the complete corrected document object; a root field cannot be fixed by block changes. Reduce document.derive to 0–8 keys when applicable and preserve previously successful separate figures. '+message:saved?'Replace only the block at '+errorPath+' using visualId, baseRevision and changes. Keep successful blocks.'+(errorCode==='VIE_LEARNING_INVALID'?' '+learningHint:''):'Submit a native document object with blocks; avoid JSON-inside-JSON escaping.';
+      const hint=errorCode==='VIE_TEXT_INVALID'&&saved
+        ?'Replace only the text block using changes:[{index:'+errorPath.match(/\d+/)[0]+',block:{type:"text",title:"…",body:"…"}}]. Fix '+errorPath+'; retain visualId and baseRevision. Keep all figures.'
+        :errorCode==='VIE_REACTIVITY_REQUIRED'?'Bind values through VIE.state. Prefer VIE.svg({draw:({g,state})=>{...}}) or VIE.canvas({draw}); explicit VIE.onState callbacks remain supported. '+repairHint:repairHint;
+      return {note:'主图未提交：参数或结构无效，并非浏览器渲染失败。'+message+(rootFieldError?'。这是文档根字段错误，请完整提交修正后的 document，不要尝试 blocks 局部 changes；保留此前已成功的独立图。':saved?'。保留草稿 '+savedId+' revision='+saved.revision+((rootLearningError||rootArticleError||rootFieldError)?'；根结构不明确，请重新提交完整document。':'；只替换出错块，不必重写其余图。'):'。请使用原生document对象，避免嵌套JSON转义。'),meta:{kind:'vie',mode:'document',source:'',valid:false,visualUnits:documentVisualUnits(saved?.document??candidate),error:message,errorCode,errorPath,repairHint:hint,...repair,...display,...(saved?.anchorCallId??anchorCallId)?{anchorCallId:String(saved?.anchorCallId??anchorCallId)}:{}}};
     }
   };
 }
@@ -8809,6 +10134,13 @@ function vieNativeCard(meta,document){
         if(block.type==='graphic'&&['bars','donut'].includes(block.kind)){
           semanticGraphic(block); // The ordinary validator is also the adapter's authority.
           children.push({type:'chart',kind:block.kind==='bars'?'bar':'donut',categories:block.items.map(i=>i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(block.unit?{unit:block.unit}:{})});
+        }else if(block.type==='graphic'&&['comparison','status'].includes(block.kind)){
+          semanticGraphic(block);
+          // Native mobile bridge has no status-grid primitive; preserve every label/status as text.
+          if(block.kind==='status')children.push({type:'text',text:block.items.map(i=>i.label+'：'+i.status).join('；')});
+          else children.push({type:'chart',kind:'bar',categories:block.items.map(i=>i.group+' · '+i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(block.unit?{unit:block.unit}:{})});
+          if(block.metrics?.length)children.push({type:'text',text:block.metrics.map(m=>m.label+'：'+m.value+(m.unit??'')).join('；')});
+          if(block.note)children.push({type:'text',text:block.note,tone:'muted'});
         }else if(block.type==='learning'){
           if(block.mode==='assessment'){
             const {type,mode,...input}=block,assessment=validateAssessment(input);
@@ -8829,13 +10161,20 @@ function vieNativeCard(meta,document){
       if(!snap.complete||snap.errors.length)return fallback();
       const visit=node=>{
         const p=node.props;
-        if(node.type==='Chart'&&children.length<4){
+        if(node.type==='ScienceMap'&&children.length<4){children.push({type:'text',text:'科学坐标面：初始状态见静态预览；拖动探针和参数交互请打开 Web 图解。',tone:'muted'});}
+        else if(node.type==='Chart'&&children.length<4){
           // Irregular points and discontinuities must not be silently resampled.
           const series=p.series;
+          if(p.x.scale==='log'){children.push({type:'text',text:'对数轴请查看图片预览或完整交互图；原生分类折线不假装精确坐标。',tone:'muted'});node.children?.forEach(visit);return;}
           let xs;
           if(series.every(s=>s.points)&&series[0].points.length<=60&&series.every(s=>JSON.stringify(s.points.map(q=>q[0]))===JSON.stringify(series[0].points.map(q=>q[0]))))xs=series[0].points.map(q=>q[0]);
           else if(series.every(s=>s.expr&&!s.breaks?.length&&!s.keyPoints?.length))xs=Array.from({length:25},(_,i)=>p.x.min+(p.x.max-p.x.min)*i/24);
-          if(xs){
+          if(series.some(s=>s.mark!==undefined&&s.mark!=='line')){
+            // This native adapter has only category lines for Cartesian data.
+            // Prefer the shared-geometry image preview; never fake stem/step/
+            // scatter by joining their samples with a line.
+            children.push({type:'text',text:'离散图的几何请查看图片预览或完整交互图。',tone:'muted'});
+          }else if(xs){
             const variables=Object.fromEntries([...p.controls,...(p.inputs??[])].map(c=>[c.key,c.bind?snap.values[c.bind]:c.value]));
             const plotted=series.map(s=>({name:s.label,values:xs.map((x,i)=>{try{const v=s.points?s.points[i][1]:evaluate(s.expr,{...variables,x});return Number.isFinite(v)?v:null;}catch{return null;}})}));
             children.push({type:'chart',kind:'line',categories:xs.map(x=>Number(x.toPrecision(5)).toString()),series:plotted,caption:'初始参数快照 · '+p.x.label+' / '+p.y.label+(p.regions.length?'；区域填色请查看完整图':'')});
@@ -8880,7 +10219,7 @@ function installVIEDshGo(ctx,mode,onBridge){
     if(typeof child.dshGo?.panel!=='function')return;
     child.dshGo.panel('vie-modes',{
       view:(_scope,caps={})=>{const en=caps.locale?.startsWith('en');return {type:'stack',title:en?'VIE mode':'VIE 模式',children:[
-        {type:'options',id:'mode',options:VIE_MODES.map((value,i)=>({label:(en?['Automatic','Enabled','Study','Off']:['自动','本聊天启用','学习模式','关闭'])[i],value})),selected:{$:'data.mode'}},
+        {type:'options',id:'mode',options:VIE_MODES.map((value,i)=>({label:(en?['Automatic','Standard','Study','Off']:['自动','标准模式','学习模式','关闭'])[i],value})),selected:{$:'data.mode'}},
         {type:'text',text:(en?'Plugin version: ':'插件版本：')+VIE_ENGINE_VERSION,tone:'muted'},
         {type:'text',text:en?'Full graphics: conversation details → Plugins → VIE Figures, or the Web UI.':'完整图形：对话详情 → 插件 → VIE 图解；入口不可用时切换网页版。',tone:'muted'}
       ]};},
@@ -8892,6 +10231,41 @@ function installVIEDshGo(ctx,mode,onBridge){
     onBridge(true);
     child.effect?.(()=>()=>onBridge(false));
   });
+}
+
+
+/** Pure trusted geometry from a validated scientific data map. No model markup or script. */
+const SCIENCE_MAP_VIEW={W:760,H:520,L:65,R:730,T:24,B:468};
+function scienceMapLayout(width=760){const W=Math.max(240,Math.min(1000,Math.round(width||760))),small=W<420,H=small?Math.max(280,Math.round(W*.82)):Math.round(Math.min(620,Math.max(350,W*.69)));return {W,H,L:small?53:61,R:W-(small?19:30),T:small?32:24,B:H-49,small};}
+function scienceMapTicks(items,lo,hi,pixels){if(!Array.isArray(items)||!items.length)items=Array.from({length:5},(_,i)=>lo+(hi-lo)*i/4);const max=Math.max(3,Math.floor(pixels/58));if(items.length<=max)return items;const chosen=new Set([items[0],items.at(-1)]);for(let i=1;i<max-1;i++)chosen.add(items[Math.round(i*(items.length-1)/(max-1))]);return [...chosen].sort((a,b)=>a-b);}
+function scienceMapEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function scienceMapColor(c,fallback='#8399ae'){return typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)?c:fallback;}
+function scienceMapFormat(v,a){if(!Number.isFinite(v))return '—';let dec=Math.max(0,Math.min(8,a.decimals??2));if(v!==0&&Number(v.toFixed(dec))===0)dec=Math.min(12,Math.max(dec,Math.ceil(-Math.log10(Math.abs(v)))+1));return String(Number(v.toFixed(dec)));}
+function scienceMapState(config,input){try{return validateScienceMapState(config,input??null);}catch{return validateScienceMapState(config,null);}}
+function scienceMapGeometry(config,state,portable=false,width=760){
+ const d=config,{W,H,L,R,T,B,small}=scienceMapLayout(width),x=v=>L+chartAxisFraction(d.axes.x,v)*(R-L),y=v=>B-chartAxisFraction(d.axes.y,v)*(B-T),num=v=>Number(v.toFixed(3)),point=p=>num(x(p[0]))+','+num(y(p[1])),esc=scienceMapEsc,ink=portable?'#172b4e':'var(--vie-ink,#172b4e)',muted=portable?'#607086':'var(--vie-muted,#607086)',stroke=portable?'#b7c0cf':'var(--vie-stroke,#b7c0cf)',bg=portable?'#fff':'var(--vie-bg,#fff)';
+ let s=portable?'<rect width="'+W+'" height="'+H+'" fill="#fff"/>':'';
+ const raw=scienceMapProbe(d,state.x,state.y),reasons={'outside-domain':'坐标超出声明范围，不提供数值。','no-declared-region':'未声明该区域数据，不推测。','declared-boundary':'位于声明的边界；无唯一分量时不计算。','overlapping-interiors':'多个区域重叠，无法唯一判定。','multiple-region-membership':'多区域交界；不推测分量。','polygon-edge':'位于区域边界，无唯一分量。','no-unique-section':'截线无唯一解，不提供分量。','degenerate-section':'截线退化，不提供分量。','outside-section':'探针不在唯一截线上。'},probe={...raw,name:raw.name??raw.names?.join(' / ')??'未覆盖区',note:[raw.note,...(raw.notes??[]),reasons[raw.reason]].filter(Boolean).join('；')};
+ const txt=(px,py,label,extra='')=>'<text x="'+num(px)+'" y="'+num(py)+'" font-size="12" fill="'+muted+'" '+extra+'>'+esc(label)+'</text>';
+ for(const r of d.regions){s+='<polygon class="vie-science-region" points="'+r.polygon.map(point).join(' ')+'" fill="'+scienceMapColor(r.fill)+'" stroke="'+stroke+'" stroke-width=".65"><title>'+esc(r.name)+'</title></polygon>';}
+ for(const a of scienceMapTicks(d.axes.x.ticks,d.axes.x.min,d.axes.x.max,R-L)){const px=x(a);s+='<path d="M'+num(px)+' '+T+'V'+B+'" stroke="'+stroke+'" opacity=".5" stroke-width=".5"/>'+txt(px,B+23,scienceMapFormat(a,d.axes.x),'text-anchor="middle"');}
+ const yTicks=small?(()=>{const list=[d.axes.y.min,d.axes.y.max],can=v=>list.every(w=>Math.abs(y(v)-y(w))>=27);for(const l of d.boundaries??d.invariants??[])if(can(l.y))list.push(l.y);for(const t of scienceMapTicks(d.axes.y.ticks,d.axes.y.min,d.axes.y.max,B-T))if(can(t))list.push(t);return list.sort((a,b)=>a-b);})():scienceMapTicks(d.axes.y.ticks,d.axes.y.min,d.axes.y.max,B-T);
+ for(const a of yTicks){const py=y(a);s+='<path d="M'+L+' '+num(py)+'H'+R+'" stroke="'+stroke+'" opacity=".5" stroke-width=".5"/>'+txt(L-10,py+4,scienceMapFormat(a,d.axes.y),'text-anchor="end"');}
+ for(const l of d.lines??[]){s+='<polyline points="'+l.points.map(point).join(' ')+'" fill="none" stroke="'+ink+'" opacity=".78" stroke-width="1.45"><title>'+esc(l.name)+'</title></polyline>';}
+ for(const l of d.boundaries??d.invariants??[]){s+='<path d="M'+num(x(l.x0))+' '+num(y(l.y))+'H'+num(x(l.x1))+'" stroke="'+ink+'" opacity=".68" stroke-width="1.25" stroke-dasharray="5 2"><title>'+esc(l.name)+'</title></path>'+(small?'':txt(Math.max(L+120,x(l.x1)-3),y(l.y)-5,l.name,'text-anchor="end"'));}
+ s+='<path d="M'+L+' '+T+'V'+B+'H'+R+'" fill="none" stroke="'+muted+'" stroke-width="1.55"/>'+txt((L+R)/2,H-6,d.axes.x.label+' / '+d.axes.x.unit,'text-anchor="middle"')+(small?txt(L,15,d.axes.y.label+' / '+d.axes.y.unit,'text-anchor="start"'):txt(15,(T+B)/2,d.axes.y.label+' / '+d.axes.y.unit,'text-anchor="middle" transform="rotate(-90 15 '+(T+B)/2+')"'));
+ const occupied=[];function canLabel(px,py,label,anchor='middle'){const w=Array.from(label).reduce((t,c)=>t+(c.codePointAt(0)>127?12:7),0),a=anchor==='end'?px-w:anchor==='start'?px:px-w/2,box={l:a-2,r:a+w+2,t:py-13,b:py+3};if(box.l<L||box.r>R||box.t<0||box.b>B+2||occupied.some(o=>!(box.r<o.l||box.l>o.r||box.b<o.t||box.t>o.b)))return false;occupied.push(box);return true;}
+ for(const r of d.regions)if(r.label){const px=x(r.label[0]),py=y(r.label[1]),label=r.label[2];if(canLabel(px,py,label))s+='<text x="'+num(px)+'" y="'+num(py)+'" text-anchor="middle" font-size="13" fill="'+ink+'">'+esc(label)+'</text>';}
+ for(const [name,a,b,dx,dy] of d.landmarks??[]){const px=x(a),py=y(b),shiftX=dx??(px>R-25?-5:5);s+='<circle cx="'+num(px)+'" cy="'+num(py)+'" r="2.4" fill="'+ink+'"><title>'+esc(name)+'</title></circle>';const ax=px+shiftX,ay=py+(dy??-5),anchor=shiftX<0?'end':'start';if(canLabel(ax,ay,name,anchor))s+='<text x="'+num(ax)+'" y="'+num(ay)+'" font-size="11.5" text-anchor="'+anchor+'" fill="'+ink+'" paint-order="stroke fill" stroke="'+bg+'" stroke-width="1.8">'+esc(name)+'</text>';}
+ const px=num(x(state.x)),py=num(y(state.y));s+='<g class="vie-science-probe"><path d="M'+L+' '+py+'H'+R+'M'+px+' '+T+'V'+B+'" stroke="'+muted+'" stroke-dasharray="4 4" fill="none" stroke-width="1"/>';
+ if(probe.section){const [a,b]=probe.section;s+='<path data-science-tie="true" d="M'+num(x(a))+' '+py+'H'+num(x(b))+'" stroke="'+ink+'" stroke-width="2.4"/>';for(const v of [a,b])s+='<circle cx="'+num(x(v))+'" cy="'+py+'" r="3.8" fill="'+bg+'" stroke="'+ink+'" stroke-width="1.4"/>';}
+ s+='<circle data-science-probe="true" cx="'+px+'" cy="'+py+'" r="5" fill="'+ink+'" stroke="'+bg+'" stroke-width="1.8"/></g>';
+ return {geometry:s,probe,layout:{W,H,L,R,T,B}};
+}
+function scienceMapPreview(p){
+ const state=scienceMapState(p,{}),data=scienceMapGeometry(p,state,true),lookup=scienceMapLookup(p,state.x),esc=scienceMapEsc,base=data.layout.H,lines=[p.title,p.subtitle??'',p.axes.x.label+' '+scienceMapFormat(state.x,p.axes.x)+' '+p.axes.x.unit+' · '+p.axes.y.label+' '+scienceMapFormat(state.y,p.axes.y)+' '+p.axes.y.unit,data.probe.name,...(data.probe.mix??[]).map(m=>m.name+' '+(m.frac*100).toFixed(1)+'%'),lookup?.name??''].filter(Boolean);
+ const start=base+15,total=base+lines.length*21+18;
+ return '<svg viewBox="0 0 760 '+total+'" xmlns="http://www.w3.org/2000/svg"><rect width="760" height="'+total+'" fill="#fff"/>'+data.geometry+lines.map((t,i)=>'<text x="65" y="'+(start+i*21)+'" font-size="13" fill="#334155">'+esc(t.slice(0,95))+'</text>').join('')+'</svg>';
 }
 
 /** These markup functions are the Web renderer's trusted pure geometry. */
@@ -8916,35 +10290,151 @@ function wrappedText(x,y,label,width,fontSize=13,maxLines=3,extra=''){
   const step=fontSize*1.23,top=y-(lines.length-1)*step/2;
   return `<text font-size="${fontSize}" text-anchor="middle" ${extra}>${lines.map((value,i)=>`<tspan x="${x}" y="${(top+i*step).toFixed(2)}">${esc(value)}</tspan>`).join('')}</text>`;
 }
-/** Rank by declared edges, never by the authoring array. SVG keeps full labels in accessible names. */
-function flowSVG(spec,selected,compact=false){
-  const graph=layoutFlow(spec),horizontal=spec.layout==='horizontal'||!compact&&spec.layout!=='vertical'&&graph.rows.length===spec.nodes.length&&spec.nodes.length<=4;
-  const columns=Math.max(...graph.rows.map(r=>r.length)),margin=compact?20:30,h=compact?78:60,gap=compact?50:54;
-  const nodeWidth=horizontal?(compact?118:142):columns===1?(compact?246:280):(compact?Math.max(84,Math.min(110,(320-margin*2-(columns-1)*12)/columns)):Math.max(154,Math.min(194,(680-margin*2-(columns-1)*24)/columns)));
-  const W=horizontal?Math.max(compact?320:680,graph.rows.length*(nodeWidth+26)+margin*2-26):Math.max(compact?320:680,columns*nodeWidth+(columns-1)*(compact?12:24)+margin*2);
-  const H=horizontal?Math.max(160,columns*(h+gap)+margin*2-gap):graph.rows.length*(h+gap)+margin*2-gap;
-  const locations=new Map(),tones=new Map();
-  graph.rows.forEach((row,r)=>row.forEach((id,i)=>{const w=horizontal?nodeWidth:row.length===1?(compact?246:280):Math.max(compact?84:154,Math.min(compact?144:194,(W-margin*2-(row.length-1)*(compact?12:24))/row.length));const x=horizontal?(W-graph.rows.length*w-(graph.rows.length-1)*26)/2+r*(w+26):(W-row.length*w-(row.length-1)*(compact?12:24))/2+i*(w+(compact?12:24));const y=horizontal?(H-row.length*h-(row.length-1)*gap)/2+i*(h+gap):margin+r*(h+gap);locations.set(id,{x,y,w,h});tones.set(id,row.length>1?['primary','secondary','accent'][i%3]:'muted');}));
-  const edges=spec.edges.map((edge,i)=>{
-    const a=locations.get(edge.from),b=locations.get(edge.to),ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
-    let path,lx,ly,lw=compact?72:116;
-    if(edge.from===edge.to){const x=a.x+a.w,reach=Math.max(8,Math.min(compact?42:68,W-x-6));path=`M${x} ${ay-14}C${x+reach} ${ay-52} ${x+reach} ${ay+52} ${x} ${ay+14}`;lx=x+reach*.5;ly=ay;lw=Math.min(lw,Math.max(28,reach));}
-    else if(graph.ranks[edge.to]<=graph.ranks[edge.from]){const rail=8+(i%3)*5;path=`M${a.x} ${ay}H${rail}V${by}H${b.x}`;lx=rail+Math.min(lw/2,32);ly=(ay+by)/2;lw=compact?60:86;}
-    else if(horizontal){const sx=a.x+a.w,ex=b.x,mx=(sx+ex)/2;path=`M${sx} ${ay}H${mx}V${by}H${ex}`;lx=mx;ly=(ay+by)/2-9;lw=compact?62:96;}
-    else{const sy=a.y+a.h,ey=b.y,middle=(sy+ey)/2;path=`M${ax} ${sy}V${middle}H${bx}V${ey}`;lx=ax===bx?ax+Math.min(lw/2+6,78):bx;ly=middle-8;}
-    const label=edge.label?`<g class="vie-flow-edge-label"><title>${esc(edge.label)}</title>${wrappedText(lx,ly,edge.label,lw,compact?11:11.5,2,'fill="var(--vie-muted,#788698)" stroke="var(--vie-bg,#fff)" stroke-width="3" paint-order="stroke" stroke-linejoin="round"')}</g>`:'';
-    return `<path data-vie-flow-edge="${i}" ${edge.from===edge.to?'data-vie-self-loop="true"':''} d="${path}" fill="none" stroke="var(--vie-flow-line,#bdc9dc)" stroke-width="1.5" stroke-linejoin="round" ${edge.kind==='line'?'':'marker-end="url(#vie-arrow-head)"'}><title>${esc(edge.label??'')}</title></path>${label}`;
-  }).join('');
-  const cards=spec.nodes.map(n=>{const r=locations.get(n.id),tone=n.role&&n.role!=='default'&&n.role!=='neutral'?roleTone[n.role]:tones.get(n.id),active=n.id===selected;return `<g data-vie-item="${esc(n.id)}" data-vie-flow-rank="${graph.ranks[n.id]}" tabindex="0" role="button" aria-pressed="${active}" aria-label="${esc(n.label)}" class="vie-svg-item${active?' is-active':''}"><title>${esc(n.label)}</title><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="11" fill="${bg(tone)}" stroke="${active?color(tone):'var(--vie-stroke,#dce2eb)'}" stroke-width="${active?2:1.2}"/>${wrappedText(r.x+r.w/2,r.y+r.h/2+4,n.label,r.w,compact?12:14,3,`font-weight="600" fill="${tone==='muted'?'var(--vie-ink,#35435a)':color(tone)}"`)}</g>`;}).join('');
-  return svgOpen(W,H,spec.title).replace('class="vie-visual-svg"',`class="vie-visual-svg vie-flow-svg ${compact?'vie-visual-mobile-svg':'vie-visual-desktop-svg'}" style="min-width:${W}px"`)+edges+cards+'</svg>';
+/** A colour is a label attribute only when stated, never a guess about status. */
+const flowHues={红:'#dc4444',绿:'#129856',黄:'#e1a600',蓝:'#327bdc',橙:'#e37526',紫:'#8852c7',red:'#dc4444',green:'#129856',yellow:'#e1a600',blue:'#327bdc',orange:'#e37526',purple:'#8852c7'};
+function flowHue(node,nodes){
+  if(node.role&&node.role!=='default')return null;
+  const match=node.label.trim().toLowerCase().match(/^(red\b|green\b|yellow\b|blue\b|orange\b|purple\b|[红绿黄蓝橙紫])(.)?/u);
+  if(!match)return null;
+  const [,name,suffix]=match;
+  // A shared noun distinguishes parallel colour names from unrelated words.
+  if(name.length===1&&suffix&&!/[色\s\d，：、:]/u.test(suffix)&&!nodes.some(n=>n!==node&&n.label[0]!==name&&flowHues[n.label[0]]&&n.label[1]===suffix))return null;
+  return flowHues[name];
 }
+const flowCharWidth=ch=>/\s/u.test(ch)?.35:/[il.,'|!]/u.test(ch)?.38:/[0-9a-z]/u.test(ch)?.66:/[A-Z]/u.test(ch)?.85:1.05;
+function flowLines(label,width,size){
+  const lines=[];let line='',used=0;
+  for(const ch of label??''){
+    const w=flowCharWidth(ch)*size;
+    if(line&&used+w>width){lines.push(line);line='';used=0;}
+    line+=ch;used+=w;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+function flowText(lines,x,y,size,attrs){
+  const top=y-(lines.length-1)*size*.65+size*.34;
+  return `<text font-size="${size}" text-anchor="middle" ${attrs}>${lines.map((s,i)=>`<tspan x="${x}" y="${(top+i*size*1.3).toFixed(2)}">${esc(s)}</tspan>`).join('')}</text>`;
+}
+/** Consecutive ranks share a gap. Non-adjacent edges get exterior lanes with
+ * their own label space, so an arrow never doubles back through a node. */
+function flowSVG(spec,selected,compact=false){
+  const {rows,ranks}=layoutFlow(spec),columns=Math.max(...rows.map(r=>r.length));
+  const links=spec.edges.map((e,i)=>({...e,i,fromRank:ranks[e.from],toRank:ranks[e.to]}));
+  const outside=links.filter(e=>e.toRank!==e.fromRank+1),inside=links.filter(e=>e.toRank===e.fromRank+1);
+  const font=compact?12:14,small=12,step=16,margin=compact?8:14;
+  const gaps=rows.slice(1).map((_,r)=>Math.max(34,...inside.filter(e=>e.fromRank===r).map(e=>Math.min(140,Math.ceil(Array.from(e.label??'').reduce((sum,ch)=>sum+flowCharWidth(ch)*small,0))+20))));
+  const gapTotal=gaps.reduce((a,b)=>a+b,0);
+  const horizontal=!compact&&spec.layout!=='vertical'&&columns===1&&
+    (spec.layout==='horizontal'||rows.length<=4&&gapTotal+rows.length*108<=620);
+  const railSpace=horizontal||!outside.length?0:20+12*(outside.length-1);
+  const W=horizontal?Math.max(640,rows.length*108+gapTotal+margin*2):Math.max(compact?256:640,columns*(compact?86:156)+railSpace+margin*2);
+  const content=W-railSpace-margin*2,locations=new Map(),tones=new Map();
+  const cardWidth=horizontal?Math.min(154,(content-gapTotal)/rows.length):0;
+  let x=(W-cardWidth*rows.length-gapTotal)/2;
+  rows.forEach((row,r)=>row.forEach((id,i)=>{
+    const space=content/row.length,w=horizontal?cardWidth:Math.min(space-(row.length>1?10:0),row.length===1?(compact?194:258):192);
+    const node=spec.nodes.find(n=>n.id===id),hue=flowHue(node,spec.nodes);
+    const lines=flowLines(node.label,w-(hue?36:16),font);
+    locations.set(id,{cx:horizontal?x+w/2:margin+space*(i+.5),w,lines,hue,height:Math.max(compact?46:54,Math.ceil(lines.length*font*1.3)+20)});
+    tones.set(id,row.length>1?['primary','secondary','accent'][i%3]:'muted');
+    if(horizontal)x+=w+(gaps[r]??0);
+  }));
+  let y=margin;
+  if(horizontal){
+    const h=Math.max(...Array.from(locations.values(),a=>a.height),...inside.map(e=>flowLines(e.label,gaps[e.fromRank]-12,small).length*step*2+16));
+    for(const a of locations.values()){a.y=y;a.h=h;}
+    y+=h;
+    for(const e of outside){
+      e.lines=flowLines(e.label,W-2*margin,small);e.rail=y+24;e.ly=e.rail+15;e.lx=W/2;
+      y=e.rail+e.lines.length*step+6;
+    }
+  }else{
+    for(const [r,row] of rows.entries()){
+      // Enter a multi-column destination from above, clear of all siblings.
+      for(const e of outside.filter(e=>e.toRank===r&&row.length>1)){e.entry=y+4;y+=18;}
+      const h=Math.max(...row.map(id=>locations.get(id).height));
+      for(const id of row){const a=locations.get(id);a.y=y;a.h=h;}
+      y+=h;
+      for(const e of outside.filter(e=>e.fromRank===r)){
+        const a=locations.get(e.from);
+        e.lines=flowLines(e.label,content-16,small);e.lx=margin+content/2;
+        e.rail=y+16;e.ly=e.rail+8+e.lines.length*step/2;
+        y=e.rail+e.lines.length*step+12;
+      }
+      if(r===rows.length-1)continue;
+      const lanes=[];
+      for(const e of inside.filter(e=>e.fromRank===r)){
+        const a=locations.get(e.from),b=locations.get(e.to);
+        const width=content/Math.max(row.length,rows[r+1].length);
+        e.lx=row.length>rows[r+1].length?a.cx:b.cx;
+        e.lines=flowLines(e.label,width-12,small);
+        let lane=lanes.find(l=>l.every(other=>Math.abs(other.lx-e.lx)>=width-1));
+        if(!lane){lane=[];lanes.push(lane);}
+        lane.push(e);
+      }
+      y+=12;
+      for(const lane of lanes){
+        const h=Math.max(12,...lane.map(e=>e.lines.length*step+4));
+        for(const e of lane)e.ly=y+h/2;
+        y+=h;
+      }
+      y+=14;
+    }
+  }
+  const H=y+margin,labels=[];
+  const edges=links.map(e=>{
+    const a=locations.get(e.from),b=locations.get(e.to),ay=a.y+a.h/2,by=b.y+b.h/2,outer=outside.indexOf(e);
+    let path,tx,ty,angle;
+    if(outer>=0){
+      if(horizontal){
+        tx=b.cx-(e.from===e.to?18:0);ty=b.y+b.h;angle=-90;
+        path=`M${a.cx+(e.from===e.to?18:0)} ${ty}V${e.rail}H${tx}V${ty}`;
+        e.ly+=(e.lines.length-1)*step/2;
+      }else{
+        const rail=W-margin-outer*12;
+        path=`M${a.cx+a.w*.25} ${a.y+a.h}V${e.rail}H${rail}`;
+        if(e.entry!==undefined){
+          tx=b.cx+b.w*.25;ty=b.y;angle=90;path+=`V${e.entry}H${tx}V${ty}`;
+        }else{
+          tx=b.cx+b.w/2;ty=by;angle=180;path+=`V${ty}H${tx}`;
+        }
+      }
+    }else if(horizontal){
+      const start=a.cx+a.w/2;tx=b.cx-b.w/2;ty=ay;angle=0;
+      e.lines=flowLines(e.label,tx-start-12,small);e.lx=(start+tx)/2;e.ly=ay-8-e.lines.length*step/2;
+      path=`M${start} ${ay}H${tx}`;
+    }else{
+      tx=b.cx;ty=b.y;angle=90;
+      const start=a.y+a.h,bend=rows[e.fromRank].length>rows[e.toRank].length?ty-11:start+10;
+      path=`M${a.cx} ${start}V${bend}H${tx}V${ty}`;
+    }
+    if(e.label)labels.push(`<g class="vie-flow-edge-label" data-vie-edge-label="${e.i}"><title>${esc(e.label)}</title>${flowText(e.lines,e.lx,e.ly,small,'fill="var(--vie-ink,#35435a)" stroke="var(--vie-bg,#fff)" stroke-width="5" paint-order="stroke" stroke-linejoin="round"')}</g>`);
+    // Inline arrowheads also work when another SVG with the same defs is hidden.
+    const arrow=e.kind==='line'?'':`<path class="vie-flow-arrow" d="M-9 -4L0 0L-9 4Z" transform="translate(${tx} ${ty}) rotate(${angle})" fill="currentColor"/>`;
+    return `<g color="var(--vie-muted,#788698)"><path data-vie-flow-edge="${e.i}" ${e.from===e.to?'data-vie-self-loop="true"':''} ${outer>=0?'data-vie-outer-edge="true"':''} d="${path}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><title>${esc(e.label??'')}</title></path>${arrow}</g>`;
+  }).join('');
+  const cards=spec.nodes.map(n=>{
+    const a=locations.get(n.id),active=n.id===selected;
+    const tone=n.role&&n.role!=='default'?roleTone[n.role]:tones.get(n.id);
+    const ink=a.hue??color(tone),tinted=tone!=='muted'||!!a.hue;
+    const fill=a.hue?`color-mix(in srgb,${ink} 10%,var(--vie-bg,#fff))`:bg(tone);
+    const stroke=active?ink:tinted?`color-mix(in srgb,${ink} 55%,var(--vie-bg,#fff))`:'var(--vie-stroke,#dce2eb)';
+    const dot=a.hue?`<circle cx="${a.cx-a.w/2+15}" cy="${a.y+a.h/2}" r="5" fill="${ink}"/>`:'';
+    return `<g data-vie-item="${esc(n.id)}" data-vie-flow-rank="${ranks[n.id]}" tabindex="0" role="button" aria-pressed="${active}" aria-label="${esc(n.label)}" class="vie-svg-item${active?' is-active':''}"><title>${esc(n.label)}</title><rect x="${a.cx-a.w/2}" y="${a.y}" width="${a.w}" height="${a.h}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${active?2:1.2}"/>${dot}${flowText(a.lines,a.cx+(a.hue?8:0),a.y+a.h/2,font,'font-weight="600" fill="var(--vie-ink,#35435a)"')}</g>`;
+  }).join('');
+  const minWidth=columns>1||W>640?` style="min-width:${W}px"`:' style="min-width:0!important"';
+  return svgOpen(W,H,spec.title).replace('class="vie-visual-svg"',`class="vie-visual-svg vie-flow-svg ${compact?'vie-visual-mobile-svg':'vie-visual-desktop-svg'}"${minWidth}`)+edges+labels.join('')+cards+'</svg>';
+}
+
 function flowMarkup(spec,selected,input){
   const state=validateFlowState(spec,input),current=spec.nodes.find(n=>n.id===state.history.at(-1)),nodes=new Map(spec.nodes.map(n=>[n.id,n]));
-  const mode=`<div class="vie-flow-modes" role="group" aria-label="流程图阅读方式"><button type="button" data-vie-flow-action="overview" aria-pressed="${state.presentation==='overview'}">全景总览</button><button type="button" data-vie-flow-action="guided" aria-pressed="${state.presentation==='guided'}">逐步引导</button></div>`;
+  const navigable=state.presentation==='guided'||spec.presentation==='guided'||spec.nodes.some(n=>spec.edges.filter(e=>e.from===n.id).length>1);
+  const mode=!navigable?'':`<div class="vie-flow-modes" role="group" aria-label="流程图阅读方式"><button type="button" data-vie-flow-action="overview" aria-pressed="${state.presentation==='overview'}">全景总览</button><button type="button" data-vie-flow-action="guided" aria-pressed="${state.presentation==='guided'}">逐步引导</button></div>`;
   const head=`<header class="vie-flow-heading"><div><strong>${esc(spec.title)}</strong>${spec.subtitle?`<p>${esc(spec.subtitle)}</p>`:''}</div>${mode}</header>`;
   if(state.presentation==='overview'){
     const tree=wideFlowTree(spec);
-    const found=nodes.get(selected),info=found?`<aside class="vie-flow-detail" role="status"><strong>${esc(found.label)}</strong><span>${esc(found.detail??'已选中此节点；连线表示声明的关系。')}</span></aside>`:'<p class="vie-visual-hint">点击节点查看说明 · 并列分支按连线关系排列</p>';
+    const found=nodes.get(selected),info=found?`<aside class="vie-flow-detail" role="status"><strong>${esc(found.label)}</strong><span>${esc(found.detail??'已选中此节点；连线表示声明的关系。')}</span></aside>`:'<p class="vie-visual-hint">点击节点查看说明</p>';
     return `<section class="vie-visual-panel vie-flow-panel" data-vie-visual="Flow" data-vie-flow-presentation="overview">${head}<div class="vie-visual-content vie-flow-scroll" tabindex="0" aria-label="流程图；宽图可横向滚动查看">${tree?flowTreeMarkup(spec,selected,tree):flowSVG(spec,selected)+flowSVG(spec,selected,true)}</div>${info}</section>`;
   }
   const outgoing=spec.edges.filter(e=>e.from===current.id),choice=state.choice??(outgoing.length===1?outgoing[0].to:undefined),target=nodes.get(choice),finished=outgoing.length===0,limited=state.history.length>=64;
@@ -9382,6 +10872,7 @@ function viePreviewSVGs(meta){
       if(call){const lesson=validateLearningDefinition(JSON.parse(call[1]),true);if(!lesson.stages?.[0]?.patches?.length)svg(lesson.baseMobileHtml??lesson.baseHtml??lesson.stages?.[0]?.mobileHtml??lesson.stages?.[0]?.html);}
       else svg(n.props.html); // Extract static geometry; never run its script.
     }
+    else if(n.type==='ScienceMap')result.push(scienceMapPreview(n.props));
     else if(n.type==='Chart')result.push(vieChartPreview(n.props,snapshot.values));
     else if(n.type==='InteractiveScene'){
       const p=n.props.parameters,t=n.props.template;
@@ -9392,12 +10883,21 @@ function viePreviewSVGs(meta){
 }
 function vieChartPreview(p,state){
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
- const W=640,H=360,L=62,T=38,w=550,h=260,x=v=>L+(v-p.x.min)/(p.x.max-p.x.min)*w,y=v=>T+h-(v-p.y.min)/(p.y.max-p.y.min)*h;
+ const W=640,H=360,L=62,T=38,w=550,h=260,x=v=>L+chartAxisFraction(p.x,v)*w,y=v=>T+h-(v-p.y.min)/(p.y.max-p.y.min)*h;
  const colors={primary:'#4d82d6',secondary:'#149f91',accent:'#d58b16',muted:'#8291a2',warning:'#cf6854'},values=Object.fromEntries([...p.controls,...(p.inputs??[])].map(c=>[c.key,c.bind?state[c.bind]:c.value]));
  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="640" height="360" fill="white"/><style>text{font-size:13px;fill:#334155}</style><text x="320" y="22" text-anchor="middle">${esc(p.title)}</text><defs><clipPath id="plot"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath></defs>`;
- for(let i=0;i<=4;i++)s+=`<path d="M${L+w*i/4} ${T}V${T+h}M${L} ${T+h*i/4}H${L+w}" fill="none" stroke="#e2e8f0"/><text x="${L+w*i/4}" y="${T+h+20}" text-anchor="middle">${Number((p.x.min+(p.x.max-p.x.min)*i/4).toPrecision(4))}</text><text x="54" y="${T+h-h*i/4+4}" text-anchor="end">${Number((p.y.min+(p.y.max-p.y.min)*i/4).toPrecision(4))}</text>`;
+ if(p.x.scale==='log'){
+   const ticks=chartLogTicks(p.x,5);
+   for(const value of ticks){const px=x(value);s+='<path d="M'+px+' '+T+'V'+(T+h)+'" fill="none" stroke="#e2e8f0"/><text x="'+px+'" y="'+(T+h+20)+'" text-anchor="middle">'+esc(chartLogTickLabel(value,ticks))+'</text>';}
+   for(let i=0;i<=4;i++)s+='<path d="M'+L+' '+(T+h*i/4)+'H'+(L+w)+'" fill="none" stroke="#e2e8f0"/><text x="54" y="'+(T+h-h*i/4+4)+'" text-anchor="end">'+Number((p.y.min+(p.y.max-p.y.min)*i/4).toPrecision(4))+'</text>';
+ }else for(let i=0;i<=4;i++)s+=`<path d="M${L+w*i/4} ${T}V${T+h}M${L} ${T+h*i/4}H${L+w}" fill="none" stroke="#e2e8f0"/><text x="${L+w*i/4}" y="${T+h+20}" text-anchor="middle">${Number((p.x.min+(p.x.max-p.x.min)*i/4).toPrecision(4))}</text><text x="54" y="${T+h-h*i/4+4}" text-anchor="end">${Number((p.y.min+(p.y.max-p.y.min)*i/4).toPrecision(4))}</text>`;
+
  s+='<g clip-path="url(#plot)">';for(const r of p.regions)s+=`<polygon points="${r.points.map(v=>x(v[0])+','+y(v[1])).join(' ')}" fill="${colors[r.tone]}" fill-opacity=".15"/>`;
- for(const row of p.series){let d='',open=false;for(const [a,b]of sampleChartSeries(row,p,values)){if(b===null||!Number.isFinite(b)||Math.abs(x(a))>1e7||Math.abs(y(b))>1e7){open=false;continue;}d+=(open?'L':'M')+x(a).toFixed(2)+' '+y(b).toFixed(2);open=true;}s+=`<path d="${d}" fill="none" stroke="${colors[row.tone]}" stroke-width="2.5"/>`;}
+ for(const row of p.series){
+   const {path,markers}=chartSeriesGeometry(row,p,values,x,y),mark=row.mark??'line';
+   if(path)s+=`<path data-chart-mark="${mark}" d="${path}" fill="none" stroke="${colors[row.tone]}" stroke-width="2.5"/>`;
+   for(const point of markers)s+=`<circle data-chart-point="${mark}" cx="${point.cx}" cy="${point.cy}" r="3.6" fill="${colors[row.tone]}"/>`;
+ }
  return s+`</g><path d="M${L} ${T}V${T+h}H${L+w}" fill="none" stroke="#64748b"/><text x="${L+w/2}" y="350" text-anchor="middle">${esc(p.x.label)}</text><text x="16" y="180" transform="rotate(-90 16 180)" text-anchor="middle">${esc(p.y.label)}</text></svg>`;
 }
 
@@ -9597,13 +11097,14 @@ export function apply(ctx,{mobileImagePreviews=true,...options}={}){
     execute:async(...args)=>{
       const started=Date.now(),result=await implementation.execute(...args);
       if(result.meta?.valid&&result.meta.source){
-        result.meta={...result.meta,source:flowPresentationSource(result.meta.source,activeMode.get(args[1]?.agent))};
+        result.meta={...result.meta,source:flowPresentationSource(result.meta.source,workflow?.state(args[1]?.agent)?.effectiveMode??activeMode.get(args[1]?.agent))};
         if(mobileImagePreviews&&bridgeActive){
           await attachVIEImagePreview(result.meta);
           result.meta.hostMs=Math.max(0,Date.now()-started);
         }
       }
       feedback.expect(args[1],result);
+      if(result.meta?.valid&&(workflow?.researchConclude(args[1])||workflow?.studyExitConclude({agent:args[1]?.agent,name:implementation.name,arguments:args[0]},result.meta)))args[1]?.concludeTurn?.();
       return result;
     }
   });
@@ -9613,16 +11114,26 @@ export function apply(ctx,{mobileImagePreviews=true,...options}={}){
   }));
   register(createQuickImplementation());register(createVIEImplementation());
   register(createComposeImplementation());register(createStoryImplementation());register(createAutoImplementation());
-  const finish=mode=>{
+  const finish=async mode=>{
+  // 0.4 captures provider-owned tool declarations before assembly; older runtimes have no ToolStep.
+  let stepSDK;
+  if(typeof ctx.tools?.setHosts==='function'&&typeof ctx.tools?.getRegistration==='function'){
+    try{stepSDK=await import('@deepseek-ai/dsh-tools/pipeline');}
+    catch(error){
+      if(!['ERR_MODULE_NOT_FOUND','ERR_PACKAGE_PATH_NOT_EXPORTED'].includes(error?.code)||!String(error.message).includes('dsh-tools'))throw error;
+      ctx.logger?.warn?.('VIE: optional per-step declaration API unavailable; the execution gate remains active.');
+    }
+  }
   activeMode=mode;
   installVIEDshGo(ctx,mode,active=>{bridgeActive=active;});
   ctx.inject?.(['systemPrompt'],services=>{
-    const installed=installVisualWorkflow(services,workflowOptions,mode,feedback);
+    // Preserve the difference between an explicit operator cap and the default.
+    const installed=installVisualWorkflow(services,options,mode,feedback,stepSDK?.ToolStep);
     workflow=installed;
     services.effect?.(()=>()=>{if(workflow===installed)workflow=undefined;});
   });
   ctx.inject?.(['skills'],services=>{
-    services.skills.register({name:'dsh-vie',description:'Optional detailed reference for VIE visual explanations. Direct vie_explain/vie_auto calls need no preliminary skill load. Any subject; templates optional.',source:'bundled',content:VIE_SKILL_CONTENT+'\n\n'+VIE_COMPONENT_REFERENCE});
+    services.skills.register({name:'dsh-vie',description:'Advanced optional authoring reference. Direct vie_explain/vie_auto calls require no skill load; load this only when explicitly requested. Any subject.',source:'bundled',content:VIE_SKILL_CONTENT+'\n\n'+VIE_COMPONENT_REFERENCE});
   });
   };
   if(typeof ctx.on==='function')return installVIESessionMode(ctx,workflowOptions.visualMode,feedback).then(finish);
@@ -9633,8 +11144,8 @@ export function apply(ctx,{mobileImagePreviews=true,...options}={}){
 export function createExplainImplementation(learningFor){
   return defineVisualTool({
     name:'vie_explain',
-    description:VIE_VISUAL_POLICY+' Native document {title,controls?,derive?,layout?:stack|grid,blocks:[...]}. Blocks: learning {title,questions?:[{title?,question,options:[{label,feedback?}],correct,explanation?}],baseHtml?:shared static SVG,stages?:[{label,html? OR patches?:[{target:id,attrs?,text?,visible?}],title?,caption?,values?}],readouts?:[{id,label,unit?}],quiz?:{question,options:[{label,feedback?}],correct}} for any topic, no JS needed; questions (1–32) or stages or quiz required; questions use a single scored step-by-step card, correct is a required zero-based option index.'+VIE_ASSESSMENT_HELP+' graphic {kind:bars|donut|vectors,title,items:[{label,value}] OR vectors [{label,x,y}],unit?}; chart {title,x:{min,max,label?},y:{min,max,label?},series:[{label,expr OR points:[[x,y],...],keyPoints?:[x],breaks?:[x]}],controls?,bindings?,regions?:[{label,points}],note?}; visual {kind:Flow|RelationGraph|Timeline|Diagram|Animation,spec}; figure {title,html,css?,js?,state?,height?,bindings?} for SVG/Canvas/WebGL. Flow spec {title,presentation?:overview|guided,nodes:[{id,label,detail?}],edges:[{from,to,label?}]}. Self loops express feedback cycles; use node.detail for descriptions. caption belongs at tool level (document.caption accepted as alias). Controls [{key,label,min,max,value,step?,kind?:slider|number|select|toggle,options?:[{label,value}]}]; numeric toggle 0/1. derive:{s:"A*sin(w*t)"}; unique keys. Chart/figure bindings map local keys to control/derive keys; Diagram coordinates use {$bind:"/derived/s",scale?,offset?}. Figures have no network imports. SDK: const g=VIE.svg({root:"#plot",width:520,height:280}); g.arrow({from:[60,160],to:[280,80],label:"F"}); g.rect({at:[40,60],width:80,height:40}); g.circle({at:[220,80],radius:20}); g.label({at:[100,30],text:"label"}); handles.set(next). group({translate:[x,y],rotate:degrees}) groups shapes. g.connect(a,b,{fromAnchor:"right",toAnchor:"left"}) follows handles; g.anchor(handle,"center") returns pixel coordinates. x/y,cx/cy/r and CSS colors accepted; strokeWidth is thickness, rect width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data and marker labels consistently. VIE.canvas({root,draw:({ctx,width,height,state})=>{...}}), VIE.animate({root,duration:4000,stateKey:"motion",render:({progress})=>{...}}) handle resizing, controls and recovery. VIE.ui.toolbar({root,items:[{id,label,onClick}]}) and VIE.ui.readouts({root,items:[{id,label,value:s=>s.x,unit?}]}) supply shared UI. Parameters use document.controls and bindings. 3D: const s=VIE.scene3d({root:"#plot",height:300}); s.box({at:[0,0,0],size:[1,1,1]}); sphere/cylinder/torus/helix/mesh/line/group are available, rotations in radians. Three.js, camera/light/orbit/zoom are offline; no npm/CDN/project setup. Custom async Canvas/WebGL may call VIE.contentReady(canvas) after drawing; empty frames stay waiting. Figure height 80..1000, below160 auto-fits; complete HTML previews inertly, final code activates once. Repair with visualId/baseRevision/changes. Max12 blocks/4 figures, figure60KB. Advanced reference optional: dsh-vie skill. Scientific accuracy requires checking data and calculations.',
-    parameters:{document:{type:'object',description:'Preferred native object. Only graphics and necessary short labels; full explanation belongs in Harness prose.',additionalProperties:false,properties:DOCUMENT_PROPERTIES},spec:{type:'string',description:'Legacy JSON string alternative to document; avoid double escaping.'},visualId:{type:'string',description:'Returned baseline ID for changes.'},baseRevision:{type:'integer',description:'Exact baseline revision for changes.'},changes:{type:'array',description:'Atomic repairs: [{index,block}] or native data [{index,updates:[{path:"/spec/nodes/0/label",value:...}]}]. Paths are relative to the target block (e.g. /questions/0/question), not to the document; replace existing fields only; free JS uses block.',items:{type:'object',additionalProperties:false,properties:{index:{type:'integer',required:true},block:{type:'json'},updates:{type:'array',items:{type:'json'}}}}},...PRESENTATION_PARAMETERS},
+    description:VIE_VISUAL_POLICY+' Native document {title,controls?,derive?,layout?:stack|grid|article,blocks:[...]}; derive has at most 8 keys. Chart accepts 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs; group same-style scatter points or use a bounded linked figure when needed. For article, follow each visual (or local group) with one or more text blocks {type:"text",title?,body} including after the last visual. No final prose repetition. Safe article prose: headings, emphasis, lists, simple TeX/tables; no HTML, links or fenced code. Live {{/shared/duty|integer}}%, {{/derived/average|fixed:2}} V. Article group {type:"group",layout:"grid"|"stack",title?,blocks:[2–4 related visuals]} counts each child. No nested group/learning/text. One graphic per distinct relation; no need to design later views before delivering the first. Blocks: learning {title,questions?:[{title?,question,options:[{label,feedback?}],correct,explanation?}],baseHtml?:shared static SVG,stages?:[{label,html? OR patches?:[{target:id,attrs?,text?,visible?}],title?,caption?,values?}],readouts?:[{id,label,unit?}],quiz?:{question,options:[{label,feedback?}],correct}} for any topic, no JS needed; questions (1–32), stages, quiz or numeric required. Independent numeric exercise {type:"learning",title?,numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}}: 1–6 finite numeric fields, absolute tolerance default 0; no quiz/questions/stages/mode:"assessment", only post-submit feedback. Questions use a single scored step-by-step card, correct is a required zero-based option index.'+VIE_ASSESSMENT_HELP+' graphic {kind:panel,title,controls,items:[{label,key,unit?,offset?,format?:hex:4|bin:8}],commit?:{label,by:selectKey,value:otherKey,initial?}} previews local values and applies only to the chosen target. Text accepts |hex:4 or |bin:8. graphic {kind:bars|donut|vectors,title,items:[{label,value}] OR vectors [{label,x,y}],unit?}; graphic {kind:comparison,title,unit,items:[{group,label,value,tone?}],note?} 2–12 nonnegative entries, shared axis; graphic {kind:status,title,items:[{label,status,tone?}],note?}; chart {title,x:{min,max,label?,scale?:linear|log},y:{min,max,label?},series:[{label,expr OR points:[[x,y],...],mark?:line|step|stem|scatter,baseline?:number,keyPoints?:[x],breaks?:[x],cursor?:boundKey (expr only, moving point at x=input)}],controls?,bindings?,regions?:[{label,points}],note?}; Log x uses positive raw coordinates in actual x units, not exponents. step/stem/scatter require points; step x ordered. Use stems for discrete spectra; either coordinate of stem/scatter can bind a local key. visual {kind:Flow|RelationGraph|Timeline|Diagram|Animation,spec}; scienceMap {type:"scienceMap",spec:{title,subtitle?,axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}},regions:[{id,name,fill:"#RRGGBB",polygon:[[x,y],...],phase? OR mix?:[leftName,rightName],label?:[x,y,text]}],lines?:[{name,points}],landmarks?:[[label,x,y,dx?,dy?]],boundaries?:[{name,x0,x1,y,note?}],presets?:[[label,x,y]],initial:[x,y],colors?,legend?,lookup?}}: known 2D coordinate regions/sections with a movable point. Linear mix only when explicitly justified by physical model and a unique horizontal section; unknown or boundary does not imply fractions. Label approximation/model limits and units. Arbitrary mechanism, 3D, animation or unsupplied polygon data still require figure/other appropriate visual. figure {title,html,css?,js?,state?,height?,bindings?} for SVG/Canvas/WebGL. Flow spec {title,presentation?:overview|guided,nodes:[{id,label,detail?}],edges:[{from,to,label?}]}. Label feedback cycles. Controls [{key,label,min,max,value,step?,kind?:slider|number|select|toggle,options?:[{label,value}]}]; numeric toggle 0/1. derive:{s:"A*sin(w*t)"}; unique keys. Chart-level bindings map local keys to bare shared/derived keys; series use expr and do not repeat bindings. Use ** (not ^) for powers; use atan2(y,x), not atan(y/x). PI or unbound pi is the mathematical constant; an explicitly bound lowercase pi stays a variable. Figure bindings use /shared/key or /derived/key; Diagram coordinates use {$bind:"/derived/s",scale?,offset?}. Figures have no network imports. VIE.svg({root:"#plot",width:520,height:280}) supplies arrow({from:[x,y],to:[x,y]}), circle({cx,cy,r}), label({at:[x,y],text}); VIE.canvas({root,height?,draw:({ctx,width,height,state})=>{...}}) redraws on changes; use VIE.onState for other dynamic figures. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. VIE.scene3d({root,height:300}) has offline Three.js, shape methods and orbit. VIE.animate({root,duration:4000,render:({progress})=>{...}}). Async canvas calls VIE.contentReady(canvas). No npm or network. Load the dsh-vie skill once only if explicitly requested. Figure height 80..1000. Max12 blocks/4 figures, figure60KB. Prefer compact native chart/graphic/Flow/Diagram with meaningful native controls when relevant. Use stable sigmoid(z) or tanh(z); check units, extrema, event boundaries and assumptions. Substitute worked values into the general formula; check magnitudes, signs and boundaries. If an event ends participation, stop the active trace or distinguish planned from observed; match captions and state the conditions.',
+    parameters:{document:{type:'object',description:'Preferred native object. Use visuals only when they contribute to understanding. Place independent visuals beside native prose. Reserve article for an explicit standalone article request or one point requiring simultaneous linked views. Do not repeat article prose in the final answer. Ordinary single visual/quiz uses native prose as needed.',additionalProperties:false,properties:DOCUMENT_PROPERTIES},spec:{type:'string',description:'Legacy JSON string alternative to document; avoid double escaping.'},visualId:{type:'string',description:'Returned baseline ID for changes.'},baseRevision:{type:'integer',description:'Exact baseline revision for changes.'},changes:{type:'array',description:'Atomic repairs: [{index,block}] or native data [{index,updates:[{path:"/spec/nodes/0/label",value:...}]}]. Paths are relative to the target block (e.g. /questions/0/question), not to the document; replace existing fields only; free JS uses block.',items:{type:'object',additionalProperties:false,properties:{index:{type:'integer',required:true},block:{type:'json'},updates:{type:'array',items:{type:'json'}}}}},...PRESENTATION_PARAMETERS},
     output:{schema:OUTPUT_SCHEMA,render:(_a,v)=>[{type:'text',text:v.note}],presentationMeta:(_a,v)=>v.meta},
     isConcurrencySafe:()=>true,
     execute:createDocumentExecutor(learningFor),

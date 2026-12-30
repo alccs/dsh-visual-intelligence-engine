@@ -1,52 +1,115 @@
-/* VIE v0.33.2 — DSH browser entry. Generated includes are resolved by build.mjs. */
+/* VIE v0.35.0 — DSH browser entry. Generated includes are resolved by build.mjs. */
 window.__ModuleLoader__.load({id:'dsh-visual-interactive-engine',factory:(require)=>{
  const module={exports:{}};const exports=module.exports;
- const VIE_CSS="/* VIE 0.5 • content-first inline teaching widgets.\n   All rules are scoped to .vie-shell so DSH native chat stays untouched. */\n.vie-shell {\n  --vie-ink:var(--dsw-alias-text-primary,#222326);\n  --vie-muted:var(--dsw-alias-text-secondary,#777980);\n  --vie-stroke:var(--dsw-alias-border-l2,#e7e7e9);\n  --vie-layer:var(--dsw-alias-background-secondary,#f6f6f7);\n  --vie-bg:var(--dsw-alias-background-primary,#fff);\n  --vie-blue:#4088d0; --vie-green:#419d7d; --vie-amber:#c99f45;\n  --vie-color:#4088d0;\n  box-sizing:border-box; width:100%; min-width:0; max-width:100%; margin:6px 0 12px;\n  font-family:ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",sans-serif;\n  font-size:14px; line-height:1.55; color:var(--vie-ink); background:transparent;\n}\n.vie-shell *, .vie-shell *::before, .vie-shell *::after {box-sizing:border-box}\n.vie-body {display:flex;flex-direction:column;gap:14px;padding:17px 19px;border:1px solid var(--vie-stroke);border-radius:17px;background:var(--vie-bg)}\n.vie-body > [data-id],.vie-body > section {min-width:0}\n.vie-text h3 {font-weight:620;font-size:16px;line-height:1.4;margin:0 0 3px;letter-spacing:-.025em}\n.vie-text p {margin:0;color:var(--vie-muted);font-size:13px;line-height:1.6}\n.vie-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}\n.vie-column {display:flex;flex-direction:column;gap:9px;min-width:0}\n.vie-card {min-width:0;display:flex;flex-direction:column;gap:10px}\n.vie-card-title {font-size:12px;font-weight:600}\n.vie-divider {border:none;border-top:1px solid var(--vie-stroke);margin:1px 0}\n.vie-control {display:flex;flex-direction:column;gap:6px;min-width:0}\n.vie-control-label {display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:13px;color:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-control-label b {font-size:13px;color:var(--vie-ink);font-weight:620;white-space:nowrap}\n.vie-metric {display:flex;flex-direction:row;justify-content:space-between;gap:12px;align-items:baseline;min-width:0}\n.vie-metric small {color:var(--vie-muted);font-size:12px}\n.vie-metric strong {font-weight:680;font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}\n.vie-badge {font-size:11px;padding:2px 7px;border:1px solid var(--vie-stroke);border-radius:999px;color:var(--vie-muted);width:max-content}\n.vie-shell button.vie-button,.vie-shell button.vie-pill {border:1px solid var(--vie-stroke);border-radius:999px;padding:5px 11px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:transparent;color:var(--vie-ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,transform .1s}\n.vie-shell button.vie-button:hover,.vie-shell button.vie-pill:hover{background:var(--vie-layer);border-color:#d8d8db}\n.vie-shell button.vie-button:active,.vie-shell button.vie-pill:active{transform:scale(.985)}\n.vie-shell button:focus-visible,.vie-shell input:focus-visible,.vie-shell summary:focus-visible {outline:2px solid var(--vie-blue);outline-offset:3px}\n.vie-chart {min-width:0;display:flex;flex-direction:column;gap:5px}\n.vie-chart-title {font-weight:580;font-size:13px;color:var(--vie-muted)}\n.vie-chart svg {display:block;width:100%;height:auto;max-height:184px}\n.vie-chart text,.vie-motion text{font:10.5px ui-sans-serif,system-ui;fill:var(--vie-muted)}\n.vie-motion {min-width:0}\n.vie-motion-header {display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0;color:var(--vie-muted);font-size:12px}\n.vie-motion-header strong{color:var(--vie-ink);font-weight:620}\n.vie-motion svg{display:block;width:100%;height:auto;max-height:156px}\n.vie-motion .vie-car{transition:transform .2s ease-out}\n.vie-progress{display:flex;flex-direction:column;gap:7px}\n.vie-track{height:5px;border-radius:999px;overflow:hidden;background:var(--vie-layer)}\n.vie-track-fill{height:100%;background:var(--vie-color);border-radius:999px;transition:width .15s}\n.vie-empty{font-size:12px;color:var(--vie-muted);padding:14px;text-align:center}\n.vie-diagnostics{font-size:11px;color:#9d6c36}.vie-diagnostics pre{overflow-wrap:anywhere;white-space:pre-wrap}\n/* Knowledge component: readable, one visual focus, quiet controls. */\n.vie-canlab{color:var(--vie-ink);min-width:0;width:100%;font-variant-numeric:tabular-nums}\n.vie-can-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px}\n.vie-can-head h3{font-size:16px;line-height:1.4;font-weight:610;letter-spacing:-.018em;margin:0}\n.vie-can-head .vie-can-reset{height:32px;min-height:32px;padding:3px 12px}\n.vie-can-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--vie-layer);border-radius:999px;padding:3px;margin:0 0 17px}\n.vie-shell .vie-can-tabs button.vie-can-tab{appearance:none;background:transparent;border:0;border-radius:999px;padding:6px 9px;min-width:0;min-height:30px;font:inherit;font-size:13px;line-height:1.3;cursor:pointer;color:var(--vie-muted);transition:background .16s,box-shadow .16s,color .16s}\n.vie-shell .vie-can-tabs button.vie-can-tab.active{color:var(--vie-ink);font-weight:610;background:var(--vie-bg);box-shadow:0 1px 3px #00000010}\n.vie-shell .vie-can-tabs button.vie-can-tab:hover:not(.active){background:color-mix(in srgb,var(--vie-bg) 45%,transparent)}\n.vie-can-segments{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:0 0 13px}\n.vie-can-segments>div{min-width:0;display:flex;flex-direction:column;gap:2px}\n.vie-can-segments span{font-size:12px;color:var(--vie-muted)}\n.vie-can-segments strong{font-size:18px;font-weight:660;line-height:1.35;letter-spacing:-.025em}\n.vie-can-timeline{position:relative;margin:0 0 17px}\n.vie-can-track{display:flex;overflow:hidden;width:100%;height:42px;border-radius:6px;user-select:none}\n.vie-can-seg{display:flex;align-items:center;justify-content:center;min-width:0;color:white;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;border-right:2px solid var(--vie-bg);transition:flex-grow .17s ease}\n.vie-can-seg.sync{background:#528ac4}.vie-can-seg.before{background:#3da080}.vie-can-seg.after{background:#c9a047;border-right:0}\n.vie-can-sp-indicator{position:absolute;top:41px;left:83.33%;transform:translateX(-50%);font-size:17px;line-height:17px;width:22px;text-align:center;color:#3984da;transition:left .17s;pointer-events:none}\n.vie-can-grab{position:absolute;top:3px;height:42px;width:26px;left:83.33%;transform:translateX(-50%);cursor:ew-resize;touch-action:none;z-index:2;outline-offset:4px;border-radius:8px}\n.vie-can-grab::before{content:'';display:block;position:absolute;top:-1px;left:50%;height:44px;width:2px;transform:translateX(-50%);background:#ffffffbb;box-shadow:0 0 0 1px #00000006;opacity:.85}\n.vie-can-grab:hover::after,.vie-can-grab:focus-visible::after{content:'';display:block;position:absolute;top:15px;left:50%;height:13px;width:7px;transform:translateX(-50%);border-radius:4px;background:#fff;box-shadow:0 1px 5px #0003}\n.vie-can-axis{display:flex;align-items:center;justify-content:space-between;position:relative;height:28px;padding-top:9px;color:var(--vie-muted);font-size:11.5px}\n.vie-can-axis strong{font-size:12px;color:#3984da;font-weight:570}\n.vie-can-metrics{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 13px}\n.vie-can-metrics>div{min-width:0}.vie-can-metrics span{display:block;color:var(--vie-muted);font-size:12px;margin-bottom:1px}\n.vie-can-metrics strong{display:block;font-size:23px;font-weight:660;letter-spacing:-.028em;line-height:1.4}\n.vie-can-guidance{font-size:13px;line-height:1.62;color:var(--vie-ink);margin:5px 0 8px}\n.vie-can-message{font-size:12px;line-height:1.5;color:#9a6b26;margin:4px 0}.vie-can-message:empty{display:none}\n.vie-can-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--vie-stroke);padding-top:9px}\n.vie-can-more{min-width:0;flex:1}.vie-can-more summary{width:max-content;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:var(--vie-muted);padding:4px 2px}\n.vie-can-more summary::-webkit-details-marker{display:none}.vie-can-more[open] summary span{transform:rotate(180deg)}\n.vie-can-more summary span{font-size:12px;display:inline-block;transition:transform .14s}\n.vie-can-extra-body{display:flex;flex-direction:column;gap:13px;padding:13px 0 4px}\n.vie-can-inputs{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 0 3px}\n.vie-can-inputs label{display:flex;flex-direction:column;gap:8px;min-width:0}\n.vie-can-inputs label>span{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--vie-muted)}\n.vie-can-inputs b{color:var(--vie-ink);font-weight:610}\n.vie-can-lock{font-size:12px;display:flex;align-items:center;gap:7px;color:var(--vie-muted)}\n.vie-can-lock input{width:15px;height:15px;margin:0;accent-color:var(--vie-blue)}\n.vie-can-advanced{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n.vie-can-advanced label{display:flex;flex-direction:column;min-width:0;gap:5px;font-size:12px;color:var(--vie-muted)}\n.vie-can-advanced input{width:100%;min-width:0;border:1px solid var(--vie-stroke);border-radius:9px;height:34px;padding:4px 9px;background:var(--vie-bg);color:var(--vie-ink);font:inherit;font-size:13px}\n.vie-can-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.vie-can-presets>span{font-size:12px;color:var(--vie-muted);margin-right:5px}\n.vie-can-extra-values{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--vie-muted)}.vie-can-extra-values strong{color:var(--vie-ink);font-weight:600}\n.vie-can-compare{border-top:1px solid var(--vie-stroke);padding-top:11px}.vie-can-compare>strong{font-size:13px;font-weight:610}\n.vie-can-compare-lines{display:grid;gap:8px;margin:10px 0}.vie-can-compare-lines>div{display:grid;grid-template-columns:16px 1fr 70px;gap:9px;align-items:center;color:var(--vie-muted);font-size:12px}\n.vie-can-compare-lines b{text-align:right;color:var(--vie-ink);font-weight:600}.vie-can-mini{height:5px;border-radius:99px;background:var(--vie-layer);overflow:hidden}\n.vie-can-mini i{display:block;height:100%;background:var(--vie-blue)}.vie-can-compare-lines>div:nth-child(2) i{background:var(--vie-green)}\n.vie-can-compare p,.vie-can-formula{font-size:12px;color:var(--vie-muted);line-height:1.6;margin:6px 0}\n.vie-can-explanation{margin-top:11px;padding:10px 12px;background:var(--vie-layer);border-radius:9px;line-height:1.65;color:var(--vie-ink);font-size:13px}.vie-can-explanation[hidden]{display:none}\n.vie-shell .vie-can-why{display:inline-flex;gap:6px}\n@media(max-width:580px){.vie-body{padding:14px 14px;gap:12px}.vie-can-head{margin-bottom:12px}.vie-can-segments{gap:8px}.vie-can-segments strong{font-size:16px}.vie-can-tabs{margin-bottom:13px}.vie-can-track{height:38px}.vie-can-grab{height:39px}.vie-can-sp-indicator{top:37px}.vie-can-metrics strong{font-size:21px}.vie-can-inputs{gap:12px}.vie-can-advanced{gap:6px}.vie-can-advanced label{font-size:11px}.vie-can-guidance{font-size:12.5px}}\n@media(prefers-color-scheme:dark){.vie-shell{--vie-ink:#f2f2f3;--vie-muted:#b5b5bc;--vie-stroke:#454549;--vie-layer:#313134;--vie-bg:#242426;--vie-blue:#78aaec;--vie-green:#479c80;--vie-amber:#b79045}.vie-can-seg{color:#fff}.vie-can-tab.active{background:#444448}}\n@media(prefers-reduced-motion:reduce){.vie-shell *, .vie-shell *::before,.vie-shell *::after{transition:none!important;animation:none!important}}\n\n/* VIE 0.8: legible coordinate plots and evidence-bearing data charts. */\n.vie-chart {gap:4px}\n.vie-chart-title{font-size:13px;font-weight:600;color:var(--vie-ink)}\n.vie-chart-drawing{width:100%;min-width:0}\n.vie-chart-drawing svg{display:block;width:100%;height:auto;max-height:245px;overflow:visible}\n.vie-chart-drawing svg text{font:11px ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",sans-serif;fill:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-chart-drawing svg .vie-axis-name{font-size:12px;font-weight:600;fill:var(--vie-ink)}\n.vie-grid-line{stroke:var(--vie-stroke);stroke-width:1;stroke-dasharray:3 4}\n.vie-data-axis{stroke:var(--vie-muted);stroke-width:1.1;opacity:.6}\n.vie-bar-item{cursor:pointer;outline:none}\n.vie-bar-item:focus .vie-data-bar{stroke:var(--vie-ink);stroke-width:2.5}\n.vie-data-bar{fill:#9cbfe5;transition:fill .12s ease,opacity .12s ease}\n.vie-data-bar.is-active{fill:var(--vie-blue)}\n.vie-bar-item:hover .vie-data-bar{fill:#6ba2dc}\n.vie-chart-drawing svg .vie-bar-value{font-weight:600;font-size:11px;fill:var(--vie-ink)}\n.vie-chart-note{font-size:12.5px;line-height:1.5;color:var(--vie-ink);min-height:20px}\n.vie-chart-footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;color:var(--vie-muted);font-size:11px}\n.vie-raw-data{border-top:1px solid var(--vie-stroke);margin-top:5px;padding-top:7px;font-size:12px;color:var(--vie-muted)}\n.vie-raw-data summary{cursor:pointer;list-style:none;width:max-content}\n.vie-raw-data summary::before{content:'＋';margin-right:6px}\n.vie-raw-data[open] summary::before{content:'－'}\n.vie-data-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px}\n.vie-data-table>div{display:flex;flex-direction:column;gap:2px;padding:7px 9px;background:var(--vie-layer);border-radius:9px}\n.vie-data-table strong{font-size:13px;color:var(--vie-ink);font-weight:610}\n@media(max-width:450px){.vie-chart-drawing svg{max-height:225px}.vie-chart-note{font-size:12px}.vie-data-table{grid-template-columns:repeat(2,minmax(0,1fr))}}\n\n/* Context handoff remains invisible until a value changes; no extra default UI. */\n.vie-context-row{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:2px;font-size:11px;color:var(--vie-muted)}\n.vie-context-button{font:500 12px system-ui,sans-serif;color:var(--vie-muted);border:1px solid var(--vie-stroke);background:transparent;border-radius:999px;padding:5px 10px;cursor:pointer}\n.vie-context-button:hover{color:var(--vie-ink);background:var(--vie-layer)}\n.vie-context-button:focus-visible{outline:2px solid var(--vie-blue);outline-offset:2px}\n\n.vie-error{padding:9px 12px;border:1px solid var(--vie-stroke);border-radius:10px;font:13px system-ui,sans-serif;color:var(--vie-muted)}\n\n/* VIE 0.13: generic semantics-first visual grammar */\n.vie-visual-host{min-width:0;width:100%}\n.vie-visual-panel{display:flex;flex-direction:column;gap:9px;min-width:0;color:var(--vie-ink);font:inherit}\n.vie-visual-heading{display:flex;align-items:center;gap:9px;justify-content:space-between;font-size:14px;line-height:1.45}\n.vie-visual-heading strong{font-weight:660}\n.vie-visual-subtitle{font-size:12.5px;line-height:1.5;color:var(--vie-muted);margin:0}\n.vie-visual-content{background:var(--vie-bg);min-width:0;border-radius:12px;overflow:hidden}\n.vie-visual-svg{width:100%;height:auto;max-height:440px;display:block;overflow:visible}\n.vie-visual-svg text{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;paint-order:stroke}\n.vie-visual-hint{font-size:11.5px;color:var(--vie-muted);line-height:1.5}\n.vie-visual-selected{padding:10px 12px;border-radius:10px;background:var(--vie-layer);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px}\n.vie-visual-selected strong{font-size:13px;color:var(--vie-ink)}.vie-visual-selected span{color:var(--vie-muted)}\n.vie-visual-accuracy{font-size:11px;color:var(--vie-muted)}\n.vie-svg-item{outline:none;cursor:pointer}.vie-svg-item:focus-visible>rect,.vie-svg-item:hover>rect{stroke:#5285be;stroke-width:2.6}\n.vie-svg-item:focus-visible>circle,.vie-svg-item:hover>circle{stroke:#5285be;stroke-width:3}\n.vie-visual-mobile-list{display:none;flex-wrap:wrap;gap:7px}\n.vie-visual-mobile-list button{border:1px solid var(--vie-stroke);border-radius:999px;background:transparent;padding:6px 10px;color:var(--vie-ink);font:inherit;font-size:12px;cursor:pointer}\n.vie-visual-mobile-list button.is-active{border-color:var(--vie-blue);background:var(--vie-layer)}\n.vie-timeline-list{display:flex;gap:9px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}\n.vie-timeline-item{position:relative;flex:1;min-width:94px;min-height:98px;border:1px solid var(--vie-stroke);border-radius:12px;background:var(--vie-bg);display:flex;flex-direction:column;gap:7px;align-items:flex-start;padding:12px 10px;text-align:left;color:var(--vie-ink);font:inherit;cursor:pointer;scroll-snap-align:start}\n.vie-timeline-item.is-active{border-color:var(--vie-blue);background:var(--vie-layer)}\n.vie-timeline-step{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:var(--vie-layer);color:var(--vie-ink);font-size:11px;font-weight:600}\n.vie-timeline-when{font-size:11px;color:var(--vie-muted)}.vie-timeline-item strong{font-size:12px;line-height:1.4;font-weight:600}\n@media(max-width:550px){.vie-visual-svg{max-height:290px}.vie-visual-panel[data-vie-visual='RelationGraph'] .vie-visual-svg{max-height:230px}.vie-visual-mobile-list{display:flex}.vie-timeline-list{gap:7px}.vie-timeline-item{min-width:110px;flex:0 0 44%}}\n@media(prefers-reduced-motion:reduce){.vie-visual-panel *, .vie-visual-panel *::after,.vie-visual-panel *::before{animation:none!important;transition:none!important}}\n\n.vie-visual-legend{display:flex;flex-wrap:wrap;gap:6px}.vie-visual-legend button{font:inherit;font-size:11.5px;border:1px solid var(--vie-stroke);background:var(--vie-bg);color:var(--vie-ink);border-radius:999px;padding:5px 10px;cursor:pointer}.vie-visual-legend button.is-active{background:var(--vie-layer);border-color:var(--vie-blue)}\n\n.vie-visual-mobile-svg{display:none}\n@media(max-width:550px){.vie-visual-desktop-svg{display:none}.vie-visual-mobile-svg{display:block;max-height:none}.vie-visual-panel[data-vie-visual=\"Diagram\"] .vie-visual-content{overflow-x:auto}.vie-visual-panel[data-vie-visual=\"Diagram\"] .vie-visual-svg{min-width:450px;max-height:300px}}\n\n/* 0.14.1 runtime diagnostics and compact accessibility. */\n.vie-runtime-diagnostics{border:1px solid var(--vie-stroke);background:var(--vie-layer);border-radius:9px;padding:7px 10px;color:var(--vie-muted);font-size:12px;line-height:1.5}.vie-runtime-diagnostics p{margin:2px 0}.vie-error pre{white-space:pre-wrap;word-break:break-word;font-size:11px}.vie-error details{margin-top:7px}.vie-error summary{cursor:pointer}.vie-row{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:370px){.vie-row{grid-template-columns:minmax(0,1fr)}}\n\n/* Empty diagnostic holders must not reserve card space. */\n.vie-runtime-diagnostics:empty,.vie-diagnostics:empty{display:none}\n\n/* VIE 0.15.2: quiet, readable captions beneath optional single-scene visuals. */\n.vie-figure-caption{font-size:12px;line-height:1.65;color:var(--vie-muted,#64748b);margin:6px 0 2px;overflow-wrap:anywhere}\n.vie-annotated-surface{min-width:0;max-width:100%}\n@media (max-width:390px){.vie-figure-caption{font-size:11px}}\n\n/* 0.16 declarative responsive split; no untrusted freeform CSS. */\n.vie-split{display:grid;grid-template-columns:minmax(0,var(--vie-split-ratio,50%)) minmax(0,1fr);gap:12px;align-items:start}\n.vie-split>*{min-width:0}\n@media(max-width:600px){.vie-split{grid-template-columns:minmax(0,1fr)}}\n@media(prefers-reduced-motion:reduce){.vie-split *{scroll-behavior:auto}}\n\n/* Chat-scale visual experiments: one primary visual, one light control row, one takeaway. */\n.vie-semantic-host{width:100%;min-width:0}\n.vie-semantic-lab{min-width:0;color:var(--vie-ink)}\n.vie-lab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}\n.vie-lab-head h3{font-size:16px;letter-spacing:-.025em;line-height:1.35;margin:0 0 3px;font-weight:650}\n.vie-lab-head p{margin:0;color:var(--vie-muted);font-size:12.5px;line-height:1.5}\n.vie-lab-head button{flex-shrink:0}\n.vie-lab-visual{min-width:0;margin:1px 0 12px}\n.vie-lab-svg{display:block;width:100%;max-height:175px;height:auto;overflow:visible}\n.vie-lab-explain{font-size:12.5px;line-height:1.6;color:var(--vie-ink);margin:11px 0 0}\n.vie-lab-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}\n.vie-lab-controls:empty{display:none}\n.vie-lab-slider{display:flex;flex-direction:column;min-width:0;gap:4px}\n.vie-lab-slider>span{font-size:12px;display:flex;justify-content:space-between;gap:8px;color:var(--vie-muted)}\n.vie-lab-slider b{color:var(--vie-ink);font-weight:650;font-variant-numeric:tabular-nums}\n.vie-lab-slider input{width:100%;margin:3px 0 0;accent-color:var(--vie-blue);cursor:pointer;min-height:22px}\n.vie-lab-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.vie-lab-pills .selected{background:var(--vie-layer)!important;border-color:#d6dbe1!important}\n.vie-bit-panel{padding:8px 0}\n.vie-bit-row{display:grid;grid-template-columns:28px minmax(0,1fr) 34px;gap:7px;align-items:center;margin:6px 0}\n.vie-bit-row>span{color:var(--vie-muted);font-size:12px;font-weight:650}\n.vie-bit-row>small{text-align:right;color:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-bit-cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}\n.vie-bit{min-width:0;height:34px;padding:0!important;border:1px solid var(--vie-stroke)!important;border-radius:7px!important;background:var(--vie-layer)!important;font:600 14px ui-monospace,monospace!important;color:var(--vie-ink)!important;cursor:pointer}\n.vie-bit:hover{border-color:var(--vie-blue)!important}\n.vie-bit-result{display:flex;align-items:center;justify-content:center;height:34px;background:var(--vie-layer);border-radius:7px;font:650 14px ui-monospace,monospace}\n.vie-bit-result.on{background:#e7f2ff;color:#237ac3}\n.vie-bit-separator{height:1px;background:var(--vie-stroke);margin:9px 37px 9px 35px}\n.vie-outcomes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:13px 0 15px}\n.vie-outcome{min-width:0;border-radius:10px!important;background:var(--vie-layer)!important;border:1px solid var(--vie-stroke)!important;min-height:53px;color:var(--vie-ink)!important;font:650 18px ui-sans-serif,system-ui!important;cursor:pointer}\n.vie-outcome.chosen{background:#e9f3ff!important;border-color:#83b5e8!important;color:#1767ac!important}\n.vie-prob-bar{height:12px;background:var(--vie-layer);border-radius:50px;overflow:hidden}\n.vie-prob-bar>div{background:#4a8bd1;height:100%;border-radius:50px;transition:width .12s}\n.vie-prob-label{display:flex;justify-content:space-between;font-size:12px;color:var(--vie-muted);margin-top:7px}\n.vie-prob-label strong{color:var(--vie-blue);font-weight:650}\n@media(max-width:440px){.vie-lab-controls{gap:13px;grid-template-columns:1fr}.vie-outcomes{gap:4px}.vie-outcome{min-height:45px}.vie-bit-cells{gap:2px}.vie-bit{height:32px}.vie-lab-head p{font-size:12px}}\n/* Shared native-like range controls: neutral track, quiet round thumb. */\n\n/* Intelligent-UI-style vector explorer: the diagram is the lesson, not a mini dashboard. */\n.vie-lab-vector {\n  --vie-vector-main:#367eea;\n  --vie-vector-x:#2e9c7c;\n  --vie-vector-y:#d6a04b;\n  --vie-vector-axis:#9ba5b3;\n  --vie-vector-grid:rgba(145,159,175,.18);\n  --vie-vector-angle:#718399;\n  --vie-vector-tip-ring:#fff;\n}\n.vie-lab-vector .vie-lab-head{margin-bottom:5px}\n.vie-vector-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(142px,172px);align-items:center;gap:7px 12px;min-width:0}\n.vie-vector-canvas{position:relative;min-width:0;display:flex;align-items:center;justify-content:center}\n.vie-vector-svg{width:100%;height:auto;max-width:410px;max-height:242px;display:block;overflow:visible;touch-action:pan-y}\n.vie-vector-svg [data-vector-handle]{cursor:grab;outline:none;touch-action:none}\n.vie-vector-svg [data-vector-handle].dragging{cursor:grabbing}\n.vie-vector-svg [data-vector-handle]:focus-visible{stroke:var(--vie-vector-main);stroke-width:2;stroke-dasharray:3 3}\n.vie-vector-tick{font-size:10.5px;fill:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-vector-axis-label{font-size:12px;fill:var(--vie-muted);font-weight:550}\n.vie-vector-arc-label{font-size:11px;fill:var(--vie-vector-angle);text-anchor:middle;font-variant-numeric:tabular-nums}\n.vie-vector-coordinate{font-size:10.5px;fill:var(--vie-ink);font-variant-numeric:tabular-nums;font-weight:550}\n.vie-vector-hint{display:inline-flex;align-items:center;gap:4px;position:absolute;left:11px;bottom:8px;color:var(--vie-muted);font-size:11px;pointer-events:none}\n.vie-vector-insights{min-width:0;display:flex;flex-direction:column;gap:13px;padding:2px 0 2px 13px;border-left:1px solid var(--vie-stroke)}\n.vie-vector-meta span{color:var(--vie-muted);font-size:11.5px;display:block;margin-bottom:3px}\n.vie-vector-meta strong{display:block;font-size:15px;font-weight:660;letter-spacing:-.018em;font-variant-numeric:tabular-nums}\n.vie-vector-metric-label{display:flex;align-items:center;gap:7px;color:var(--vie-muted);font-size:11.5px;white-space:nowrap}\n.vie-vector-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--vie-vector-x);flex-shrink:0}\n.vie-vector-metric.y .vie-vector-dot{background:var(--vie-vector-y)}\n.vie-vector-metric>strong{font-size:23px;line-height:1.2;letter-spacing:-.035em;display:block;font-weight:650;font-variant-numeric:tabular-nums;color:var(--vie-ink);margin-top:3px}\n.vie-vector-metric>small{font-size:10.5px;color:var(--vie-muted)}\n.vie-lab-vector .vie-vector-controls{margin:2px 0 0;gap:8px 19px}\n.vie-lab-vector .vie-vector-explain{margin:7px 0 0;color:var(--vie-muted);font-size:12px}\n@media(max-width:560px){\n .vie-vector-stage{grid-template-columns:minmax(0,1fr);gap:0}\n .vie-vector-svg{max-height:205px;max-width:325px}\n .vie-vector-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:3px 0 9px;border:0;border-bottom:1px solid var(--vie-stroke)}\n .vie-vector-meta{align-self:center}\n .vie-vector-meta strong{font-size:13px}\n .vie-vector-metric-label{font-size:10px;gap:3px;white-space:normal}\n .vie-vector-metric>strong{font-size:18px;margin-top:2px}\n .vie-vector-metric>small{display:none}\n .vie-vector-hint{bottom:2px;left:0}\n .vie-lab-vector .vie-vector-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}\n .vie-lab-vector .vie-vector-explain{font-size:11.5px}\n}\n\n/* Stable completed-Turn surface; keeps the visual aid outside folded work steps. */\n.vie-tail{display:grid;gap:12px;margin:9px 0 16px;max-width:100%;min-width:0}\n.vie-tail-item{min-width:0}\n.vie-tail-label{font-size:12px;font-weight:600;color:var(--vie-text,#293342);margin:0 0 6px 2px}\n.vie-published-marker{display:inline-block;font-size:11px;color:var(--vie-muted,#64748b);padding:5px 1px}\n\n/* VIE 0.14: semantic multi-panel answers and motion controls */\n.vie-animation-controls{display:flex;gap:9px;align-items:center;margin:9px 0 3px;padding:7px 2px;min-width:0}\n.vie-animation-controls>button{border:1px solid var(--vie-border,#e5e9ef);background:var(--vie-layer,#f8f9fb);border-radius:999px;padding:5px 12px;color:inherit;white-space:nowrap;cursor:pointer;font:inherit;font-size:12px}\n.vie-animation-controls>button:focus-visible{outline:2px solid #4789db;outline-offset:2px}\n.vie-animation-controls>input{flex:1;min-width:36px;accent-color:#4c82c9;cursor:pointer;touch-action:pan-y}\n.vie-animation-controls>span{min-width:38px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--vie-muted,#6c7987);text-align:right}\n.vie-visual-content svg [data-vie-shape]{transform-box:view-box}\n.vie-visual-host .vie-visual-panel{margin-bottom:5px}\n@media(max-width:380px){.vie-animation-controls{gap:5px}.vie-animation-controls>button{padding:5px 9px;font-size:11px}}\n\n/* VIE 0.16.1 article-flow for multi-panel stories inside the persistent turn tail. */\n.vie-body--article { border:0; border-radius:0; background:transparent; padding:4px 0; gap:18px }\n.vie-body--article > .vie-text {padding:2px 1px; max-width:72ch}\n.vie-body--article > .vie-text p {font-size:15px;line-height:1.8;color:var(--vie-ink);white-space:pre-line;overflow-wrap:anywhere}\n.vie-body--article > .vie-visual-host {border:1px solid var(--vie-stroke);background:var(--vie-bg);border-radius:14px;padding:12px}\n.vie-visual-warning{font-size:12px;color:#a46d2f;margin:4px 0}\n@media(max-width:420px){.vie-body--article > .vie-text p {font-size:14px;line-height:1.75}.vie-body--article > .vie-visual-host{padding:7px}}\n@media(prefers-reduced-motion:reduce){.vie-body--article *{scroll-behavior:auto!important;transition:none!important}}\n\n.vie-answer{min-width:0;margin:10px 0 18px}.vie-answer:empty{display:none}.vie-generation-status{font-size:12px;color:var(--vie-muted,#718096);margin:6px 0}.vie-general-chart{border:1px solid var(--vie-stroke,#dde3eb);border-radius:14px;padding:14px;min-width:0}.vie-general-chart header{display:flex;align-items:center;justify-content:space-between;gap:12px}.vie-general-chart h3{font-size:15px;margin:0}.vie-general-chart button{font:inherit;border:1px solid var(--vie-stroke,#dde3eb);border-radius:8px;background:transparent;color:inherit;padding:5px 10px;cursor:pointer}.vie-general-chart svg{display:block;width:100%;height:auto;overflow:visible}.vie-general-chart text{font:11px system-ui;fill:var(--vie-muted,#718096)}.vie-general-chart-grid{stroke:var(--vie-stroke,#dde3eb);stroke-width:.7;fill:none}.vie-general-chart-axis{stroke:var(--vie-muted,#718096);fill:none}.vie-general-chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}.vie-general-chart-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.vie-general-chart-controls{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.vie-general-chart-controls label{display:flex;flex-direction:column;flex:1 1 160px;gap:5px;font-size:12px}.vie-general-chart-controls input{width:100%;accent-color:#4d82d6}.vie-general-chart-note,.vie-general-chart [data-chart-error]{font-size:12px;color:var(--vie-muted,#718096);line-height:1.6}.vie-general-chart [data-chart-error]:empty{display:none}\n/* 0.30.5: topology overview and topic-independent guided navigation. */\n.vie-flow-panel{gap:12px}.vie-flow-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.vie-flow-heading strong{font-size:15px;line-height:1.5;font-weight:650}.vie-flow-heading p{font-size:12px;color:var(--vie-muted);margin:5px 0 0;line-height:1.7}.vie-flow-modes{display:flex;padding:3px;border:1px solid var(--vie-stroke);border-radius:20px;flex-shrink:0;gap:2px}.vie-flow-modes button{border:0;background:transparent;border-radius:16px;color:var(--vie-muted);padding:5px 11px;font:inherit;font-size:11px;cursor:pointer}.vie-flow-modes button[aria-pressed=true]{background:var(--vie-layer);color:var(--vie-ink);font-weight:600}.vie-flow-scroll{overflow-x:auto;scrollbar-width:none;container-type:inline-size;outline:none}.vie-flow-scroll::-webkit-scrollbar{display:none}.vie-flow-panel .vie-flow-svg{max-height:none!important;min-height:0;overflow:visible}.vie-flow-detail{border:1px solid var(--vie-stroke);background:var(--vie-layer);border-radius:11px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}.vie-flow-detail strong{font-weight:600;color:var(--vie-ink)}.vie-flow-detail span{color:var(--vie-muted)}.vie-flow-guided{display:grid;grid-template-columns:minmax(100px,30%) minmax(0,1fr);gap:26px;padding:12px 0 6px;align-items:start;min-width:0}.vie-flow-rail{display:flex;flex-direction:column;max-height:420px;overflow:auto;scrollbar-width:none}.vie-flow-rail::-webkit-scrollbar{display:none}.vie-flow-rail button{position:relative;display:flex;gap:10px;align-items:flex-start;text-align:left;border:0;padding:8px 3px 20px;background:transparent;color:var(--vie-muted);font:inherit;font-size:11px;cursor:pointer;line-height:1.7;overflow-wrap:anywhere}.vie-flow-rail button>span:first-child{display:grid;place-items:center;border-radius:50%;width:25px;height:25px;flex-shrink:0;background:var(--vie-layer);border:1px solid var(--vie-stroke);font-size:10px;z-index:1}.vie-flow-rail button:not(:last-child):after{content:\"\";position:absolute;left:15px;top:32px;bottom:0;border-left:1px solid var(--vie-stroke)}.vie-flow-rail button[aria-current=step]{color:var(--vie-ink);font-weight:600}.vie-flow-rail button[aria-current=step]>span:first-child{background:var(--vie-primary,#4b71ed);color:var(--vie-bg,#fff);border-color:transparent}.vie-flow-work{min-width:0}.vie-flow-work h3{font-size:17px;font-weight:650;line-height:1.6;margin:3px 0 10px;overflow-wrap:anywhere}.vie-flow-description{font-size:12px;line-height:1.9;color:var(--vie-muted);margin:0 0 18px;overflow-wrap:anywhere}.vie-flow-choices{display:flex;flex-direction:column;gap:8px}.vie-flow-choices button{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--vie-stroke);background:var(--vie-bg);color:var(--vie-ink);border-radius:11px;padding:12px 14px;cursor:pointer;font:inherit;text-align:left;line-height:1.65;min-height:48px}.vie-flow-choices strong{font-size:12px;font-weight:550;overflow-wrap:anywhere}.vie-flow-choices small{display:block;color:var(--vie-muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.vie-flow-choices button[aria-pressed=true]{border-color:var(--vie-primary,#4b71ed);background:color-mix(in srgb,var(--vie-primary,#4b71ed) 7%,var(--vie-bg,#fff))}.vie-flow-choice-mark{width:20px;height:20px;display:grid;place-items:center;border:1px solid var(--vie-stroke);border-radius:50%;font-size:10px;flex-shrink:0}.vie-flow-choices button[aria-pressed=true] .vie-flow-choice-mark{background:var(--vie-primary,#4b71ed);color:#fff;border-color:transparent}.vie-flow-result{padding:3px 0 3px 12px;border-left:2px solid var(--vie-primary,#4b71ed);margin-top:18px;font-size:12px;color:var(--vie-muted);line-height:1.8;overflow-wrap:anywhere}.vie-flow-result strong{color:var(--vie-ink);font-weight:550}.vie-flow-result p{margin:5px 0 0}.vie-flow-footer{margin-top:24px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.vie-flow-footer>span{font-size:11px;color:var(--vie-muted)}.vie-flow-footer>div{display:flex;gap:7px}.vie-flow-footer button,.vie-flow-roots button{border:1px solid var(--vie-stroke);background:var(--vie-bg);color:var(--vie-ink);font:inherit;font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer}.vie-flow-footer button.vie-flow-next{background:var(--vie-ink);color:var(--vie-bg);border-color:var(--vie-ink)}.vie-flow-footer button:disabled{opacity:.4;cursor:default}.vie-flow-terminal{background:var(--vie-layer);padding:14px;border-radius:10px;font-size:12px;color:var(--vie-muted);line-height:1.8}.vie-flow-roots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.vie-flow-roots button[aria-pressed=true]{border-color:var(--vie-primary,#4b71ed)}.vie-flow-panel button:focus-visible,.vie-flow-scroll:focus-visible,.vie-flow-work h3:focus-visible{outline:2px solid var(--vie-primary,#4b71ed);outline-offset:3px}\n@container(max-width:550px){.vie-flow-scroll>.vie-visual-desktop-svg{display:none}.vie-flow-scroll>.vie-visual-mobile-svg{display:block}}\n@container(min-width:551px){.vie-flow-scroll>.vie-visual-desktop-svg{display:block}.vie-flow-scroll>.vie-visual-mobile-svg{display:none}}\n@media(max-width:550px){.vie-flow-guided{grid-template-columns:1fr;gap:14px}.vie-flow-rail{flex-direction:row;gap:6px;max-height:120px}.vie-flow-rail button{flex:0 0 94px;flex-direction:column;align-items:center;text-align:center;padding:4px 2px 9px;font-size:10px}.vie-flow-rail button:not(:last-child):after{display:none}.vie-flow-work h3{font-size:16px}.vie-flow-heading{gap:10px}.vie-flow-modes button{font-size:11px;padding:5px 9px}}\n/* Wide trees retain the declared parent groups instead of one oversized leaf rank. */\n.vie-flow-tree{width:100%;min-width:0;container-type:inline-size;color:var(--vie-ink);padding:12px 4px 4px;box-sizing:border-box}.vie-flow-tree ul{list-style:none;margin:0;padding:0;min-width:0}.vie-flow-tree-roots{display:flex;flex-direction:column;gap:22px}.vie-flow-tree-node{position:relative;min-width:0;box-sizing:border-box}.vie-flow-tree .vie-flow-tree-card{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;min-width:0;min-height:60px;box-sizing:border-box;padding:11px 13px;border:1px solid var(--vie-stroke);border-radius:11px;background:var(--vie-bg);color:var(--vie-ink);font:inherit;line-height:1.65;cursor:pointer;overflow-wrap:anywhere;box-shadow:none;appearance:none}.vie-flow-tree-card strong{font-size:13px;font-weight:600}.vie-flow-tree-condition{display:block;font-size:11px;color:var(--vie-muted);line-height:1.7;overflow-wrap:anywhere}.vie-flow-tree .vie-flow-tree-card:hover{border-color:var(--vie-flow-branch)}.vie-flow-tree .vie-flow-tree-card[aria-pressed=true]{border-color:var(--vie-flow-branch);background:color-mix(in srgb,var(--vie-flow-branch) 7%,var(--vie-bg));box-shadow:0 0 0 1px var(--vie-flow-branch)}.vie-flow-tree .is-root>.vie-flow-tree-card{max-width:280px;margin:0 auto;text-align:center;align-items:center;background:var(--vie-layer)}.vie-flow-tree .vie-flow-tree-children.is-split{position:relative;display:grid;grid-template-columns:repeat(var(--vie-flow-columns),minmax(0,1fr));gap:20px;margin:24px 0 0;padding-top:18px}.vie-flow-tree .is-split:before{content:\"\";position:absolute;top:0;left:calc(50% / var(--vie-flow-columns));right:calc(50% / var(--vie-flow-columns));height:0;border-top:1px solid var(--vie-stroke)}.vie-flow-tree .is-split:after{content:\"\";position:absolute;top:-24px;left:50%;height:24px;border-left:1px solid var(--vie-stroke)}.vie-flow-tree .is-split>.vie-flow-tree-node:before{content:\"\";position:absolute;left:50%;top:-18px;height:18px;border-left:1px solid var(--vie-stroke)}.vie-flow-tree .vie-flow-tree-children.is-stack{position:relative;display:flex;flex-direction:column;gap:10px;margin:12px 0 0 13px;padding-left:15px;border-left:1px solid var(--vie-stroke)}.vie-flow-tree .is-stack>.vie-flow-tree-node:before{content:\"\";position:absolute;left:-15px;top:27px;width:15px;border-top:1px solid var(--vie-stroke)}.vie-flow-tree .is-root:not(.has-split)>.vie-flow-tree-card{max-width:none;text-align:left;align-items:flex-start}.vie-flow-tree-card:focus-visible{outline:2px solid var(--vie-primary,#4b71ed);outline-offset:3px}\n@container(max-width:550px){.vie-flow-tree .vie-flow-tree-children.is-split{display:flex;flex-direction:column;gap:16px;margin:12px 0 0 13px;padding:0 0 0 15px;border-left:1px solid var(--vie-stroke)}.vie-flow-tree .is-split:before,.vie-flow-tree .is-split:after{display:none}.vie-flow-tree .is-split>.vie-flow-tree-node:before{left:-15px;top:27px;width:15px;height:0;border-left:0;border-top:1px solid var(--vie-stroke)}.vie-flow-tree .is-root>.vie-flow-tree-card{max-width:none}.vie-flow-tree .vie-flow-tree-card{min-height:56px}.vie-flow-tree-card strong{font-size:12px}}\n/* These controls use the same sizing after a stylesheet refresh and a fresh activation. */\n.vie-flow-modes button,.vie-flow-footer button,.vie-flow-roots button{appearance:none;box-shadow:none;font-family:inherit;line-height:1.5;white-space:nowrap}.vie-flow-modes button{min-height:28px}.vie-flow-choices button{appearance:none;box-shadow:none;white-space:normal}.vie-flow-rail button{appearance:none;box-shadow:none;white-space:normal}\n\n/* VIE 0.18: focused conversational experiments. Every selector is scoped. */\n.vie-shell{font-family:ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif}\n:where([data-theme=dark],.dark) .vie-shell{--vie-ink:var(--dsw-alias-text-primary,#edf1f6);--vie-muted:var(--dsw-alias-text-secondary,#a9b4c4);--vie-stroke:var(--dsw-alias-border-l2,#394452);--vie-layer:var(--dsw-alias-background-secondary,#242c37);--vie-bg:var(--dsw-alias-background-primary,#1c232d)}\n[data-theme=light] .vie-shell{--vie-ink:var(--dsw-alias-text-primary,#222326);--vie-muted:var(--dsw-alias-text-secondary,#777980);--vie-stroke:var(--dsw-alias-border-l2,#e7e7e9);--vie-layer:var(--dsw-alias-background-secondary,#f6f6f7);--vie-bg:var(--dsw-alias-background-primary,#fff)}\n.vie-body:has(>.vie-experiment-host):not(.vie-body--article){border:0;padding:0;background:transparent}\n.vie-experiment-host{min-width:0;width:100%;container-type:inline-size}\n.vie-experiment{--scene-sun:#dc930e;--scene-planet:#009f96;--scene-ring:#5483ef;--scene-carrier:#9475c8;color:var(--vie-ink);font-size:13px;width:100%;min-width:0}\n.vie-experiment button,.vie-experiment select{font:inherit;color:inherit}\n.vie-case-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 9px}\n.vie-case-tabs button,.vie-scene-button{border:1px solid var(--vie-stroke);background:var(--vie-bg);border-radius:9px;padding:8px 11px;min-height:34px;cursor:pointer;font-size:12px;line-height:1.25}\n.vie-case-tabs button[aria-selected=true],.vie-scene-button.is-primary{border-color:#6f9bff;background:color-mix(in srgb,#5483ef 7%,var(--vie-bg));color:var(--vie-ink)}\n.vie-experiment button:focus-visible,.vie-experiment input:focus-visible,.vie-experiment select:focus-visible{outline:2px solid #4e8ef7;outline-offset:3px}\n.vie-experiment button:disabled{opacity:.45;cursor:default}\n.vie-scene-panel{border:1px solid var(--vie-stroke);border-radius:14px;background:color-mix(in srgb,var(--vie-layer) 48%,var(--vie-bg));padding:13px 15px 10px;min-width:0}\n.vie-scene-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}\n.vie-scene-heading h3{font-size:15px;line-height:1.45;font-weight:650;margin:0 0 4px;letter-spacing:-.02em}\n.vie-scene-subtitle{font-size:12px;line-height:1.55;color:var(--vie-muted);margin:0}\n.vie-scene-status{font-size:11px;white-space:nowrap;border:1px solid var(--vie-stroke);border-radius:7px;padding:5px 7px;background:var(--vie-bg);color:var(--vie-muted)}\n.vie-scene-stage{position:relative;min-width:0;display:flex;justify-content:center;align-items:center;padding:6px 0 0}\n.vie-scene-stage>svg{display:block;width:100%;height:auto;max-height:370px;overflow:visible}\n.vie-scene-stage .vie-visual-panel{width:100%;background:transparent;border:0;padding:0}\n.vie-scene-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:11px;margin:3px 0 1px;color:var(--vie-muted)}\n.vie-scene-legend>span{display:inline-flex;align-items:center;gap:4px}\n.vie-scene-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor}\n.vie-scene-note{text-align:center;color:var(--vie-muted);font-size:11px;line-height:1.5;margin:3px 0 7px}\n.vie-scene-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0}\n.vie-scene-toolbar>button{flex-shrink:0}\n.vie-scene-speed{display:flex;align-items:center;gap:7px;min-width:130px;flex:1;color:var(--vie-muted);font-size:11px}\n.vie-scene-speed input{min-width:40px;width:100%;accent-color:#658ef4}\n.vie-scene-speed>span{white-space:nowrap}\n.vie-experiment input[data-scene-input]{appearance:none;-webkit-appearance:none;height:20px;background:transparent;cursor:pointer;margin:0}\n.vie-experiment input[data-scene-input]::-webkit-slider-runnable-track{height:6px;background:var(--vie-stroke);border-radius:99px}\n.vie-experiment input[data-scene-input]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:15px;height:15px;border:1px solid #ccd3dd;border-radius:50%;margin-top:-4.5px;background:var(--vie-bg);box-shadow:0 1px 3px #0002}\n.vie-experiment input[data-scene-input]::-moz-range-track{height:6px;background:var(--vie-stroke);border-radius:99px}\n.vie-experiment input[data-scene-input]::-moz-range-thumb{width:14px;height:14px;border:1px solid #ccd3dd;border-radius:50%;background:var(--vie-bg)}\n.vie-scene-speed output{min-width:30px;font-variant-numeric:tabular-nums}\n.vie-scene-readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.vie-scene-readout{border:1px solid var(--vie-stroke);border-radius:11px;padding:12px 8px 10px;text-align:center;min-width:0;background:var(--vie-bg)}\n.vie-scene-readout small{display:block;font-size:11px;color:var(--vie-muted);overflow-wrap:anywhere}\n.vie-scene-readout strong{display:block;font-size:21px;line-height:1.55;font-weight:650;font-variant-numeric:tabular-nums;color:var(--readout-color,var(--vie-ink));letter-spacing:-.02em}\n.vie-scene-readout span{display:block;font-size:10px;color:var(--vie-muted)}\n.vie-scene-insight{font-size:13px;line-height:1.75;margin:11px 1px 0;color:var(--vie-ink);overflow-wrap:anywhere}\n.vie-scene-details{margin:10px 1px 0;color:var(--vie-muted);font-size:12px;line-height:1.7}\n.vie-scene-details summary{cursor:pointer;width:max-content;max-width:100%}\n.vie-scene-details p{margin:6px 0}\n.vie-scene-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:12px 0 3px}\n.vie-scene-control{display:flex;flex-direction:column;gap:5px;min-width:0}\n.vie-scene-control span{display:flex;justify-content:space-between;gap:8px;color:var(--vie-muted);font-size:12px}\n.vie-scene-control input{width:100%;accent-color:#5483ef}\n.vie-scene-control output{color:var(--vie-ink);font-variant-numeric:tabular-nums}\n.vie-process-choices{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0}\n.vie-process-choices:empty{display:none}\n.vie-scene-progress{font-size:12px;color:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-runtime-diagnostics{font-size:12px;line-height:1.6;color:#a46d2f}\n.vie-body--article>.vie-experiment-host{padding:0;border:0;background:transparent}\n.vie-visual-selected{overflow-wrap:anywhere}\n.vie-visual-subtitle,.vie-figure-caption,.vie-tail-label{overflow-wrap:anywhere}\n.vie-visual-heading{gap:8px;flex-wrap:wrap}\n.vie-visual-accuracy{font-size:10px!important;white-space:normal}\n.vie-scene-svg-label{font-family:inherit;font-size:12px;fill:var(--vie-muted)}\n.vie-scene-vector .vie-lab-head,.vie-scene-vector .vie-vector-insights,.vie-scene-vector .vie-vector-explain{display:none}\n.vie-scene-vector .vie-vector-stage{grid-template-columns:minmax(0,1fr)}\n.vie-scene-vector .vie-vector-svg{max-height:290px;max-width:430px}\n.vie-experiment[data-scene-template=process] .vie-visual-heading,.vie-experiment[data-scene-template=process] .vie-visual-selected{display:none}\n.vie-experiment .vie-scene-stage text.vie-axis-label{font-size:11px;fill:var(--vie-muted)}\n@container(max-width:440px){.vie-scene-panel{padding:11px 10px 8px}.vie-scene-heading h3{font-size:13px}.vie-scene-subtitle{font-size:11px}.vie-case-tabs{gap:5px}.vie-case-tabs button{padding:8px;font-size:11px}.vie-scene-status{font-size:10px;padding:4px}.vie-scene-toolbar{gap:5px}.vie-scene-toolbar .vie-scene-button{padding:8px;font-size:11px}.vie-scene-speed{min-width:100%;order:2;padding:0 3px}.vie-scene-readouts{gap:6px}.vie-scene-readout{padding:10px 5px}.vie-scene-readout strong{font-size:19px}.vie-scene-readout small{font-size:10px}.vie-scene-legend{gap:8px}.vie-scene-insight{font-size:12px}.vie-scene-controls{gap:10px}.vie-scene-stage>svg{max-height:300px}}\n@media(prefers-reduced-motion:reduce){.vie-experiment *{transition:none!important;scroll-behavior:auto!important}}\n.vie-scene-parameters{margin:13px 1px 0;font-size:13px;color:var(--vie-muted)}\n.vie-scene-parameters>summary{cursor:pointer;width:max-content;max-width:100%}\n.vie-scene-parameters .vie-scene-controls{margin:10px 0 0}\n.vie-experiment[data-scene-template=geartrain] .vie-scene-stage>svg{max-height:330px}\n.vie-experiment[data-scene-template=geartrain] .vie-scene-panel{padding-bottom:13px}\n.vie-scene-readout small{font-size:12px;line-height:1.55}\n.vie-scene-readout span{font-size:11px;line-height:1.5}\n.vie-scene-legend{font-size:12px}\n.vie-scene-parameters .vie-scene-control span{font-size:13px}\n.vie-visual-zoom{display:flex;gap:6px;align-items:center;color:var(--vie-muted);font-size:12px}\n.vie-visual-zoom button{font:inherit;background:var(--vie-bg);color:var(--vie-ink);border:1px solid var(--vie-stroke);border-radius:7px;min-height:32px;padding:4px 10px;cursor:pointer}\n.vie-visual-zoom output{margin-left:auto;font-variant-numeric:tabular-nums}\n.vie-visual-panel:is([data-vie-visual=Diagram],[data-vie-visual=Animation]) .vie-visual-content{overflow:auto;max-height:520px;overscroll-behavior:contain}\n.vie-visual-zoom button:focus-visible{outline:2px solid #4e8ef7;outline-offset:2px}\n@container(max-width:440px){.vie-scene-readout small{font-size:12px}.vie-scene-readout span{font-size:11px}.vie-scene-legend{font-size:12px}.vie-scene-toolbar .vie-scene-button{font-size:12px}.vie-scene-subtitle{font-size:12px}.vie-scene-insight{font-size:13px}.vie-scene-panel{padding:12px 11px}.vie-scene-heading{gap:7px}.vie-scene-status{white-space:normal;text-align:right;font-size:11px;max-width:96px}.vie-visual-panel:is([data-vie-visual=Diagram],[data-vie-visual=Animation]) .vie-visual-content{max-height:360px}}\n.vie-generated-figure{min-width:0;max-width:100%;border:1px solid var(--vie-stroke);border-radius:13px;overflow:hidden;background:var(--vie-bg)}\n.vie-generated-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 4px}\n.vie-generated-heading h3{font-size:15px;line-height:1.5;margin:0;color:var(--vie-ink)}\n.vie-generated-figure iframe{display:block;width:100%;max-width:100%;border:0;background:transparent}\n.vie-generated-error{margin:8px 14px 12px;color:#b84a38;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}\n.vie-body--article>.vie-generated-figure{padding:0}\n\n/* Shared visual vocabulary; scoped to the plugin and inherited by generic graphics. */\n.vie-shell{--vie-primary:#4d82d6;--vie-secondary:#149f91;--vie-accent:#d58b16;--vie-warning:#cf6854;--vie-radius:12px;--vie-gap:12px;--vie-blue:var(--vie-primary);--vie-green:var(--vie-secondary);--vie-amber:var(--vie-accent);font-size:14px;line-height:1.6}\n.vie-shell{--vie-muted:#626874}\n:where([data-theme=dark],.dark) .vie-shell{--vie-muted:#aeb8c8}\n/* Keep the diagram in the reading flow; controls flank its title rather than\n   occupying a full row. The expanded dialog has its own, sticky header. */\n.vie-figure-actions{display:flex;flex:0 1 auto;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:100%;min-width:0;margin-inline-start:auto}\n.vie-generated-heading{flex-direction:row;align-items:center;gap:4px 14px;flex-wrap:wrap;padding:10px 14px 2px}\n.vie-generated-heading h3{flex:1 1 8em;min-width:0;max-width:100%;overflow-wrap:anywhere;font-weight:650;letter-spacing:-.014em}\n.vie-figure-actions button{position:static;float:none;flex:0 0 auto;margin:0;min-width:44px;min-height:32px;white-space:nowrap}\n.vie-body:has(> .vie-native-frame:only-child){padding:0;border:0;background:transparent}\n.vie-body--article:has(> .vie-generated-figure,.vie-native-frame){padding-inline:0}\n.vie-body :is(.vie-generated-figure,.vie-native-frame):not(.vie-figure-expanded){\n  border-color:color-mix(in srgb,var(--vie-stroke) 70%,transparent);\n  background:transparent;\n}\n.vie-body .vie-figure-hint{margin:4px 14px 8px;line-height:1.5}\n.vie-body .vie-figure-hint[data-vie-waiting]{margin:8px 14px 0}\n.vie-body .vie-figure-hint[data-vie-waiting]::before{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;margin-inline-end:7px;border-radius:50%;background:currentColor}\n.vie-shell .vie-figure-expanded .vie-generated-heading h3{flex:none}\n.vie-body .vie-figure-expanded .vie-figure-actions{margin-inline-start:0}\n\n/* Harness-owned windows/panes can expand without setting any VIE expansion class. */\n[data-windows-titlebar] .vie-generated-heading,[data-sidebar-right-panel='fullscreen'] .vie-generated-heading{padding-top:max(16px,var(--dsh-windows-titlebar-height,40px))}\n[data-sidebar-right-panel='fullscreen'] .vie-generated-heading{flex-direction:column;align-items:stretch}\n[data-sidebar-right-panel='fullscreen'] .vie-generated-heading h3{flex:none}\n.vie-figure-viewport{width:100%;overflow:auto;scrollbar-width:none}.vie-figure-viewport::-webkit-scrollbar{display:none}.vie-figure-viewport:focus-visible{outline:2px solid var(--vie-primary)}\n.vie-figure-expanded{position:fixed;inset:max(96px,env(safe-area-inset-top,0px)) 12px 12px;z-index:1200;overflow:auto;background:var(--vie-bg,#fff);box-shadow:0 0 0 100vmax #0008;scrollbar-width:none}\n.vie-figure-expanded .vie-generated-heading{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;background:var(--vie-bg,#fff);padding:16px}\n.vie-figure-expanded .vie-generated-heading h3{min-width:0;max-width:100%;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}\n.vie-figure-expanded .vie-figure-actions{width:100%;min-width:0;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap}\n.vie-figure-expanded .vie-figure-actions button{position:static;float:none;flex:0 0 auto;max-width:100%;margin:0}\n.vie-figure-expanded::-webkit-scrollbar{display:none}.vie-figure-hint{color:var(--vie-muted);font-size:12px;margin:0 0 8px}\n.vie-native-frame{min-width:0;max-width:100%;border:1px solid var(--vie-stroke);border-radius:var(--vie-radius);background:var(--vie-bg)}\n.vie-native-frame>.vie-generated-heading{padding:8px 12px 0}\n.vie-native-frame>.vie-visual-host{padding:12px;box-sizing:border-box}\n.vie-native-frame .vie-general-chart{border:0}\n[data-windows-titlebar] .vie-native-frame>.vie-generated-heading,[data-sidebar-right-panel='fullscreen'] .vie-native-frame>.vie-generated-heading{padding-top:max(16px,var(--dsh-windows-titlebar-height,40px))}\n.vie-native-frame.vie-figure-expanded>.vie-generated-heading{padding:16px}\n.vie-native-frame.vie-figure-expanded .vie-visual-svg,.vie-native-frame.vie-figure-expanded .vie-visual-content{max-height:none}\n:where([data-theme=dark],.dark) .vie-shell{--vie-primary:#83afff;--vie-secondary:#59cebb;--vie-accent:#efba62;--vie-warning:#f69b8c}\n.vie-body{gap:var(--vie-gap)}\n.vie-card,.vie-general-chart,.vie-generated-figure{border-radius:var(--vie-radius);min-width:0}\n.vie-control input[type=number]{width:100%;min-width:0;min-height:36px;padding:6px 10px;border:1px solid var(--vie-stroke);border-radius:8px;background:var(--vie-bg);color:var(--vie-ink);font:inherit;font-variant-numeric:tabular-nums}\n.vie-control input[type=checkbox]{width:20px;height:20px;accent-color:var(--vie-primary);cursor:pointer}\n.vie-segmented{display:flex;gap:5px;flex-wrap:wrap;min-width:0}\n.vie-segmented button{flex:1 1 auto;min-height:36px;border:1px solid var(--vie-stroke);border-radius:8px;background:var(--vie-bg);color:var(--vie-muted);font:inherit;font-size:12px;padding:6px 10px;cursor:pointer;overflow-wrap:anywhere}\n.vie-segmented button[aria-pressed=true]{border-color:var(--vie-primary);color:var(--vie-primary);background:color-mix(in srgb,var(--vie-primary) 10%,var(--vie-bg))}\n.vie-visual-svg text{fill:var(--vie-ink);font-family:inherit}\n.vie-general-chart-controls{gap:var(--vie-gap)}\n.vie-general-chart-legend{gap:8px 14px;flex-wrap:wrap}\n.vie-control-label{flex-wrap:wrap}.vie-control-label>span{overflow-wrap:anywhere}\n.vie-row>.vie-generated-figure,.vie-row>div{min-width:0}\n.vie-generated-figure iframe{border-radius:8px;background:var(--vie-bg)}\n.vie-mode-control{display:inline-flex;align-items:center;min-width:0;gap:5px;font-size:13px}\n.vie-mode-trigger{display:flex;align-items:center;gap:4px;min-width:0;max-width:220px;height:28px;padding:0 4px 0 8px;border:none;border-radius:var(--dsw-radius-sm,6px);outline:none;background:transparent;color:var(--dsw-alias-label-secondary,#606776);font:400 13px/20px system-ui,sans-serif;cursor:pointer}\n.vie-mode-trigger:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,#f0f2f5)}\n.vie-mode-trigger:focus-visible{box-shadow:0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#5483ef))}\n.vie-mode-trigger:disabled{color:var(--dsw-alias-label-dimmed,#a3a8b2);cursor:default}\n.vie-mode-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.vie-mode-chevron{flex:0 0 auto;color:var(--dsw-alias-label-caption,#8a919d);transition:transform 120ms ease}\n.vie-mode-trigger[aria-expanded=true] .vie-mode-chevron{transform:rotate(180deg)}\n.vie-mode-menu{z-index:1100;min-width:168px;padding:4px;border:0;border-radius:var(--dsw-radius-lg,12px);background:var(--dsw-menu-surface-fill,#fff);color:var(--dsw-alias-label-primary,#242933);box-shadow:var(--dsw-elevation-prominent,0 8px 28px #0002);backdrop-filter:var(--dsw-menu-backdrop-filter,none);font:13px/20px system-ui,sans-serif}\n.vie-mode-menu>button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:34px;padding:6px 8px;background:transparent;color:inherit;border:0;border-radius:var(--dsw-radius-md,6px);font:inherit;text-align:left;cursor:pointer}\n.vie-mode-menu>button:hover,.vie-mode-menu>button:focus-visible{background:var(--dsw-alias-interactive-bg-hover,#f0f2f5);outline:none}\n.vie-mode-menu>button[aria-checked=true]>span:last-child{color:var(--dsw-alias-state-business-primary,#5483ef)}\n:where([data-theme=dark],.dark) .vie-mode-control{color-scheme:dark}\n:where([data-theme=dark],.dark) .vie-mode-menu{background:var(--dsw-menu-surface-fill,#262b34);color:var(--dsw-alias-label-primary,#e4eaf1)}\n.vie-mode-control [role=status]{max-width:240px;font-size:11px}\n:where([data-theme=dark],.dark) .vie-mode-trigger{color:var(--dsw-alias-label-secondary,#b4bfcc)}\n:where([data-theme=dark],.dark) .vie-mode-trigger:hover:not(:disabled),:where([data-theme=dark],.dark) .vie-mode-menu>button:hover,:where([data-theme=dark],.dark) .vie-mode-menu>button:focus-visible{background:var(--dsw-alias-interactive-bg-hover,#343d49)}\n.vie-visual-content{scrollbar-width:none}.vie-visual-content::-webkit-scrollbar{display:none}\n@container(max-width:520px){.vie-row{grid-template-columns:minmax(0,1fr)}}\n@media(max-width:520px){.vie-row{grid-template-columns:minmax(0,1fr)}.vie-body{padding:12px}.vie-general-chart-controls{grid-template-columns:minmax(0,1fr)}}\n@media(prefers-reduced-motion:reduce){.vie-shell *{transition:none!important;scroll-behavior:auto!important}}\n\n.vie-visual-panel[data-vie-visual=Flow] .vie-visual-svg{max-height:none}\n\n.vie-visual-panel[data-vie-visual=Flow] .vie-visual-svg{min-width:320px}\n.vie-visual-panel[data-vie-visual=Flow] .vie-visual-content{overflow:auto}\n\n/* Warm instrument surfaces, graphite in dark mode. The active blue is shared\n   across SDK and native controls, without changing semantic graph series tones. */\n.vie-shell,[data-vie-runtime]{\n  --vie-control-radius:10px;--vie-control-height:38px;--vie-control-compact:32px;--vie-control-gap:8px;\n  --vie-control-ink:#212522;--vie-control-muted:#56615c;--vie-control-primary:#275dc6;--vie-control-on-primary:#fff;\n  --vie-control-stroke:#d6dbd2;--vie-control-layer:#f2f3ef;--vie-control-surface:#fcfdfb;--vie-control-tint:#eaf0fd;\n  --vie-control-track:#889489;--vie-control-focus:#275dc6;--vie-control-thumb:#fff;\n  --vie-control-shadow:0 1px 2px #17233122;\n}\n/* Both selectors are needed: the renderer supplies [data-theme] directly on\n   the sandbox document, while Harness owns the surrounding theme. */\n:where([data-theme=dark],.dark) .vie-shell,.vie-shell[data-theme=dark],html[data-theme=dark] #vie-root{\n  --vie-control-ink:#eff3ee;--vie-control-muted:#b3bdb5;--vie-control-primary:#93b8ff;--vie-control-on-primary:#152740;\n  --vie-control-stroke:#424943;--vie-control-layer:#292e2b;--vie-control-surface:#222724;--vie-control-tint:#29384e;\n  --vie-control-track:#667368;--vie-control-focus:#93b8ff;--vie-control-thumb:#232925;\n  --vie-control-shadow:0 1px 3px #0005;\n}\n.vie-shell :where(button),[data-vie-runtime] :where(button){box-sizing:border-box;font:inherit;min-height:var(--vie-control-height);border-radius:var(--vie-control-radius);padding:7px 12px;cursor:pointer;touch-action:manipulation}\n.vie-shell :is(button.vie-button,button.vie-pill,button.vie-context-button,button.vie-can-tab,button.vie-scene-button),.vie-shell :is(.vie-visual-zoom,.vie-case-tabs,.vie-animation-controls,.vie-flow-footer,.vie-flow-roots,.vie-general-chart>header)>button,[data-vie-runtime] button{appearance:none;font:500 12px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-bg,#fff);color:var(--vie-control-ink,var(--vie-ink));padding:7px 12px;box-shadow:none;transition:background-color .12s,border-color .12s}\n.vie-shell :where(button):disabled,[data-vie-runtime] :where(button):disabled{cursor:default;opacity:.45}\n.vie-shell button:hover:not(:disabled),[data-vie-runtime] button:hover:not(:disabled){background:var(--vie-control-layer)}\n.vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-shell :is(.vie-pill,.vie-button,.vie-context-button,.vie-flow-footer button,.vie-case-tabs button,.vie-scene-button):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next),.vie-sdk-transport button:first-child,[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next){background:var(--vie-control-primary);border-color:var(--vie-control-primary);color:var(--vie-control-on-primary)}\n.vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next):hover:not(:disabled),.vie-sdk-transport button:first-child:hover:not(:disabled),[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next):hover:not(:disabled){background:color-mix(in srgb,var(--vie-control-primary) 88%,var(--vie-control-on-primary));border-color:transparent}\n[data-vie-runtime] button[data-vie-button=ghost]{background:transparent;border-color:transparent;color:var(--vie-muted,#7d8794)}\n[data-vie-runtime] button[data-vie-button=ghost]:hover:not(:disabled){background:var(--vie-control-layer);color:var(--vie-ink)}\n.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:var(--vie-control-compact);font-size:12px;border-radius:var(--vie-control-radius);padding:5px 9px;color:var(--vie-muted);border-color:transparent;background:transparent}\n.vie-shell .vie-figure-actions button:hover,.vie-shell .vie-context-row button:hover{color:var(--vie-ink);background:var(--vie-control-layer)}\n.vie-shell .vie-context-row{gap:4px;margin:0}\n.vie-shell .vie-context-row button:first-child:not(:only-of-type){color:var(--vie-ink);background:var(--vie-control-layer)}\n@media(pointer:coarse){.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:44px}}\n.vie-shell .vie-segmented,.vie-shell .vie-flow-modes,[data-vie-runtime] .vie-learn-tabs{padding:3px;gap:3px;border:1px solid var(--vie-control-stroke);border-radius:11px;background:var(--vie-control-layer)}\n.vie-shell .vie-segmented button,.vie-shell .vie-flow-modes button,[data-vie-runtime] .vie-learn-tabs button{min-height:var(--vie-control-compact);padding:5px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--vie-control-muted,var(--vie-muted));font:500 12px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;box-shadow:none}\n.vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{background:var(--vie-control-surface);color:var(--vie-control-primary);border-color:color-mix(in srgb,var(--vie-control-primary) 32%,var(--vie-control-stroke));box-shadow:var(--vie-control-shadow);font-weight:650}\n.vie-shell .vie-case-tabs button[aria-selected=true],.vie-shell button.vie-can-tab.active,.vie-shell button.vie-pill.selected,[data-vie-runtime] .vie-sdk-toolbar button[aria-pressed=true]{background:var(--vie-control-tint);border-color:var(--vie-control-primary);color:var(--vie-control-primary);font-weight:650}\n.vie-shell :is(select,input[type=number]),[data-vie-runtime] :is(select,input[type=number]){box-sizing:border-box;max-width:100%;min-width:0;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-control-surface);color:var(--vie-control-ink);font:500 13px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;padding:7px 10px;font-variant-numeric:tabular-nums}\n.vie-shell input[type=number],[data-vie-runtime] input[type=number]{appearance:textfield;-moz-appearance:textfield}\n.vie-shell input[type=number]::-webkit-inner-spin-button,.vie-shell input[type=number]::-webkit-outer-spin-button,[data-vie-runtime] input[type=number]::-webkit-inner-spin-button,[data-vie-runtime] input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}\n.vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;width:100%;max-width:min(100%,240px);height:24px;min-height:24px;padding:0;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;accent-color:var(--vie-control-primary)}\n.vie-shell input[type=range]::-webkit-slider-runnable-track,[data-vie-runtime] input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--vie-control-primary) var(--vie-range-fill,0%),var(--vie-control-track) var(--vie-range-fill,0%))}\n.vie-shell input[type=range]::-moz-range-track,[data-vie-runtime] input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--vie-control-track)}\n.vie-shell input[type=range]::-moz-range-progress,[data-vie-runtime] input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--vie-control-primary)}\n.vie-shell input[type=range]::-webkit-slider-thumb,[data-vie-runtime] input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-6px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}\n.vie-shell input[type=range]::-moz-range-thumb,[data-vie-runtime] input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}\n.vie-shell :is(input[type=range],input[type=number],select):disabled,[data-vie-runtime] :is(input[type=range],input[type=number],select):disabled{opacity:.45;cursor:default}\n.vie-shell :is(input[type=checkbox],input[type=radio]),[data-vie-runtime] :is(input[type=checkbox],input[type=radio]){accent-color:var(--vie-control-primary)}\n.vie-shell input[type=checkbox][role=switch],[data-vie-runtime] input[type=checkbox][role=switch]{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;width:34px;height:20px;min-width:34px;min-height:20px;padding:0;margin:0;border:0;border-radius:999px;background:var(--vie-control-track);cursor:pointer;vertical-align:middle}\n.vie-shell input[type=checkbox][role=switch]::before,[data-vie-runtime] input[type=checkbox][role=switch]::before{content:\"\";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--vie-control-thumb);box-shadow:0 1px 3px #10182820;transition:transform .14s}\n.vie-shell input[type=checkbox][role=switch]:checked,[data-vie-runtime] input[type=checkbox][role=switch]:checked{background:var(--vie-control-primary)}\n.vie-shell input[type=checkbox][role=switch]:checked::before,[data-vie-runtime] input[type=checkbox][role=switch]:checked::before{transform:translateX(14px);background:var(--vie-control-on-primary)}\n.vie-shell input[type=checkbox][role=switch]:disabled,[data-vie-runtime] input[type=checkbox][role=switch]:disabled{opacity:.45;cursor:default}\n.vie-sdk-viewport{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border-radius:10px}\n.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-sdk-viewport .vie-sdk-svg[data-vie-compact=true] text{paint-order:stroke fill;stroke:var(--vie-bg);stroke-width:2px;stroke-linejoin:round}\n[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child){border-color:transparent;background:var(--vie-control-layer)}\n[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child):hover{border-color:var(--vie-control-stroke)}\n@media(max-width:420px){[data-vie-runtime]{padding:10px}}\n.vie-sdk-viewport[data-vie-pannable=true]::after{content:'左右滑动查看完整图形';display:block;position:sticky;left:0;width:100%;font-size:12px;color:var(--vie-muted,#718096);padding:4px 0;text-align:center}\n.vie-sdk-transport{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-top:12px}\n.vie-sdk-transport[data-vie-clock]{padding-top:10px;border-top:1px solid var(--vie-control-stroke)}\n.vie-sdk-transport input[type=range]{flex:1 1 140px;min-width:80px;max-width:100%}\n.vie-shell .vie-animation-controls>input[type=range]{max-width:100%}\n.vie-sdk-canvas{display:block;max-width:100%}\n.vie-sdk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-block:10px}\n.vie-sdk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:8px;margin:12px 0 4px}\n.vie-sdk-readouts>div{min-width:0;border:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent);border-radius:11px;padding:9px clamp(8px,2vw,13px);background:var(--vie-control-layer)}\n.vie-sdk-readouts dt{font-size:12px;line-height:1.35;color:var(--vie-control-muted);overflow-wrap:anywhere}\n.vie-sdk-readouts dd{margin:3px 0 0;color:var(--vie-control-ink);font-size:clamp(17px,3.8vw,22px);line-height:1.22;font-variant-numeric:tabular-nums;font-weight:665;letter-spacing:-.022em;overflow-wrap:anywhere}\n[data-vie-runtime] .vie-question-option{min-height:44px;padding:10px 12px;border-radius:var(--vie-control-radius);font-size:14px;text-align:left}\n[data-vie-runtime] .vie-question-option:disabled{opacity:1}\n[data-vie-runtime] .vie-question-option.is-correct{border-color:var(--vie-secondary);background:color-mix(in srgb,var(--vie-secondary) 12%,var(--vie-bg))}\n[data-vie-runtime] .vie-question-option.is-wrong{border-color:var(--vie-warning);background:color-mix(in srgb,var(--vie-warning) 12%,var(--vie-bg))}\n[data-vie-runtime] .vie-question-progress{accent-color:var(--vie-control-primary)}\n.vie-sdk-3d{position:relative;width:100%;max-width:100%;overflow:hidden;border-radius:12px;background:var(--vie-layer,#f4f6fa)}.vie-sdk-3d canvas{display:block;width:100%;height:100%;max-width:100%}\n@media(pointer:coarse){.vie-shell,[data-vie-runtime]{--vie-control-height:44px;--vie-control-compact:44px}}\n\n.vie-assessment {\n  box-sizing: border-box;\n  min-width: 0;\n  padding: clamp(12px, 3vw, 20px);\n  border: 1px solid var(--vie-control-stroke);\n  border-radius: 14px;\n  color: var(--vie-ink);\n  background: var(--vie-bg);\n  overflow-wrap: anywhere;\n}\n.vie-assessment :is(header, .vie-assessment-actions) {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: var(--vie-control-gap);\n}\n.vie-assessment header { justify-content: space-between; }\n.vie-assessment h3 { margin: 0; font-size: 16px; }\n.vie-assessment header span { color: var(--vie-muted); font-size: 13px; }\n.vie-assessment progress { display: block; width: 100%; height: 5px; margin: 12px 0 16px; accent-color: var(--vie-control-primary); }\n.vie-assessment fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }\n.vie-assessment legend { max-width: 100%; padding: 0 0 8px; font-weight: 600; }\n.vie-assessment-choice {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  margin: 5px 0;\n  padding: 6px 10px;\n  border: 1px solid transparent;\n  border-radius: var(--vie-control-radius);\n  cursor: pointer;\n}\n.vie-assessment-choice:has(input:checked), .vie-assessment-choice:hover {\n  background: var(--vie-control-layer);\n  border-color: var(--vie-control-stroke);\n}\n.vie-assessment-choice input { flex: none; margin: 0; }\n.vie-assessment-actions { margin-top: 14px; }\n.vie-assessment > button { margin-top: 12px; }\n.vie-assessment-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 12px 0 0; }\n.vie-assessment-metrics div { padding: 8px 4px; border-radius: var(--vie-control-radius); background: var(--vie-control-layer); text-align: center; }\n.vie-assessment-metrics dt { color: var(--vie-muted); font-size: 12px; }\n.vie-assessment-metrics dd { margin: 0; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }\n.vie-assessment-score { margin: 10px 0; }\n.vie-assessment-review { margin: 10px 0; padding: 0; list-style: none; }\n.vie-assessment-review li { border-top: 1px solid var(--vie-control-stroke); }\n.vie-assessment-review summary { cursor: pointer; padding: 9px 0; }\n.vie-assessment-review summary strong { margin-inline-start: 12px; }\n.vie-assessment-review details p { margin: 4px 0 8px; }\n.vie-assessment-draft { display: grid; gap: 6px; margin-top: 12px; }\n.vie-assessment-draft textarea { box-sizing: border-box; width: 100%; resize: vertical; font: inherit; color: inherit; background: var(--vie-bg); }\n@media(max-width:440px){.vie-sdk-transport{gap:6px}.vie-sdk-transport button{flex:1}.vie-sdk-transport input[type=range]{flex-basis:100%}}\n@media(prefers-reduced-motion:reduce){.vie-shell input[role=switch]::before,[data-vie-runtime] input[role=switch]::before{transition:none}}\n\n/* Parameter tracks stay compact; playback timelines keep their own flex layout. */\n.vie-shell .vie-control{width:100%;max-width:340px;align-self:center}\n.vie-shell .vie-parameter-panel,.vie-shell .vie-general-chart-controls{container:vie-parameters / inline-size;width:100%;min-width:0;margin:3px auto 0}\n.vie-shell .vie-parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;align-items:start;gap:16px 24px;width:100%;max-width:704px;margin-inline:auto}\n.vie-shell .vie-parameter-grid[data-count=\"1\"]{grid-template-columns:minmax(0,340px)}\n.vie-shell .vie-parameter-fields{display:grid;grid-template-columns:minmax(0,240px) 72px;align-items:center;gap:8px;width:100%;min-width:0}\n.vie-shell .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,240px) 72px auto}\n.vie-shell .vie-parameter-fields input[type=range]{max-width:240px;min-width:0}\n.vie-shell .vie-parameter-fields .vie-parameter-number{width:72px;min-width:0;text-align:right;padding-inline:8px}\n.vie-shell .vie-parameter-unit{font-size:12px;line-height:1.2;color:var(--vie-control-muted);max-width:48px;overflow-wrap:anywhere}\n.vie-shell .vie-parameter-more{margin:12px auto 0;max-width:704px}\n.vie-shell .vie-parameter-more summary{width:max-content;max-width:100%;cursor:pointer;color:var(--vie-muted);font-size:12px;padding:6px 0}\n.vie-shell .vie-parameter-more[open]>.vie-parameter-grid{margin-top:10px}\n@container vie-parameters (max-width:600px){.vie-shell .vie-parameter-grid{grid-template-columns:minmax(0,340px);gap:14px}}\n@media(pointer:coarse){.vie-shell .vie-parameter-fields input[type=range]{height:44px;min-height:44px}}\n.vie-mobile-gallery{width:100%;max-width:100%;min-width:0;padding:16px;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}\n.vie-mobile-gallery>header{margin-bottom:16px}.vie-mobile-gallery>header h3{margin:0 0 8px}.vie-mobile-gallery>header p{font-size:13px;color:var(--dsw-alias-text-secondary,#777980)}\n.vie-mobile-gallery select{max-width:100%;min-height:44px;border:1px solid var(--dsw-alias-border-l2,#e7e7e9);border-radius:10px;padding:8px;background:var(--dsw-alias-background-primary,#fff);color:inherit;font:inherit}\n\n/* Guide local controls toward the graph; do not style the Harness composer. */\n.vie-shell :is(.vie-parameter-panel,.vie-general-chart-controls) .vie-control-label{font-weight:650;color:var(--vie-control-ink);line-height:1.35}\n.vie-shell .vie-parameter-panel:not(:only-child){padding-block:11px 8px;border-top:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent)}\n.vie-shell .vie-parameter-fields .vie-parameter-number{font-weight:630;font-size:15px}\n.vie-shell :is(.vie-parameter-fields,.vie-general-chart-controls) input[type=number]:focus-visible,[data-vie-runtime] input[type=number]:focus-visible{border-color:var(--vie-control-primary)}\n.vie-shell :is(.vie-segmented,.vie-flow-modes) button:hover:not(:disabled):not([aria-pressed=true]),[data-vie-runtime] .vie-learn-tabs button:hover:not(:disabled):not([aria-selected=true]){color:var(--vie-control-ink);background:color-mix(in srgb,var(--vie-control-ink) 8%,transparent)}\n.vie-shell :is(.vie-figure-actions,.vie-context-row) button:active:not(:disabled),[data-vie-runtime] button:active:not(:disabled){outline-offset:1px}\n.vie-shell :is(.vie-figure-actions,.vie-context-row) button:focus-visible,[data-vie-runtime] .vie-sdk-transport button:focus-visible{z-index:1}\n.vie-shell .vie-parameter-more summary:focus-visible,.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-sdk-readouts>div[data-vie-tone=primary]{background:var(--vie-control-tint);border-color:color-mix(in srgb,var(--vie-control-primary) 12%,var(--vie-control-stroke))}\n.vie-sdk-readouts>div[data-vie-tone=primary] dd{color:var(--vie-control-primary)}\n.vie-sdk-readouts dd :is(small,.vie-sdk-unit){display:inline-block;margin-inline-start:.25em;font-size:.63em;font-weight:550;letter-spacing:0;color:var(--vie-control-muted)}\n@media(pointer:coarse){[data-vie-runtime] .vie-sdk-transport input[type=range]{height:44px;min-height:44px}}\n@media(forced-colors:active){\n  .vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:auto;accent-color:Highlight}\n  .vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline-color:Highlight}\n  .vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{border-color:Highlight;box-shadow:none}\n}\n\n/* Narrow to command rows carrying VIE's own internal marker. No log rewriting. */\n[data-chat-node-key][data-vie-internal-command]{display:none!important;margin:0!important}\n.vie-command-view{font:inherit;color:inherit;padding:6px 0;min-width:0}\n.vie-command-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px}\n.vie-command-line code{font-family:inherit;color:inherit;opacity:.65}\n.vie-command-view details{margin-top:6px;font-size:13px}\n.vie-command-view pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,monospace}\n";
-const VIE_STUDY_POLICY="学习模式面向任意主题：先给直观定义和因果链，再用一张主图解释；应用与测验按需要追加。判断流程优先原生Flow，由引擎提供全景和逐步引导。同一图形的多个阶段优先learning数据块：baseHtml写一次带稳定id的静态SVG，stages给label、patches:[{target:id,attrs?,text?,visible?}]及可选values；readouts:[{id,label,unit?}]由引擎显示。独立阶段仍兼容stages:[{label,html,title?,caption?,mobileHtml?}]。按钮、跳步、复位、主题和恢复由引擎处理，不重复输出整幅图或手写导航。出题优先learning.questions题组：questions:[{question,options:[{label,feedback?}],correct,explanation?}]，correct必填且是zero-based索引，答案与解析只在作答后显示。图中保留必要短标注；每图后用Harness正文解释新增关系，深入推导按用户要求展开。优先通用SVG/Canvas/离线三维SDK与A式中性控件，图形内容自由表达。参数、单位和假设明确，示意数据注明，引用需可核实，不臆测课本章节。理解测试按需设置，复杂自由绘图仍可用figure与VIE.mountLearning，沿用统一外壳。纯文字和开发/操作任务遵循用户意图。";
+ const VIE_CSS="/* VIE 0.5 • content-first inline teaching widgets.\n   All rules are scoped to .vie-shell so DSH native chat stays untouched. */\n.vie-shell {\n  --vie-ink:var(--dsw-alias-text-primary,#222326);\n  --vie-muted:var(--dsw-alias-text-secondary,#777980);\n  --vie-stroke:var(--dsw-alias-border-l2,#e7e7e9);\n  --vie-layer:var(--dsw-alias-background-secondary,#f6f6f7);\n  --vie-bg:var(--dsw-alias-background-primary,#fff);\n  --vie-blue:#4088d0; --vie-green:#419d7d; --vie-amber:#c99f45;\n  --vie-color:#4088d0;\n  box-sizing:border-box; width:100%; min-width:0; max-width:100%; margin:6px 0 12px;\n  font-family:ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",sans-serif;\n  font-size:14px; line-height:1.55; color:var(--vie-ink); background:transparent;\n}\n.vie-shell *, .vie-shell *::before, .vie-shell *::after {box-sizing:border-box}\n.vie-body {display:flex;flex-direction:column;gap:14px;padding:17px 19px;border:1px solid var(--vie-stroke);border-radius:17px;background:var(--vie-bg)}\n.vie-body > [data-id],.vie-body > section {min-width:0}\n.vie-text h3 {font-weight:620;font-size:16px;line-height:1.4;margin:0 0 3px;letter-spacing:-.025em}\n.vie-text p {margin:0;color:var(--vie-muted);font-size:13px;line-height:1.6}\n.vie-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}\n.vie-column {display:flex;flex-direction:column;gap:9px;min-width:0}\n/* Semantic comparison group: one shared frame; only its direct panels are separated. */\n.vie-shell .vie-visual-group{min-width:0;gap:8px;padding:10px;border:1px solid var(--vie-stroke);border-radius:14px;background:var(--vie-bg)}\n.vie-shell .vie-visual-group>.vie-text{padding-inline:4px}\n.vie-shell .vie-visual-group>.vie-row{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:stretch}\n.vie-shell .vie-body .vie-visual-group>.vie-row>:is(.vie-native-frame,.vie-generated-figure):not(.vie-figure-expanded){min-width:0;box-shadow:none;border:0;border-radius:0;background:transparent}\n.vie-shell .vie-body .vie-visual-group>.vie-row>:is(.vie-native-frame,.vie-generated-figure):not(.vie-figure-expanded):nth-child(2n){border-inline-start:1px solid var(--vie-stroke)}\n.vie-shell .vie-body .vie-visual-group>.vie-row>:is(.vie-native-frame,.vie-generated-figure):not(.vie-figure-expanded):nth-child(n+3){border-block-start:1px solid var(--vie-stroke)}\n@container(max-width:520px){\n .vie-shell .vie-visual-group{padding:6px}\n .vie-shell .vie-visual-group>.vie-row{grid-template-columns:minmax(0,1fr)}\n .vie-shell .vie-body .vie-visual-group>.vie-row>:is(.vie-native-frame,.vie-generated-figure):not(.vie-figure-expanded):nth-child(2n){border-inline-start:0}\n .vie-shell .vie-body .vie-visual-group>.vie-row>:is(.vie-native-frame,.vie-generated-figure):not(.vie-figure-expanded):nth-child(n+2){border-block-start:1px solid var(--vie-stroke)}\n}\n@media(max-width:520px){\n .vie-shell .vie-visual-group{padding:6px}\n .vie-shell .vie-visual-group>.vie-row{grid-template-columns:minmax(0,1fr)}\n .vie-shell .vie-body .vie-visual-group>.vie-row>:is(.vie-native-frame,.vie-generated-figure):not(.vie-figure-expanded):nth-child(2n){border-inline-start:0}\n .vie-shell .vie-body .vie-visual-group>.vie-row>:is(.vie-native-frame,.vie-generated-figure):not(.vie-figure-expanded):nth-child(n+2){border-block-start:1px solid var(--vie-stroke)}\n}\n\n.vie-card {min-width:0;display:flex;flex-direction:column;gap:10px}\n.vie-card-title {font-size:12px;font-weight:600}\n.vie-divider {border:none;border-top:1px solid var(--vie-stroke);margin:1px 0}\n.vie-control {display:flex;flex-direction:column;gap:6px;min-width:0}\n.vie-control-label {display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:13px;color:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-control-label b {font-size:13px;color:var(--vie-ink);font-weight:620;white-space:nowrap}\n.vie-metric {display:flex;flex-direction:row;justify-content:space-between;gap:12px;align-items:baseline;min-width:0}\n.vie-metric small {color:var(--vie-muted);font-size:12px}\n.vie-metric strong {font-weight:680;font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}\n.vie-badge {font-size:11px;padding:2px 7px;border:1px solid var(--vie-stroke);border-radius:999px;color:var(--vie-muted);width:max-content}\n.vie-shell button.vie-button,.vie-shell button.vie-pill {border:1px solid var(--vie-stroke);border-radius:999px;padding:5px 11px;min-height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:transparent;color:var(--vie-ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,transform .1s}\n.vie-shell button.vie-button:hover,.vie-shell button.vie-pill:hover{background:var(--vie-layer);border-color:#d8d8db}\n.vie-shell button.vie-button:active,.vie-shell button.vie-pill:active{transform:scale(.985)}\n.vie-shell button:focus-visible,.vie-shell input:focus-visible,.vie-shell summary:focus-visible {outline:2px solid var(--vie-blue);outline-offset:3px}\n.vie-chart {min-width:0;display:flex;flex-direction:column;gap:5px}\n.vie-chart-title {font-weight:580;font-size:13px;color:var(--vie-muted)}\n.vie-chart svg {display:block;width:100%;height:auto;max-height:184px}\n.vie-chart text,.vie-motion text{font:10.5px ui-sans-serif,system-ui;fill:var(--vie-muted)}\n.vie-motion {min-width:0}\n.vie-motion-header {display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0;color:var(--vie-muted);font-size:12px}\n.vie-motion-header strong{color:var(--vie-ink);font-weight:620}\n.vie-motion svg{display:block;width:100%;height:auto;max-height:156px}\n.vie-motion .vie-car{transition:transform .2s ease-out}\n.vie-progress{display:flex;flex-direction:column;gap:7px}\n.vie-track{height:5px;border-radius:999px;overflow:hidden;background:var(--vie-layer)}\n.vie-track-fill{height:100%;background:var(--vie-color);border-radius:999px;transition:width .15s}\n.vie-empty{font-size:12px;color:var(--vie-muted);padding:14px;text-align:center}\n.vie-diagnostics{font-size:11px;color:#9d6c36}.vie-diagnostics pre{overflow-wrap:anywhere;white-space:pre-wrap}\n/* Native CAN uses the same compact chart frame, segmented selector and control tokens as other figures. */\n.vie-can-host{min-width:0;padding:8px 14px 12px}\n.vie-canlab{color:var(--vie-ink);min-width:0;width:100%;font-variant-numeric:tabular-nums;container:vie-can / inline-size}\n.vie-can-visual{min-width:0}\n.vie-can-segments{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px}\n.vie-can-segments>div{min-width:0;display:flex;align-items:baseline;gap:5px;white-space:nowrap}\n.vie-can-segments span{font-size:12px;color:var(--vie-muted)}\n.vie-can-segments strong{font-size:12px;font-weight:650;line-height:1.4}\n.vie-can-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}\n.vie-can-dot.sync,.vie-can-seg.sync{background:#528ac4}.vie-can-dot.before,.vie-can-seg.before{background:#3d9278}.vie-can-dot.after,.vie-can-seg.after{background:#a88036}\n.vie-can-timeline{position:relative;margin:0 0 8px}\n.vie-can-track{display:flex;overflow:hidden;width:100%;height:42px;border-radius:9px;user-select:none}\n.vie-can-seg{display:flex;align-items:center;justify-content:center;min-width:0;color:white;font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;border-right:1px solid var(--vie-bg);transition:flex-grow .17s ease}\n.vie-can-seg.after{border-right:0}\n.vie-can-grab{position:absolute;top:0;height:44px;width:44px;left:83.33%;transform:translateX(-50%);cursor:ew-resize;touch-action:none;z-index:2;outline-offset:2px;border-radius:8px}\n.vie-can-grab::before{content:'';display:block;position:absolute;top:0;left:50%;height:42px;width:2px;transform:translateX(-50%);background:#fff;box-shadow:0 0 0 1px #0004}\n.vie-can-grab::after{content:'';display:block;position:absolute;top:12px;left:50%;height:18px;width:12px;transform:translateX(-50%);border:1px solid var(--vie-control-primary);border-radius:6px;background:var(--vie-control-thumb);box-shadow:var(--vie-control-shadow)}\n.vie-can-grab:focus-visible{outline:2px solid var(--vie-control-focus)}\n.vie-can-axis{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--vie-muted);font-size:11px;padding-top:6px}\n.vie-can-metrics{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;margin:10px 0 12px}\n.vie-can-metrics>div{display:flex;align-items:baseline;gap:7px;min-width:0;flex-wrap:wrap}\n.vie-can-metrics span{color:var(--vie-muted);font-size:12px}\n.vie-can-metrics strong{font-size:16px;font-weight:650;line-height:1.4;white-space:nowrap}\n.vie-can-metrics>div:last-child strong{color:var(--vie-control-primary)}\n.vie-shell .vie-body .vie-canlab>.vie-can-parameters{padding:11px 12px;border-radius:18px}\n.vie-can-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px;font-size:13px;font-weight:650}\n.vie-shell .vie-can-head .vie-can-reset{height:auto;min-height:var(--vie-control-compact);padding:4px 8px;color:var(--vie-muted);border-color:transparent;background:transparent}\n.vie-shell .vie-can-head .vie-can-reset:hover{background:var(--vie-control-layer);color:var(--vie-ink)}\n.vie-can-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 10px}\n.vie-shell .vie-can-tabs button.vie-can-tab{min-width:0;white-space:normal;overflow-wrap:anywhere}\n.vie-can-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0 0 10px}\n.vie-can-inputs label{min-width:0}\n.vie-can-inputs b{color:var(--vie-ink);font-weight:650;white-space:nowrap}\n.vie-shell .vie-can-inputs input[type=range]{max-width:none;width:100%}\n.vie-can-lock{font-size:12px;display:flex;align-items:center;gap:8px;color:var(--vie-muted);min-height:32px;cursor:pointer;line-height:1.4}\n.vie-can-message{font-size:12px;line-height:1.5;color:var(--vie-muted);margin:6px 0;overflow-wrap:anywhere}.vie-can-message:empty{display:none}\n.vie-can-message[data-tone=warning]{color:var(--vie-amber);font-weight:650}\n.vie-can-more{min-width:0;margin-top:6px;border-top:1px solid var(--vie-stroke)}\n.vie-can-more summary{width:100%;min-height:32px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;cursor:pointer;color:var(--vie-muted);padding:5px 0}\n.vie-can-more summary::-webkit-details-marker{display:none}.vie-can-more[open] summary span{transform:rotate(180deg)}\n.vie-can-more summary span{font-size:14px;display:inline-block;transition:transform .14s}\n.vie-can-extra-body{display:flex;flex-direction:column;gap:12px;padding:5px 0 2px}\n.vie-can-advanced{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}\n.vie-can-advanced label{display:flex;flex-direction:column;min-width:0;gap:5px;font-size:12px;color:var(--vie-muted)}\n.vie-can-advanced input{width:100%;min-width:0}\n.vie-can-presets{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.vie-can-presets>span{font-size:12px;color:var(--vie-muted);margin-right:4px}\n.vie-can-extra-values{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--vie-muted)}.vie-can-extra-values strong{color:var(--vie-ink);font-weight:600}\n.vie-can-compare{border-top:1px solid var(--vie-stroke);padding-top:8px}.vie-can-compare>strong{font-size:13px;font-weight:610}\n.vie-can-compare-lines{display:grid;gap:6px;margin:8px 0}.vie-can-compare-lines>div{display:grid;grid-template-columns:16px minmax(0,1fr) 60px;gap:7px;align-items:center;color:var(--vie-muted);font-size:12px}\n.vie-can-compare-lines b{text-align:right;color:var(--vie-ink);font-weight:600}.vie-can-mini{height:5px;border-radius:99px;background:var(--vie-layer);overflow:hidden}\n.vie-can-mini i{display:block;height:100%;background:var(--vie-blue)}.vie-can-compare-lines>div:nth-child(2) i{background:var(--vie-green)}\n.vie-can-compare p,.vie-can-formula{font-size:12px;color:var(--vie-muted);line-height:1.6;margin:4px 0;overflow-wrap:anywhere}\n.vie-can-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:6px 10px;margin-top:8px;flex-wrap:wrap}\n.vie-can-guidance{flex:1 1 190px;font-size:12px;line-height:1.6;color:var(--vie-muted);margin:4px 0}\n.vie-shell .vie-can-why{display:inline-flex;gap:5px;min-height:var(--vie-control-compact);padding:4px 8px;color:var(--vie-muted);border-color:transparent;background:transparent}\n.vie-shell .vie-can-why:hover,.vie-shell .vie-can-why[aria-expanded=true]{background:var(--vie-control-layer);color:var(--vie-ink)}\n.vie-can-explanation{margin:5px 0 0;line-height:1.6;color:var(--vie-ink);font-size:13px}.vie-can-explanation[hidden]{display:none}\n@container vie-can (max-width:400px){.vie-can-inputs{grid-template-columns:minmax(0,1fr);gap:8px}.vie-can-advanced{grid-template-columns:repeat(2,minmax(0,1fr))}.vie-can-advanced label:first-child{grid-column:1/-1}.vie-can-metrics{gap:6px 10px}.vie-can-metrics>div{gap:5px}.vie-can-segments{gap:6px 10px}}\n@media(max-width:420px){.vie-can-host{padding-inline:10px}.vie-shell .vie-body .vie-canlab>.vie-can-parameters{padding:10px}}\n@media(pointer:coarse){.vie-shell .vie-can-head .vie-can-reset,.vie-shell .vie-can-why,.vie-can-more summary,.vie-can-lock{min-height:44px}.vie-shell .vie-can-inputs input[type=range]{height:44px;min-height:44px}}\n@media(max-width:580px){.vie-body{padding:14px 14px;gap:12px}}\n@media(prefers-color-scheme:dark){.vie-shell{--vie-ink:#f2f2f3;--vie-muted:#b5b5bc;--vie-stroke:#454549;--vie-layer:#313134;--vie-bg:#242426;--vie-blue:#78aaec;--vie-green:#479c80;--vie-amber:#b79045}.vie-can-seg{color:#fff}}\n@media(prefers-reduced-motion:reduce){.vie-shell *, .vie-shell *::before,.vie-shell *::after{transition:none!important;animation:none!important}}\n\n/* VIE 0.8: legible coordinate plots and evidence-bearing data charts. */\n.vie-chart {gap:4px}\n.vie-chart-title{font-size:13px;font-weight:600;color:var(--vie-ink)}\n.vie-chart-drawing{width:100%;min-width:0}\n.vie-chart-drawing svg{display:block;width:100%;height:auto;max-height:245px;overflow:visible}\n.vie-chart-drawing svg text{font:11px ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",sans-serif;fill:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-chart-drawing svg .vie-axis-name{font-size:12px;font-weight:600;fill:var(--vie-ink)}\n.vie-grid-line{stroke:var(--vie-stroke);stroke-width:1;stroke-dasharray:3 4}\n.vie-data-axis{stroke:var(--vie-muted);stroke-width:1.1;opacity:.6}\n.vie-bar-item{cursor:pointer;outline:none}\n.vie-bar-item:focus .vie-data-bar{stroke:var(--vie-ink);stroke-width:2.5}\n.vie-data-bar{fill:#9cbfe5;transition:fill .12s ease,opacity .12s ease}\n.vie-data-bar.is-active{fill:var(--vie-blue)}\n.vie-bar-item:hover .vie-data-bar{fill:#6ba2dc}\n.vie-chart-drawing svg .vie-bar-value{font-weight:600;font-size:11px;fill:var(--vie-ink)}\n.vie-chart-note{font-size:12.5px;line-height:1.5;color:var(--vie-ink);min-height:20px}\n.vie-chart-footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;color:var(--vie-muted);font-size:11px}\n.vie-raw-data{border-top:1px solid var(--vie-stroke);margin-top:5px;padding-top:7px;font-size:12px;color:var(--vie-muted)}\n.vie-raw-data summary{cursor:pointer;list-style:none;width:max-content}\n.vie-raw-data summary::before{content:'＋';margin-right:6px}\n.vie-raw-data[open] summary::before{content:'－'}\n.vie-data-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:12px}\n.vie-data-table>div{display:flex;flex-direction:column;gap:2px;padding:7px 9px;background:var(--vie-layer);border-radius:9px}\n.vie-data-table strong{font-size:13px;color:var(--vie-ink);font-weight:610}\n@media(max-width:450px){.vie-chart-drawing svg{max-height:225px}.vie-chart-note{font-size:12px}.vie-data-table{grid-template-columns:repeat(2,minmax(0,1fr))}}\n\n/* Context handoff remains invisible until a value changes; no extra default UI. */\n.vie-context-row{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:2px;font-size:11px;color:var(--vie-muted)}\n.vie-context-button{font:500 12px system-ui,sans-serif;color:var(--vie-muted);border:1px solid var(--vie-stroke);background:transparent;border-radius:999px;padding:5px 10px;cursor:pointer}\n.vie-context-button:hover{color:var(--vie-ink);background:var(--vie-layer)}\n.vie-context-button:focus-visible{outline:2px solid var(--vie-blue);outline-offset:2px}\n\n.vie-error{padding:9px 12px;border:1px solid var(--vie-stroke);border-radius:10px;font:13px system-ui,sans-serif;color:var(--vie-muted)}\n\n/* VIE 0.13: generic semantics-first visual grammar */\n.vie-visual-host{min-width:0;width:100%}\n.vie-visual-panel{display:flex;flex-direction:column;gap:9px;min-width:0;color:var(--vie-ink);font:inherit}\n.vie-visual-heading{display:flex;align-items:center;gap:9px;justify-content:space-between;font-size:14px;line-height:1.45}\n.vie-visual-heading strong{font-weight:660}\n.vie-visual-subtitle{font-size:12.5px;line-height:1.5;color:var(--vie-muted);margin:0}\n.vie-visual-content{background:var(--vie-bg);min-width:0;border-radius:12px;overflow:hidden}\n.vie-visual-svg{width:100%;height:auto;max-height:440px;display:block;overflow:visible}\n.vie-visual-svg text{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;paint-order:stroke}\n.vie-visual-hint{font-size:11.5px;color:var(--vie-muted);line-height:1.5}\n.vie-visual-selected{padding:10px 12px;border-radius:10px;background:var(--vie-layer);display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px}\n.vie-visual-selected strong{font-size:13px;color:var(--vie-ink)}.vie-visual-selected span{color:var(--vie-muted)}\n.vie-visual-accuracy{font-size:11px;color:var(--vie-muted)}\n.vie-svg-item{outline:none;cursor:pointer}.vie-svg-item:focus-visible>rect,.vie-svg-item:hover>rect{stroke:#5285be;stroke-width:2.6}\n.vie-svg-item:focus-visible>circle,.vie-svg-item:hover>circle{stroke:#5285be;stroke-width:3}\n.vie-visual-mobile-list{display:none;flex-wrap:wrap;gap:7px}\n.vie-visual-mobile-list button{border:1px solid var(--vie-stroke);border-radius:999px;background:transparent;padding:6px 10px;color:var(--vie-ink);font:inherit;font-size:12px;cursor:pointer}\n.vie-visual-mobile-list button.is-active{border-color:var(--vie-blue);background:var(--vie-layer)}\n.vie-timeline-list{display:flex;gap:9px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}\n.vie-timeline-item{position:relative;flex:1;min-width:94px;min-height:98px;border:1px solid var(--vie-stroke);border-radius:12px;background:var(--vie-bg);display:flex;flex-direction:column;gap:7px;align-items:flex-start;padding:12px 10px;text-align:left;color:var(--vie-ink);font:inherit;cursor:pointer;scroll-snap-align:start}\n.vie-timeline-item.is-active{border-color:var(--vie-blue);background:var(--vie-layer)}\n.vie-timeline-step{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:var(--vie-layer);color:var(--vie-ink);font-size:11px;font-weight:600}\n.vie-timeline-when{font-size:11px;color:var(--vie-muted)}.vie-timeline-item strong{font-size:12px;line-height:1.4;font-weight:600}\n@media(max-width:550px){.vie-visual-svg{max-height:290px}.vie-visual-panel[data-vie-visual='RelationGraph'] .vie-visual-svg{max-height:230px}.vie-visual-mobile-list{display:flex}.vie-timeline-list{gap:7px}.vie-timeline-item{min-width:110px;flex:0 0 44%}}\n@media(prefers-reduced-motion:reduce){.vie-visual-panel *, .vie-visual-panel *::after,.vie-visual-panel *::before{animation:none!important;transition:none!important}}\n\n.vie-visual-legend{display:flex;flex-wrap:wrap;gap:6px}.vie-visual-legend button{font:inherit;font-size:11.5px;border:1px solid var(--vie-stroke);background:var(--vie-bg);color:var(--vie-ink);border-radius:999px;padding:5px 10px;cursor:pointer}.vie-visual-legend button.is-active{background:var(--vie-layer);border-color:var(--vie-blue)}\n\n.vie-visual-mobile-svg{display:none}\n@media(max-width:550px){.vie-visual-desktop-svg{display:none}.vie-visual-mobile-svg{display:block;max-height:none}.vie-visual-panel[data-vie-visual=\"Diagram\"] .vie-visual-content{overflow-x:auto}.vie-visual-panel[data-vie-visual=\"Diagram\"] .vie-visual-svg{min-width:450px;max-height:300px}}\n\n/* 0.14.1 runtime diagnostics and compact accessibility. */\n.vie-runtime-diagnostics{border:1px solid var(--vie-stroke);background:var(--vie-layer);border-radius:9px;padding:7px 10px;color:var(--vie-muted);font-size:12px;line-height:1.5}.vie-runtime-diagnostics p{margin:2px 0}.vie-error pre{white-space:pre-wrap;word-break:break-word;font-size:11px}.vie-error details{margin-top:7px}.vie-error summary{cursor:pointer}.vie-row{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:370px){.vie-row{grid-template-columns:minmax(0,1fr)}}\n\n/* Empty diagnostic holders must not reserve card space. */\n.vie-runtime-diagnostics:empty,.vie-diagnostics:empty{display:none}\n\n/* VIE 0.15.2: quiet, readable captions beneath optional single-scene visuals. */\n.vie-figure-caption{font-size:12px;line-height:1.65;color:var(--vie-muted,#64748b);margin:6px 0 2px;overflow-wrap:anywhere}\n.vie-annotated-surface{min-width:0;max-width:100%}\n@media (max-width:390px){.vie-figure-caption{font-size:11px}}\n\n/* 0.16 declarative responsive split; no untrusted freeform CSS. */\n.vie-split{display:grid;grid-template-columns:minmax(0,var(--vie-split-ratio,50%)) minmax(0,1fr);gap:12px;align-items:start}\n.vie-split>*{min-width:0}\n@media(max-width:600px){.vie-split{grid-template-columns:minmax(0,1fr)}}\n@media(prefers-reduced-motion:reduce){.vie-split *{scroll-behavior:auto}}\n\n/* Chat-scale visual experiments: one primary visual, one light control row, one takeaway. */\n.vie-semantic-host{width:100%;min-width:0}\n.vie-semantic-lab{min-width:0;color:var(--vie-ink)}\n.vie-lab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}\n.vie-lab-head h3{font-size:16px;letter-spacing:-.025em;line-height:1.35;margin:0 0 3px;font-weight:650}\n.vie-lab-head p{margin:0;color:var(--vie-muted);font-size:12.5px;line-height:1.5}\n.vie-lab-head button{flex-shrink:0}\n.vie-lab-visual{min-width:0;margin:1px 0 12px}\n.vie-lab-svg{display:block;width:100%;max-height:175px;height:auto;overflow:visible}\n.vie-lab-explain{font-size:12.5px;line-height:1.6;color:var(--vie-ink);margin:11px 0 0}\n.vie-lab-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}\n.vie-lab-controls:empty{display:none}\n.vie-lab-slider{display:flex;flex-direction:column;min-width:0;gap:4px}\n.vie-lab-slider>span{font-size:12px;display:flex;justify-content:space-between;gap:8px;color:var(--vie-muted)}\n.vie-lab-slider b{color:var(--vie-ink);font-weight:650;font-variant-numeric:tabular-nums}\n.vie-lab-slider input{width:100%;margin:3px 0 0;accent-color:var(--vie-blue);cursor:pointer;min-height:22px}\n.vie-lab-pills{display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.vie-lab-pills .selected{background:var(--vie-layer)!important;border-color:#d6dbe1!important}\n.vie-bit-panel{padding:8px 0}\n.vie-bit-row{display:grid;grid-template-columns:28px minmax(0,1fr) 34px;gap:7px;align-items:center;margin:6px 0}\n.vie-bit-row>span{color:var(--vie-muted);font-size:12px;font-weight:650}\n.vie-bit-row>small{text-align:right;color:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-bit-cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}\n.vie-bit{min-width:0;height:34px;padding:0!important;border:1px solid var(--vie-stroke)!important;border-radius:7px!important;background:var(--vie-layer)!important;font:600 14px ui-monospace,monospace!important;color:var(--vie-ink)!important;cursor:pointer}\n.vie-bit:hover{border-color:var(--vie-blue)!important}\n.vie-bit-result{display:flex;align-items:center;justify-content:center;height:34px;background:var(--vie-layer);border-radius:7px;font:650 14px ui-monospace,monospace}\n.vie-bit-result.on{background:#e7f2ff;color:#237ac3}\n.vie-bit-separator{height:1px;background:var(--vie-stroke);margin:9px 37px 9px 35px}\n.vie-outcomes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:13px 0 15px}\n.vie-outcome{min-width:0;border-radius:10px!important;background:var(--vie-layer)!important;border:1px solid var(--vie-stroke)!important;min-height:53px;color:var(--vie-ink)!important;font:650 18px ui-sans-serif,system-ui!important;cursor:pointer}\n.vie-outcome.chosen{background:#e9f3ff!important;border-color:#83b5e8!important;color:#1767ac!important}\n.vie-prob-bar{height:12px;background:var(--vie-layer);border-radius:50px;overflow:hidden}\n.vie-prob-bar>div{background:#4a8bd1;height:100%;border-radius:50px;transition:width .12s}\n.vie-prob-label{display:flex;justify-content:space-between;font-size:12px;color:var(--vie-muted);margin-top:7px}\n.vie-prob-label strong{color:var(--vie-blue);font-weight:650}\n@media(max-width:440px){.vie-lab-controls{gap:13px;grid-template-columns:1fr}.vie-outcomes{gap:4px}.vie-outcome{min-height:45px}.vie-bit-cells{gap:2px}.vie-bit{height:32px}.vie-lab-head p{font-size:12px}}\n/* Shared native-like range controls: neutral track, quiet round thumb. */\n\n/* Intelligent-UI-style vector explorer: the diagram is the lesson, not a mini dashboard. */\n.vie-lab-vector {\n  --vie-vector-main:#367eea;\n  --vie-vector-x:#2e9c7c;\n  --vie-vector-y:#d6a04b;\n  --vie-vector-axis:#9ba5b3;\n  --vie-vector-grid:rgba(145,159,175,.18);\n  --vie-vector-angle:#718399;\n  --vie-vector-tip-ring:#fff;\n}\n.vie-lab-vector .vie-lab-head{margin-bottom:5px}\n.vie-vector-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(142px,172px);align-items:center;gap:7px 12px;min-width:0}\n.vie-vector-canvas{position:relative;min-width:0;display:flex;align-items:center;justify-content:center}\n.vie-vector-svg{width:100%;height:auto;max-width:410px;max-height:242px;display:block;overflow:visible;touch-action:pan-y}\n.vie-vector-svg [data-vector-handle]{cursor:grab;outline:none;touch-action:none}\n.vie-vector-svg [data-vector-handle].dragging{cursor:grabbing}\n.vie-vector-svg [data-vector-handle]:focus-visible{stroke:var(--vie-vector-main);stroke-width:2;stroke-dasharray:3 3}\n.vie-vector-tick{font-size:10.5px;fill:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-vector-axis-label{font-size:12px;fill:var(--vie-muted);font-weight:550}\n.vie-vector-arc-label{font-size:11px;fill:var(--vie-vector-angle);text-anchor:middle;font-variant-numeric:tabular-nums}\n.vie-vector-coordinate{font-size:10.5px;fill:var(--vie-ink);font-variant-numeric:tabular-nums;font-weight:550}\n.vie-vector-hint{display:inline-flex;align-items:center;gap:4px;position:absolute;left:11px;bottom:8px;color:var(--vie-muted);font-size:11px;pointer-events:none}\n.vie-vector-insights{min-width:0;display:flex;flex-direction:column;gap:13px;padding:2px 0 2px 13px;border-left:1px solid var(--vie-stroke)}\n.vie-vector-meta span{color:var(--vie-muted);font-size:11.5px;display:block;margin-bottom:3px}\n.vie-vector-meta strong{display:block;font-size:15px;font-weight:660;letter-spacing:-.018em;font-variant-numeric:tabular-nums}\n.vie-vector-metric-label{display:flex;align-items:center;gap:7px;color:var(--vie-muted);font-size:11.5px;white-space:nowrap}\n.vie-vector-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--vie-vector-x);flex-shrink:0}\n.vie-vector-metric.y .vie-vector-dot{background:var(--vie-vector-y)}\n.vie-vector-metric>strong{font-size:23px;line-height:1.2;letter-spacing:-.035em;display:block;font-weight:650;font-variant-numeric:tabular-nums;color:var(--vie-ink);margin-top:3px}\n.vie-vector-metric>small{font-size:10.5px;color:var(--vie-muted)}\n.vie-lab-vector .vie-vector-controls{margin:2px 0 0;gap:8px 19px}\n.vie-lab-vector .vie-vector-explain{margin:7px 0 0;color:var(--vie-muted);font-size:12px}\n@media(max-width:560px){\n .vie-vector-stage{grid-template-columns:minmax(0,1fr);gap:0}\n .vie-vector-svg{max-height:205px;max-width:325px}\n .vie-vector-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:3px 0 9px;border:0;border-bottom:1px solid var(--vie-stroke)}\n .vie-vector-meta{align-self:center}\n .vie-vector-meta strong{font-size:13px}\n .vie-vector-metric-label{font-size:10px;gap:3px;white-space:normal}\n .vie-vector-metric>strong{font-size:18px;margin-top:2px}\n .vie-vector-metric>small{display:none}\n .vie-vector-hint{bottom:2px;left:0}\n .vie-lab-vector .vie-vector-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}\n .vie-lab-vector .vie-vector-explain{font-size:11.5px}\n}\n\n/* Stable completed-Turn surface; keeps the visual aid outside folded work steps. */\n.vie-tail{display:grid;gap:12px;margin:9px 0 16px;max-width:100%;min-width:0}\n.vie-tail-item{min-width:0}\n.vie-tail-label{font-size:12px;font-weight:600;color:var(--vie-text,#293342);margin:0 0 6px 2px}\n.vie-published-marker{display:inline-block;font-size:11px;color:var(--vie-muted,#64748b);padding:5px 1px}\n\n/* VIE 0.14: semantic multi-panel answers and motion controls */\n.vie-animation-controls{display:flex;gap:9px;align-items:center;margin:9px 0 3px;padding:7px 2px;min-width:0}\n.vie-animation-controls>button{border:1px solid var(--vie-border,#e5e9ef);background:var(--vie-layer,#f8f9fb);border-radius:999px;padding:5px 12px;color:inherit;white-space:nowrap;cursor:pointer;font:inherit;font-size:12px}\n.vie-animation-controls>button:focus-visible{outline:2px solid #4789db;outline-offset:2px}\n.vie-animation-controls>input{flex:1;min-width:36px;accent-color:#4c82c9;cursor:pointer;touch-action:pan-y}\n.vie-animation-controls>span{min-width:38px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--vie-muted,#6c7987);text-align:right}\n.vie-visual-content svg [data-vie-shape]{transform-box:view-box}\n.vie-visual-host .vie-visual-panel{margin-bottom:5px}\n@media(max-width:380px){.vie-animation-controls{gap:5px}.vie-animation-controls>button{padding:5px 9px;font-size:11px}}\n\n/* VIE 0.16.1 article-flow for multi-panel stories inside the persistent turn tail. */\n.vie-body--article { border:0; border-radius:0; background:transparent; padding:4px 0; gap:18px }\n.vie-body--article > .vie-text {padding:2px 1px; max-width:72ch}\n.vie-body--article > .vie-text p {font-size:15px;line-height:1.8;color:var(--vie-ink);white-space:pre-line;overflow-wrap:anywhere}\n.vie-body--article > .vie-visual-host {border:1px solid var(--vie-stroke);background:var(--vie-bg);border-radius:14px;padding:12px}\n.vie-visual-warning{font-size:12px;color:#a46d2f;margin:4px 0}\n@media(max-width:420px){.vie-body--article > .vie-text p {font-size:14px;line-height:1.75}.vie-body--article > .vie-visual-host{padding:7px}}\n@media(prefers-reduced-motion:reduce){.vie-body--article *{scroll-behavior:auto!important;transition:none!important}}\n\n.vie-answer{min-width:0;margin:10px 0 18px}.vie-answer:empty{display:none}.vie-generation-status{font-size:12px;color:var(--vie-muted,#718096);margin:6px 0}.vie-general-chart{border:1px solid var(--vie-stroke,#dde3eb);border-radius:14px;padding:14px;min-width:0}.vie-general-chart header{display:flex;align-items:center;justify-content:space-between;gap:12px}.vie-general-chart h3{font-size:15px;margin:0}.vie-general-chart button{font:inherit;border:1px solid var(--vie-stroke,#dde3eb);border-radius:8px;background:transparent;color:inherit;padding:5px 10px;cursor:pointer}.vie-general-chart svg{display:block;width:100%;height:auto;overflow:visible}.vie-general-chart text{font:11px system-ui;fill:var(--vie-muted,#718096)}.vie-general-chart-grid{stroke:var(--vie-stroke,#dde3eb);stroke-width:.7;fill:none}.vie-general-chart-axis{stroke:var(--vie-muted,#718096);fill:none}.vie-general-chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}.vie-general-chart-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.vie-general-chart-controls{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.vie-general-chart-controls label{display:flex;flex-direction:column;flex:1 1 160px;gap:5px;font-size:12px}.vie-general-chart-controls input{width:100%;accent-color:#4d82d6}.vie-general-chart-note,.vie-general-chart [data-chart-error]{font-size:12px;color:var(--vie-muted,#718096);line-height:1.6}.vie-general-chart [data-chart-error]:empty{display:none}\n/* 0.30.5: topology overview and topic-independent guided navigation. */\n.vie-flow-panel{gap:12px}.vie-flow-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.vie-flow-heading strong{font-size:15px;line-height:1.5;font-weight:650}.vie-flow-heading p{font-size:12px;color:var(--vie-muted);margin:5px 0 0;line-height:1.7}.vie-flow-modes{display:flex;padding:3px;border:1px solid var(--vie-stroke);border-radius:20px;flex-shrink:0;gap:2px}.vie-flow-modes button{border:0;background:transparent;border-radius:16px;color:var(--vie-muted);padding:5px 11px;font:inherit;font-size:11px;cursor:pointer}.vie-flow-modes button[aria-pressed=true]{background:var(--vie-layer);color:var(--vie-ink);font-weight:600}.vie-flow-scroll{overflow-x:auto;scrollbar-width:none;container-type:inline-size;outline:none}.vie-flow-scroll::-webkit-scrollbar{display:none}.vie-flow-panel .vie-flow-svg{max-height:none!important;min-height:0;overflow:visible}.vie-flow-detail{border:1px solid var(--vie-stroke);background:var(--vie-layer);border-radius:11px;padding:13px 15px;display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:1.8;overflow-wrap:anywhere}.vie-flow-detail strong{font-weight:600;color:var(--vie-ink)}.vie-flow-detail span{color:var(--vie-muted)}.vie-flow-guided{display:grid;grid-template-columns:minmax(100px,30%) minmax(0,1fr);gap:26px;padding:12px 0 6px;align-items:start;min-width:0}.vie-flow-rail{display:flex;flex-direction:column;max-height:420px;overflow:auto;scrollbar-width:none}.vie-flow-rail::-webkit-scrollbar{display:none}.vie-flow-rail button{position:relative;display:flex;gap:10px;align-items:flex-start;text-align:left;border:0;padding:8px 3px 20px;background:transparent;color:var(--vie-muted);font:inherit;font-size:11px;cursor:pointer;line-height:1.7;overflow-wrap:anywhere}.vie-flow-rail button>span:first-child{display:grid;place-items:center;border-radius:50%;width:25px;height:25px;flex-shrink:0;background:var(--vie-layer);border:1px solid var(--vie-stroke);font-size:10px;z-index:1}.vie-flow-rail button:not(:last-child):after{content:\"\";position:absolute;left:15px;top:32px;bottom:0;border-left:1px solid var(--vie-stroke)}.vie-flow-rail button[aria-current=step]{color:var(--vie-ink);font-weight:600}.vie-flow-rail button[aria-current=step]>span:first-child{background:var(--vie-primary,#4b71ed);color:var(--vie-bg,#fff);border-color:transparent}.vie-flow-work{min-width:0}.vie-flow-work h3{font-size:17px;font-weight:650;line-height:1.6;margin:3px 0 10px;overflow-wrap:anywhere}.vie-flow-description{font-size:12px;line-height:1.9;color:var(--vie-muted);margin:0 0 18px;overflow-wrap:anywhere}.vie-flow-choices{display:flex;flex-direction:column;gap:8px}.vie-flow-choices button{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--vie-stroke);background:var(--vie-bg);color:var(--vie-ink);border-radius:11px;padding:12px 14px;cursor:pointer;font:inherit;text-align:left;line-height:1.65;min-height:48px}.vie-flow-choices strong{font-size:12px;font-weight:550;overflow-wrap:anywhere}.vie-flow-choices small{display:block;color:var(--vie-muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.vie-flow-choices button[aria-pressed=true]{border-color:var(--vie-primary,#4b71ed);background:color-mix(in srgb,var(--vie-primary,#4b71ed) 7%,var(--vie-bg,#fff))}.vie-flow-choice-mark{width:20px;height:20px;display:grid;place-items:center;border:1px solid var(--vie-stroke);border-radius:50%;font-size:10px;flex-shrink:0}.vie-flow-choices button[aria-pressed=true] .vie-flow-choice-mark{background:var(--vie-primary,#4b71ed);color:#fff;border-color:transparent}.vie-flow-result{padding:3px 0 3px 12px;border-left:2px solid var(--vie-primary,#4b71ed);margin-top:18px;font-size:12px;color:var(--vie-muted);line-height:1.8;overflow-wrap:anywhere}.vie-flow-result strong{color:var(--vie-ink);font-weight:550}.vie-flow-result p{margin:5px 0 0}.vie-flow-footer{margin-top:24px;display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}.vie-flow-footer>span{font-size:11px;color:var(--vie-muted)}.vie-flow-footer>div{display:flex;gap:7px}.vie-flow-footer button,.vie-flow-roots button{border:1px solid var(--vie-stroke);background:var(--vie-bg);color:var(--vie-ink);font:inherit;font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer}.vie-flow-footer button.vie-flow-next{background:var(--vie-ink);color:var(--vie-bg);border-color:var(--vie-ink)}.vie-flow-footer button:disabled{opacity:.4;cursor:default}.vie-flow-terminal{background:var(--vie-layer);padding:14px;border-radius:10px;font-size:12px;color:var(--vie-muted);line-height:1.8}.vie-flow-roots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.vie-flow-roots button[aria-pressed=true]{border-color:var(--vie-primary,#4b71ed)}.vie-flow-panel button:focus-visible,.vie-flow-scroll:focus-visible,.vie-flow-work h3:focus-visible{outline:2px solid var(--vie-primary,#4b71ed);outline-offset:3px}\n@container(max-width:550px){.vie-flow-scroll>.vie-visual-desktop-svg{display:none}.vie-flow-scroll>.vie-visual-mobile-svg{display:block}}\n@container(min-width:551px){.vie-flow-scroll>.vie-visual-desktop-svg{display:block}.vie-flow-scroll>.vie-visual-mobile-svg{display:none}}\n@media(max-width:550px){.vie-flow-guided{grid-template-columns:1fr;gap:14px}.vie-flow-rail{flex-direction:row;gap:6px;max-height:120px}.vie-flow-rail button{flex:0 0 94px;flex-direction:column;align-items:center;text-align:center;padding:4px 2px 9px;font-size:10px}.vie-flow-rail button:not(:last-child):after{display:none}.vie-flow-work h3{font-size:16px}.vie-flow-heading{gap:10px}.vie-flow-modes button{font-size:11px;padding:5px 9px}}\n/* Wide trees retain the declared parent groups instead of one oversized leaf rank. */\n.vie-flow-tree{width:100%;min-width:0;container-type:inline-size;color:var(--vie-ink);padding:12px 4px 4px;box-sizing:border-box}.vie-flow-tree ul{list-style:none;margin:0;padding:0;min-width:0}.vie-flow-tree-roots{display:flex;flex-direction:column;gap:22px}.vie-flow-tree-node{position:relative;min-width:0;box-sizing:border-box}.vie-flow-tree .vie-flow-tree-card{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;min-width:0;min-height:60px;box-sizing:border-box;padding:11px 13px;border:1px solid var(--vie-stroke);border-radius:11px;background:var(--vie-bg);color:var(--vie-ink);font:inherit;line-height:1.65;cursor:pointer;overflow-wrap:anywhere;box-shadow:none;appearance:none}.vie-flow-tree-card strong{font-size:13px;font-weight:600}.vie-flow-tree-condition{display:block;font-size:11px;color:var(--vie-muted);line-height:1.7;overflow-wrap:anywhere}.vie-flow-tree .vie-flow-tree-card:hover{border-color:var(--vie-flow-branch)}.vie-flow-tree .vie-flow-tree-card[aria-pressed=true]{border-color:var(--vie-flow-branch);background:color-mix(in srgb,var(--vie-flow-branch) 7%,var(--vie-bg));box-shadow:0 0 0 1px var(--vie-flow-branch)}.vie-flow-tree .is-root>.vie-flow-tree-card{max-width:280px;margin:0 auto;text-align:center;align-items:center;background:var(--vie-layer)}.vie-flow-tree .vie-flow-tree-children.is-split{position:relative;display:grid;grid-template-columns:repeat(var(--vie-flow-columns),minmax(0,1fr));gap:20px;margin:24px 0 0;padding-top:18px}.vie-flow-tree .is-split:before{content:\"\";position:absolute;top:0;left:calc(50% / var(--vie-flow-columns));right:calc(50% / var(--vie-flow-columns));height:0;border-top:1px solid var(--vie-stroke)}.vie-flow-tree .is-split:after{content:\"\";position:absolute;top:-24px;left:50%;height:24px;border-left:1px solid var(--vie-stroke)}.vie-flow-tree .is-split>.vie-flow-tree-node:before{content:\"\";position:absolute;left:50%;top:-18px;height:18px;border-left:1px solid var(--vie-stroke)}.vie-flow-tree .vie-flow-tree-children.is-stack{position:relative;display:flex;flex-direction:column;gap:10px;margin:12px 0 0 13px;padding-left:15px;border-left:1px solid var(--vie-stroke)}.vie-flow-tree .is-stack>.vie-flow-tree-node:before{content:\"\";position:absolute;left:-15px;top:27px;width:15px;border-top:1px solid var(--vie-stroke)}.vie-flow-tree .is-root:not(.has-split)>.vie-flow-tree-card{max-width:none;text-align:left;align-items:flex-start}.vie-flow-tree-card:focus-visible{outline:2px solid var(--vie-primary,#4b71ed);outline-offset:3px}\n@container(max-width:550px){.vie-flow-tree .vie-flow-tree-children.is-split{display:flex;flex-direction:column;gap:16px;margin:12px 0 0 13px;padding:0 0 0 15px;border-left:1px solid var(--vie-stroke)}.vie-flow-tree .is-split:before,.vie-flow-tree .is-split:after{display:none}.vie-flow-tree .is-split>.vie-flow-tree-node:before{left:-15px;top:27px;width:15px;height:0;border-left:0;border-top:1px solid var(--vie-stroke)}.vie-flow-tree .is-root>.vie-flow-tree-card{max-width:none}.vie-flow-tree .vie-flow-tree-card{min-height:56px}.vie-flow-tree-card strong{font-size:12px}}\n/* These controls use the same sizing after a stylesheet refresh and a fresh activation. */\n.vie-flow-modes button,.vie-flow-footer button,.vie-flow-roots button{appearance:none;box-shadow:none;font-family:inherit;line-height:1.5;white-space:nowrap}.vie-flow-modes button{min-height:28px}.vie-flow-choices button{appearance:none;box-shadow:none;white-space:normal}.vie-flow-rail button{appearance:none;box-shadow:none;white-space:normal}\n\n/* 0.34 reading flow: text belongs to the conversation, not the graphic's\n   muted legend. All children retain their original scene IDs and controls. */\n.vie-shell--reading { margin:8px 0 14px; font-family:inherit; }\n.vie-shell--reading .vie-body--article { gap:12px; padding:0; min-width:0; }\n.vie-shell--reading .vie-body--article > * { min-width:0; max-width:100%; }\n.vie-shell--reading .vie-body--article > .vie-text { padding:0 1px 8px; width:100%; max-width:unset; }\n.vie-shell--reading .vie-body--article > .vie-text h3 { margin:0 0 6px; font-weight:650; font-size:1.08em; line-height:1.5; letter-spacing:normal; }\n.vie-shell--reading .vie-body--article > .vie-text p { font-size:15px; line-height:1.75; color:var(--vie-ink); overflow-wrap:anywhere; word-break:normal; white-space:pre-line; }\n.vie-shell--reading .vie-body--article > .vie-text p + p { margin-top:.65em; }\n.vie-shell--reading .vie-body--article > .vie-parameter-panel { margin-top:-4px; }\n@media(max-width:420px){.vie-shell--reading .vie-body--article {gap:10px}.vie-shell--reading .vie-body--article > .vie-text p {font-size:14px;line-height:1.7}}\n\n.vie-shell--reading .vie-body--article > .vie-text strong { font-weight:680; }\n.vie-shell--reading .vie-body--article > .vie-text code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;background:var(--vie-layer);border-radius:4px;padding:.12em .25em;white-space:break-spaces;overflow-wrap:anywhere; }\n.vie-shell--reading .vie-body--article > .vie-text ul,.vie-shell--reading .vie-body--article > .vie-text ol { margin:.48em 0 .65em;padding-inline-start:1.5em;font-size:15px;line-height:1.7;color:var(--vie-ink);overflow-wrap:anywhere; }\n.vie-shell--reading .vie-body--article > .vie-text ul { list-style:disc outside; }\n.vie-shell--reading .vie-body--article > .vie-text ol { list-style:decimal outside; }\n.vie-shell--reading .vie-body--article > .vie-text li + li {margin-top:.22em}\n@media(max-width:420px){.vie-shell--reading .vie-body--article > .vie-text ul,.vie-shell--reading .vie-body--article > .vie-text ol {font-size:14px}}\n\n\n/* Shared semantic headings, formulas and tables in reading-mode articles. */\n.vie-shell--reading .vie-body--article > .vie-text h2 {font-size:1.28em;font-weight:700;line-height:1.4;letter-spacing:normal;margin:1.05em 0 .48em;color:var(--vie-ink)}\n.vie-shell--reading .vie-body--article > .vie-text h3 {font-size:1.05em;margin:.9em 0 .35em}\n.vie-shell--reading .vie-study-equation {display:flex;justify-content:safe center;align-items:center;max-width:100%;min-width:0;overflow-x:auto;margin:.78em 0;padding:.5em .25em}\n.vie-shell--reading .vie-study-equation math {font-size:1.18em;flex:none}\n.vie-shell--reading .vie-study-equation math[aria-label*=\"boxed\"] {border:1px solid currentColor;padding:.28em .48em;border-radius:2px}\n.vie-shell--reading .vie-study-table {width:100%;max-width:100%;overflow-x:auto;margin:.65em 0 .9em}\n.vie-shell--reading .vie-study-table table {width:100%;border-collapse:collapse;color:var(--vie-ink);font:inherit;font-size:.94em;line-height:1.55}\n.vie-shell--reading .vie-study-table th,.vie-shell--reading .vie-study-table td {border:0;border-bottom:1px solid var(--vie-stroke);padding:.45em .65em;text-align:start;overflow-wrap:anywhere;vertical-align:top}\n.vie-shell--reading .vie-study-table th {font-weight:650}\n@media(max-width:420px){.vie-shell--reading .vie-study-table th,.vie-shell--reading .vie-study-table td {padding:.38em .35em}.vie-shell--reading .vie-body--article > .vie-text h2{font-size:1.15em}}\n\n/* Public host article prose only. */\n.vie-shell--reading .vie-host-prose{min-width:0;max-width:100%;border:0;background:transparent;padding:0}\n.vie-host-prose > div > :first-child{margin-top:0}\n.vie-host-prose > div > :last-child{margin-bottom:0}\n\n/* VIE 0.18: focused conversational experiments. Every selector is scoped. */\n.vie-shell{font-family:ui-sans-serif,system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif}\n:where([data-theme=dark],.dark) .vie-shell{--vie-ink:var(--dsw-alias-text-primary,#edf1f6);--vie-muted:var(--dsw-alias-text-secondary,#a9b4c4);--vie-stroke:var(--dsw-alias-border-l2,#394452);--vie-layer:var(--dsw-alias-background-secondary,#242c37);--vie-bg:var(--dsw-alias-background-primary,#1c232d)}\n[data-theme=light] .vie-shell{--vie-ink:var(--dsw-alias-text-primary,#222326);--vie-muted:var(--dsw-alias-text-secondary,#777980);--vie-stroke:var(--dsw-alias-border-l2,#e7e7e9);--vie-layer:var(--dsw-alias-background-secondary,#f6f6f7);--vie-bg:var(--dsw-alias-background-primary,#fff)}\n.vie-body:has(>.vie-experiment-host):not(.vie-body--article){border:0;padding:0;background:transparent}\n.vie-experiment-host{min-width:0;width:100%;container-type:inline-size}\n.vie-experiment{--scene-sun:#dc930e;--scene-planet:#009f96;--scene-ring:#5483ef;--scene-carrier:#9475c8;color:var(--vie-ink);font-size:13px;width:100%;min-width:0}\n.vie-experiment button,.vie-experiment select{font:inherit;color:inherit}\n.vie-case-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 9px}\n.vie-case-tabs button,.vie-scene-button{border:1px solid var(--vie-stroke);background:var(--vie-bg);border-radius:9px;padding:8px 11px;min-height:34px;cursor:pointer;font-size:12px;line-height:1.25}\n.vie-case-tabs button[aria-selected=true],.vie-scene-button.is-primary{border-color:#6f9bff;background:color-mix(in srgb,#5483ef 7%,var(--vie-bg));color:var(--vie-ink)}\n.vie-experiment button:focus-visible,.vie-experiment input:focus-visible,.vie-experiment select:focus-visible{outline:2px solid #4e8ef7;outline-offset:3px}\n.vie-experiment button:disabled{opacity:.45;cursor:default}\n.vie-scene-panel{border:1px solid var(--vie-stroke);border-radius:14px;background:color-mix(in srgb,var(--vie-layer) 48%,var(--vie-bg));padding:13px 15px 10px;min-width:0}\n.vie-scene-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}\n.vie-scene-heading h3{font-size:15px;line-height:1.45;font-weight:650;margin:0 0 4px;letter-spacing:-.02em}\n.vie-scene-subtitle{font-size:12px;line-height:1.55;color:var(--vie-muted);margin:0}\n.vie-scene-status{font-size:11px;white-space:nowrap;border:1px solid var(--vie-stroke);border-radius:7px;padding:5px 7px;background:var(--vie-bg);color:var(--vie-muted)}\n.vie-scene-stage{position:relative;min-width:0;display:flex;justify-content:center;align-items:center;padding:6px 0 0}\n.vie-scene-stage>svg{display:block;width:100%;height:auto;max-height:370px;overflow:visible}\n.vie-scene-stage .vie-visual-panel{width:100%;background:transparent;border:0;padding:0}\n.vie-scene-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:11px;margin:3px 0 1px;color:var(--vie-muted)}\n.vie-scene-legend>span{display:inline-flex;align-items:center;gap:4px}\n.vie-scene-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor}\n.vie-scene-note{text-align:center;color:var(--vie-muted);font-size:11px;line-height:1.5;margin:3px 0 7px}\n.vie-scene-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0}\n.vie-scene-toolbar>button{flex-shrink:0}\n.vie-scene-speed{display:flex;align-items:center;gap:7px;min-width:130px;flex:1;color:var(--vie-muted);font-size:11px}\n.vie-scene-speed input{min-width:40px;width:100%;accent-color:#658ef4}\n.vie-scene-speed>span{white-space:nowrap}\n.vie-experiment input[data-scene-input]{appearance:none;-webkit-appearance:none;height:20px;background:transparent;cursor:pointer;margin:0}\n.vie-experiment input[data-scene-input]::-webkit-slider-runnable-track{height:6px;background:var(--vie-stroke);border-radius:99px}\n.vie-experiment input[data-scene-input]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:15px;height:15px;border:1px solid #ccd3dd;border-radius:50%;margin-top:-4.5px;background:var(--vie-bg);box-shadow:0 1px 3px #0002}\n.vie-experiment input[data-scene-input]::-moz-range-track{height:6px;background:var(--vie-stroke);border-radius:99px}\n.vie-experiment input[data-scene-input]::-moz-range-thumb{width:14px;height:14px;border:1px solid #ccd3dd;border-radius:50%;background:var(--vie-bg)}\n.vie-scene-speed output{min-width:30px;font-variant-numeric:tabular-nums}\n.vie-scene-readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n.vie-scene-readout{border:1px solid var(--vie-stroke);border-radius:11px;padding:12px 8px 10px;text-align:center;min-width:0;background:var(--vie-bg)}\n.vie-scene-readout small{display:block;font-size:11px;color:var(--vie-muted);overflow-wrap:anywhere}\n.vie-scene-readout strong{display:block;font-size:21px;line-height:1.55;font-weight:650;font-variant-numeric:tabular-nums;color:var(--readout-color,var(--vie-ink));letter-spacing:-.02em}\n.vie-scene-readout span{display:block;font-size:10px;color:var(--vie-muted)}\n.vie-scene-insight{font-size:13px;line-height:1.75;margin:11px 1px 0;color:var(--vie-ink);overflow-wrap:anywhere}\n.vie-scene-details{margin:10px 1px 0;color:var(--vie-muted);font-size:12px;line-height:1.7}\n.vie-scene-details summary{cursor:pointer;width:max-content;max-width:100%}\n.vie-scene-details p{margin:6px 0}\n.vie-scene-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:12px 0 3px}\n.vie-scene-control{display:flex;flex-direction:column;gap:5px;min-width:0}\n.vie-scene-control span{display:flex;justify-content:space-between;gap:8px;color:var(--vie-muted);font-size:12px}\n.vie-scene-control input{width:100%;accent-color:#5483ef}\n.vie-scene-control output{color:var(--vie-ink);font-variant-numeric:tabular-nums}\n.vie-process-choices{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 0}\n.vie-process-choices:empty{display:none}\n.vie-scene-progress{font-size:12px;color:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-runtime-diagnostics{font-size:12px;line-height:1.6;color:#a46d2f}\n.vie-body--article>.vie-experiment-host{padding:0;border:0;background:transparent}\n.vie-visual-selected{overflow-wrap:anywhere}\n.vie-visual-subtitle,.vie-figure-caption,.vie-tail-label{overflow-wrap:anywhere}\n.vie-visual-heading{gap:8px;flex-wrap:wrap}\n.vie-visual-accuracy{font-size:10px!important;white-space:normal}\n.vie-scene-svg-label{font-family:inherit;font-size:12px;fill:var(--vie-muted)}\n.vie-scene-vector .vie-lab-head,.vie-scene-vector .vie-vector-insights,.vie-scene-vector .vie-vector-explain{display:none}\n.vie-scene-vector .vie-vector-stage{grid-template-columns:minmax(0,1fr)}\n.vie-scene-vector .vie-vector-svg{max-height:290px;max-width:430px}\n.vie-experiment[data-scene-template=process] .vie-visual-heading,.vie-experiment[data-scene-template=process] .vie-visual-selected{display:none}\n.vie-experiment .vie-scene-stage text.vie-axis-label{font-size:11px;fill:var(--vie-muted)}\n@container(max-width:440px){.vie-scene-panel{padding:11px 10px 8px}.vie-scene-heading h3{font-size:13px}.vie-scene-subtitle{font-size:11px}.vie-case-tabs{gap:5px}.vie-case-tabs button{padding:8px;font-size:11px}.vie-scene-status{font-size:10px;padding:4px}.vie-scene-toolbar{gap:5px}.vie-scene-toolbar .vie-scene-button{padding:8px;font-size:11px}.vie-scene-speed{min-width:100%;order:2;padding:0 3px}.vie-scene-readouts{gap:6px}.vie-scene-readout{padding:10px 5px}.vie-scene-readout strong{font-size:19px}.vie-scene-readout small{font-size:10px}.vie-scene-legend{gap:8px}.vie-scene-insight{font-size:12px}.vie-scene-controls{gap:10px}.vie-scene-stage>svg{max-height:300px}}\n@media(prefers-reduced-motion:reduce){.vie-experiment *{transition:none!important;scroll-behavior:auto!important}}\n.vie-scene-parameters{margin:13px 1px 0;font-size:13px;color:var(--vie-muted)}\n.vie-scene-parameters>summary{cursor:pointer;width:max-content;max-width:100%}\n.vie-scene-parameters .vie-scene-controls{margin:10px 0 0}\n.vie-experiment[data-scene-template=geartrain] .vie-scene-stage>svg{max-height:330px}\n.vie-experiment[data-scene-template=geartrain] .vie-scene-panel{padding-bottom:13px}\n.vie-scene-readout small{font-size:12px;line-height:1.55}\n.vie-scene-readout span{font-size:11px;line-height:1.5}\n.vie-scene-legend{font-size:12px}\n.vie-scene-parameters .vie-scene-control span{font-size:13px}\n.vie-visual-zoom{display:flex;gap:6px;align-items:center;color:var(--vie-muted);font-size:12px}\n.vie-visual-zoom button{font:inherit;background:var(--vie-bg);color:var(--vie-ink);border:1px solid var(--vie-stroke);border-radius:7px;min-height:32px;padding:4px 10px;cursor:pointer}\n.vie-visual-zoom output{margin-left:auto;font-variant-numeric:tabular-nums}\n.vie-visual-panel:is([data-vie-visual=Diagram],[data-vie-visual=Animation]) .vie-visual-content{overflow:auto;max-height:520px;overscroll-behavior:contain}\n.vie-visual-zoom button:focus-visible{outline:2px solid #4e8ef7;outline-offset:2px}\n@container(max-width:440px){.vie-scene-readout small{font-size:12px}.vie-scene-readout span{font-size:11px}.vie-scene-legend{font-size:12px}.vie-scene-toolbar .vie-scene-button{font-size:12px}.vie-scene-subtitle{font-size:12px}.vie-scene-insight{font-size:13px}.vie-scene-panel{padding:12px 11px}.vie-scene-heading{gap:7px}.vie-scene-status{white-space:normal;text-align:right;font-size:11px;max-width:96px}.vie-visual-panel:is([data-vie-visual=Diagram],[data-vie-visual=Animation]) .vie-visual-content{max-height:360px}}\n.vie-generated-figure{min-width:0;max-width:100%;border:1px solid var(--vie-stroke);border-radius:13px;overflow:hidden;background:var(--vie-bg)}\n.vie-generated-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 4px}\n.vie-generated-heading h3{font-size:15px;line-height:1.5;margin:0;color:var(--vie-ink)}\n.vie-generated-figure iframe{display:block;width:100%;max-width:100%;border:0;background:transparent}\n.vie-generated-error{margin:8px 14px 12px;color:#b84a38;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}\n.vie-body--article>.vie-generated-figure{padding:0}\n\n/* Shared visual vocabulary; scoped to the plugin and inherited by generic graphics. */\n.vie-shell{--vie-primary:#4d82d6;--vie-secondary:#149f91;--vie-accent:#d58b16;--vie-warning:#cf6854;--vie-radius:12px;--vie-gap:12px;--vie-blue:var(--vie-primary);--vie-green:var(--vie-secondary);--vie-amber:var(--vie-accent);font-size:14px;line-height:1.6}\n.vie-shell{--vie-muted:#626874}\n:where([data-theme=dark],.dark) .vie-shell{--vie-muted:#aeb8c8}\n/* Keep the diagram in the reading flow; controls flank its title rather than\n   occupying a full row. The expanded dialog has its own, sticky header. */\n.vie-figure-actions{display:flex;flex:0 1 auto;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:100%;min-width:0;margin-inline-start:auto}\n.vie-generated-heading{flex-direction:row;align-items:center;gap:4px 14px;flex-wrap:wrap;padding:10px 14px 2px}\n.vie-generated-heading h3{flex:1 1 8em;min-width:0;max-width:100%;overflow-wrap:anywhere;font-weight:650;letter-spacing:-.014em}\n.vie-figure-actions button{position:static;float:none;flex:0 0 auto;margin:0;min-width:44px;min-height:32px;white-space:nowrap}\n.vie-body:has(> .vie-native-frame:only-child){padding:0;border:0;background:transparent}\n.vie-body--article:has(> .vie-generated-figure,.vie-native-frame){padding-inline:0}\n.vie-body :is(.vie-generated-figure,.vie-native-frame):not(.vie-figure-expanded){\n  border-color:color-mix(in srgb,var(--vie-stroke) 70%,transparent);\n  background:transparent;\n}\n.vie-body .vie-figure-hint{margin:4px 14px 8px;line-height:1.5}\n.vie-body .vie-figure-hint[data-vie-waiting]{margin:8px 14px 0}\n.vie-body .vie-figure-hint[data-vie-waiting]::before{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;margin-inline-end:7px;border-radius:50%;background:currentColor}\n.vie-shell .vie-figure-expanded .vie-generated-heading h3{flex:none}\n.vie-body .vie-figure-expanded .vie-figure-actions{margin-inline-start:0}\n\n/* Harness-owned windows/panes can expand without setting any VIE expansion class. */\n[data-windows-titlebar] .vie-generated-heading,[data-sidebar-right-panel='fullscreen'] .vie-generated-heading{padding-top:max(16px,var(--dsh-windows-titlebar-height,40px))}\n[data-sidebar-right-panel='fullscreen'] .vie-generated-heading{flex-direction:column;align-items:stretch}\n[data-sidebar-right-panel='fullscreen'] .vie-generated-heading h3{flex:none}\n.vie-figure-viewport{width:100%;overflow:auto;scrollbar-width:none}.vie-figure-viewport::-webkit-scrollbar{display:none}.vie-figure-viewport:focus-visible{outline:2px solid var(--vie-primary)}\n.vie-figure-expanded{position:fixed;inset:max(96px,env(safe-area-inset-top,0px)) 12px 12px;z-index:1200;overflow:auto;background:var(--vie-bg,#fff);box-shadow:0 0 0 100vmax #0008;scrollbar-width:none}\n.vie-figure-expanded .vie-generated-heading{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;background:var(--vie-bg,#fff);padding:16px}\n.vie-figure-expanded .vie-generated-heading h3{min-width:0;max-width:100%;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}\n.vie-figure-expanded .vie-figure-actions{width:100%;min-width:0;justify-content:flex-start;align-items:center;gap:8px;flex-wrap:wrap}\n.vie-figure-expanded .vie-figure-actions button{position:static;float:none;flex:0 0 auto;max-width:100%;margin:0}\n.vie-figure-expanded::-webkit-scrollbar{display:none}.vie-figure-hint{color:var(--vie-muted);font-size:12px;margin:0 0 8px}\n.vie-native-frame{min-width:0;max-width:100%;border:1px solid var(--vie-stroke);border-radius:var(--vie-radius);background:var(--vie-bg)}\n.vie-native-frame>.vie-generated-heading{padding:8px 12px 0}\n.vie-native-frame>.vie-visual-host{padding:12px;box-sizing:border-box}\n.vie-native-frame .vie-general-chart{border:0}\n[data-windows-titlebar] .vie-native-frame>.vie-generated-heading,[data-sidebar-right-panel='fullscreen'] .vie-native-frame>.vie-generated-heading{padding-top:max(16px,var(--dsh-windows-titlebar-height,40px))}\n.vie-native-frame.vie-figure-expanded>.vie-generated-heading{padding:16px}\n.vie-native-frame.vie-figure-expanded .vie-visual-svg,.vie-native-frame.vie-figure-expanded .vie-visual-content{max-height:none}\n:where([data-theme=dark],.dark) .vie-shell{--vie-primary:#83afff;--vie-secondary:#59cebb;--vie-accent:#efba62;--vie-warning:#f69b8c}\n.vie-body{gap:var(--vie-gap)}\n.vie-card,.vie-general-chart,.vie-generated-figure{border-radius:var(--vie-radius);min-width:0}\n.vie-control input[type=number]{width:100%;min-width:0;min-height:36px;padding:6px 10px;border:1px solid var(--vie-stroke);border-radius:8px;background:var(--vie-bg);color:var(--vie-ink);font:inherit;font-variant-numeric:tabular-nums}\n.vie-control input[type=checkbox]{width:20px;height:20px;accent-color:var(--vie-primary);cursor:pointer}\n.vie-segmented{display:flex;gap:5px;flex-wrap:wrap;min-width:0}\n.vie-segmented button{flex:1 1 auto;min-height:36px;border:1px solid var(--vie-stroke);border-radius:8px;background:var(--vie-bg);color:var(--vie-muted);font:inherit;font-size:12px;padding:6px 10px;cursor:pointer;overflow-wrap:anywhere}\n.vie-segmented button[aria-pressed=true]{border-color:var(--vie-primary);color:var(--vie-primary);background:color-mix(in srgb,var(--vie-primary) 10%,var(--vie-bg))}\n.vie-visual-svg text{fill:var(--vie-ink);font-family:inherit}\n.vie-general-chart-controls{gap:var(--vie-gap)}\n.vie-general-chart-legend{gap:8px 14px;flex-wrap:wrap}\n.vie-control-label{flex-wrap:wrap}.vie-control-label>span{overflow-wrap:anywhere}\n.vie-row>.vie-generated-figure,.vie-row>div{min-width:0}\n.vie-generated-figure iframe{border-radius:8px;background:var(--vie-bg)}\n.vie-mode-control{display:inline-flex;align-items:center;min-width:0;gap:5px;font-size:13px}\n.vie-mode-trigger{display:flex;align-items:center;gap:4px;min-width:0;max-width:220px;height:28px;padding:0 4px 0 8px;border:none;border-radius:var(--dsw-radius-sm,6px);outline:none;background:transparent;color:var(--dsw-alias-label-secondary,#606776);font:400 13px/20px system-ui,sans-serif;cursor:pointer}\n.vie-mode-trigger:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,#f0f2f5)}\n.vie-mode-trigger:focus-visible{box-shadow:0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#5483ef))}\n.vie-mode-trigger:disabled{color:var(--dsw-alias-label-dimmed,#a3a8b2);cursor:default}\n.vie-mode-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.vie-mode-chevron{flex:0 0 auto;color:var(--dsw-alias-label-caption,#8a919d);transition:transform 120ms ease}\n.vie-mode-trigger[aria-expanded=true] .vie-mode-chevron{transform:rotate(180deg)}\n.vie-mode-menu{z-index:1100;min-width:168px;padding:4px;border:0;border-radius:var(--dsw-radius-lg,12px);background:var(--dsw-menu-surface-fill,#fff);color:var(--dsw-alias-label-primary,#242933);box-shadow:var(--dsw-elevation-prominent,0 8px 28px #0002);backdrop-filter:var(--dsw-menu-backdrop-filter,none);font:13px/20px system-ui,sans-serif}\n.vie-mode-menu>button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:34px;padding:6px 8px;background:transparent;color:inherit;border:0;border-radius:var(--dsw-radius-md,6px);font:inherit;text-align:left;cursor:pointer}\n.vie-mode-menu>button:hover,.vie-mode-menu>button:focus-visible{background:var(--dsw-alias-interactive-bg-hover,#f0f2f5);outline:none}\n.vie-mode-menu>button[aria-checked=true]>span:last-child{color:var(--dsw-alias-state-business-primary,#5483ef)}\n:where([data-theme=dark],.dark) .vie-mode-control{color-scheme:dark}\n:where([data-theme=dark],.dark) .vie-mode-menu{background:var(--dsw-menu-surface-fill,#262b34);color:var(--dsw-alias-label-primary,#e4eaf1)}\n.vie-mode-control [role=status]{max-width:240px;font-size:11px}\n:where([data-theme=dark],.dark) .vie-mode-trigger{color:var(--dsw-alias-label-secondary,#b4bfcc)}\n:where([data-theme=dark],.dark) .vie-mode-trigger:hover:not(:disabled),:where([data-theme=dark],.dark) .vie-mode-menu>button:hover,:where([data-theme=dark],.dark) .vie-mode-menu>button:focus-visible{background:var(--dsw-alias-interactive-bg-hover,#343d49)}\n.vie-visual-content{scrollbar-width:none}.vie-visual-content::-webkit-scrollbar{display:none}\n@container(max-width:520px){.vie-row{grid-template-columns:minmax(0,1fr)}}\n@media(max-width:520px){.vie-row{grid-template-columns:minmax(0,1fr)}.vie-body{padding:12px}.vie-general-chart-controls{grid-template-columns:minmax(0,1fr)}}\n@media(prefers-reduced-motion:reduce){.vie-shell *{transition:none!important;scroll-behavior:auto!important}}\n\n.vie-visual-panel[data-vie-visual=Flow] .vie-visual-svg{max-height:none}\n\n.vie-visual-panel[data-vie-visual=Flow] .vie-visual-svg{min-width:320px}\n.vie-visual-panel[data-vie-visual=Flow] .vie-visual-content{overflow:auto}\n\n/* Article-first cards: one semantic heading, one border, no spare chrome.\n   Keep the legacy/full-screen behavior unchanged for ordinary documents. */\n.vie-shell--reading .vie-body :is(.vie-native-frame.vie-native-reading,.vie-generated-figure):not(.vie-figure-expanded) {\n border:1px solid var(--vie-stroke); border-radius:18px; background:var(--vie-bg); box-shadow:none; min-width:0;\n}\n.vie-native-reading:not(.vie-figure-expanded) > .vie-generated-heading {\n padding:10px 14px 0; gap:6px; display:flex; flex-wrap:nowrap; align-items:center; background:transparent;\n}\n.vie-native-reading > .vie-generated-heading h3 {font-size:15px;font-weight:650;line-height:1.45;overflow-wrap:anywhere;margin:0;}\n.vie-native-reading:not(.vie-figure-expanded) > .vie-generated-heading .vie-figure-actions {flex:0 0 auto;max-width:32px}\n.vie-shell .vie-figure-actions .vie-reading-expand {display:grid;place-items:center;padding:4px;min-width:32px;min-height:32px;line-height:1}\n.vie-native-reading > .vie-visual-host {padding:9px 14px 14px;}\n.vie-native-reading .vie-visual-panel {gap:7px;margin:0}\n.vie-native-reading .vie-visual-heading:has(> strong:only-child) {display:none}\n.vie-native-reading .vie-visual-heading > strong {display:none}\n.vie-native-reading[data-vie-reading-kind=Flow] .vie-flow-heading > div:first-child > strong {display:none}\n.vie-native-reading[data-vie-reading-kind=Flow] .vie-flow-heading {margin-top:0;gap:6px}\n.vie-native-reading[data-vie-reading-kind=Flow] .vie-flow-heading > div:first-child:has(> strong:only-child) {display:none}\n.vie-native-reading[data-vie-reading-kind=Flow] .vie-flow-heading:has(> div:first-child > strong:only-child) {justify-content:flex-end}\n.vie-native-reading[data-vie-reading-kind=Flow] .vie-flow-heading:has(> div:first-child > strong:only-child):not(:has(> .vie-flow-modes)) {display:none}\n.vie-native-reading[data-vie-reading-kind=Chart] .vie-general-chart > header :is(h1,h2,h3,.vie-chart-title) {display:none;}\n.vie-native-reading[data-vie-reading-kind=Chart] .vie-general-chart {border:0;box-shadow:none;padding-block-start:6px;}\n/* Inline charts: do not reserve OS-titlebar space merely because the chat is beneath a host titlebar. Expanded figures keep their existing sticky/host header. */\n.vie-native-reading[data-vie-reading-kind=Chart]:not(.vie-figure-expanded){border:1px solid var(--vie-stroke);border-radius:16px;background:var(--vie-bg);box-shadow:none}\n.vie-native-reading[data-vie-reading-kind=Chart]:not(.vie-figure-expanded)>.vie-generated-heading{padding:10px 14px 2px;gap:6px;flex-direction:row;align-items:center}\n[data-sidebar-right-panel=\"fullscreen\"] .vie-native-frame.vie-native-reading:not(.vie-figure-expanded)>.vie-generated-heading{padding-top:max(16px,var(--dsh-windows-titlebar-height,40px));}\n.vie-native-reading[data-vie-reading-kind=Chart] .vie-general-chart > header:not(:has(button)) {display:none;}\n.vie-native-reading[data-vie-reading-kind=Chart] .vie-general-chart > header:has(button) {justify-content:flex-end;margin:0;padding:0;}\n\n.vie-native-reading:not(.vie-figure-expanded) [data-vie-compact-static] .vie-visual-zoom {display:none}\n.vie-native-reading:not(.vie-figure-expanded) [data-vie-compact-static] .vie-visual-hint {display:none}\n.vie-native-reading .vie-visual-selected {font-size:13px;background:var(--vie-layer);padding:8px 10px}\n.vie-native-reading .vie-visual-selected strong {font-size:14px;}\n.vie-native-reading:not(.vie-figure-expanded) .vie-visual-content {border-radius:8px;}\n.vie-native-reading:not(.vie-figure-expanded):has(.vie-general-chart) > .vie-generated-heading {padding-bottom:2px;}\n.vie-shell--reading .vie-body > .vie-parameter-panel {padding:0 10px 4px;margin-top:0}\n.vie-shell--reading .vie-reading-slider .vie-control-label {font-size:14px;font-weight:630}\n.vie-shell--reading .vie-reading-slider {--vie-control-primary:var(--vie-muted);--vie-control-track:var(--vie-stroke);--vie-control-thumb:var(--vie-bg)}\n.vie-shell.vie-shell--reading .vie-parameter-grid[data-count=\"1\"] {grid-template-columns:minmax(0,1fr);max-width:100%;}\n.vie-shell.vie-shell--reading .vie-reading-slider .vie-parameter-fields {grid-template-columns:minmax(0,1fr) 64px}\n.vie-shell.vie-shell--reading .vie-reading-slider .vie-parameter-fields.has-unit {grid-template-columns:minmax(0,1fr) 64px auto}\n.vie-shell.vie-shell--reading .vie-reading-slider .vie-parameter-fields input[type=range] {max-width:none;width:100%;accent-color:var(--vie-muted)}\n.vie-shell.vie-shell--reading .vie-reading-slider .vie-parameter-fields .vie-parameter-number {width:64px;max-width:100%;font-variant-numeric:tabular-nums;}\n\n.vie-shell--reading .vie-reading-slider .vie-reading-ticks {grid-column:1;grid-row:2;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--vie-muted);font-variant-numeric:tabular-nums;}\n.vie-shell--reading .vie-metric strong {font-size:clamp(22px,3.5vw,30px);font-weight:650;line-height:1.2;}\n@media(pointer:coarse){.vie-shell .vie-figure-actions .vie-reading-expand{min-height:44px;min-width:44px}.vie-native-reading:not(.vie-figure-expanded) > .vie-generated-heading .vie-figure-actions{max-width:44px}}\n@media(max-width:420px){.vie-native-reading > .vie-visual-host{padding-inline:10px}.vie-native-reading:not(.vie-figure-expanded) > .vie-generated-heading{padding-inline:10px}}\n\n/* Keep a surface-color thumb and neutral track; retain the live fill fraction. */\n.vie-shell.vie-shell--reading .vie-reading-slider input[type=range]::-webkit-slider-thumb {background:var(--vie-bg);border:1px solid var(--vie-muted);box-shadow:0 1px 3px #1113;}\n.vie-shell.vie-shell--reading .vie-reading-slider input[type=range]::-moz-range-thumb {background:var(--vie-bg);border:1px solid var(--vie-muted);box-shadow:0 1px 3px #1113;}\n\n/* Keep the first heading close to its figure and let long math scroll locally. */\n.vie-shell--study .vie-body--article > .vie-text > :is(h2,h3):first-child {margin-top:.2em}\n.vie-shell--study .vie-body--article > .vie-text > :last-child {margin-bottom:0}\n.vie-shell--study .vie-text math[display=inline] {display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden}\n.vie-shell--study .vie-study-equation {margin:.65em 0;padding:.38em .1em}\n.vie-shell--study .vie-study-table {font-variant-numeric:tabular-nums}\n\n/* Explicitly surface the existing expand action only when labels are too small. */\n.vie-figure-small-text{display:flex;align-items:center;flex-wrap:wrap;gap:6px}\n.vie-figure-small-text button{min-width:44px;min-height:36px}\n@media(pointer:coarse){.vie-figure-small-text button{min-height:44px}}\n\n/* Native scienceMap: own content only, shared VIE frame/controls handle theme and expand. */\n.vie-science-map{min-width:0;container-type:inline-size;color:var(--vie-ink);padding:4px 12px 12px}\n.vie-science-subtitle,.vie-science-hint{margin:0 0 9px;font-size:12px;line-height:1.55;color:var(--vie-muted);overflow-wrap:anywhere}\n.vie-science-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px}\n.vie-science-grid>*{min-width:0}\n.vie-science-svg-wrap{min-width:0;width:100%;overflow:hidden;border:1px solid var(--vie-stroke);border-radius:12px;background:var(--vie-bg)}\n.vie-science-svg-wrap svg{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}\n.vie-science-svg-wrap svg [data-science-probe]{touch-action:none;cursor:grab}\n.vie-science-svg-wrap svg [data-science-probe]:active{cursor:grabbing}\n.vie-science-svg-wrap svg:focus-visible{outline:2px solid var(--vie-blue,#4d82d6);outline-offset:-3px}\n.vie-science-region{fill-opacity:.88}\n@media(prefers-color-scheme:dark){.vie-science-region{fill-opacity:.25}}\n.vie-science-side{min-width:0;display:flex;flex-direction:column;gap:10px}\n.vie-science-card{min-width:0;border:1px solid var(--vie-stroke);border-radius:12px;padding:12px;background:var(--vie-layer,var(--vie-bg));overflow-wrap:anywhere}\n.vie-science-card h4{margin:4px 0 8px;font-size:18px;font-weight:700;line-height:1.35;color:var(--vie-ink)}\n.vie-science-eyebrow{color:var(--vie-muted);font-size:12px}\n.vie-science-ratio{display:grid;grid-template-columns:minmax(44px,auto) minmax(16px,1fr) 48px;gap:6px;align-items:center;font-size:12px;margin:7px 0}\n.vie-science-ratio span{max-width:110px;overflow-wrap:anywhere}\n.vie-science-ratio i,.vie-science-stack{height:9px;border-radius:8px;background:var(--vie-stroke);overflow:hidden;display:block}\n.vie-science-ratio i b{height:100%;display:block;border-radius:8px}\n.vie-science-ratio output{text-align:right;font-variant-numeric:tabular-nums}\n.vie-science-stack{margin:8px 0;display:flex;height:12px}\n.vie-science-stack i{display:block;height:100%}\n.vie-science-fine{color:var(--vie-muted);font-size:11.5px;line-height:1.5;overflow-wrap:anywhere;margin:6px 0 0}\n.vie-science-controls.vie-parameter-panel{margin:9px 0 0;padding:10px;background:var(--vie-bg)}\n.vie-science-controls .vie-parameter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}\n.vie-science-controls .vie-control{min-width:0}\n.vie-science-controls .vie-parameter-fields{grid-template-columns:minmax(0,1fr) 62px}\n.vie-science-controls .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,1fr) 62px auto}\n.vie-science-controls .vie-parameter-number{width:62px;max-width:100%}\n.vie-science-controls .vie-parameter-fields input[type=range]{width:100%;min-width:0}\n.vie-science-presets,.vie-science-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}\n.vie-science-presets button{font-size:12px;min-height:32px;border-radius:9px;padding:5px 9px}\n.vie-science-presets button[aria-pressed=true]{color:var(--vie-blue);border-color:var(--vie-blue)}\n.vie-science-legend{gap:7px 10px;font-size:11px;color:var(--vie-muted)}\n.vie-science-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;border:1px solid var(--vie-stroke)}\n.vie-science-hint{margin:7px 0 0}\n.vie-science-mobile-preset{display:none}\n@container (max-width:650px){.vie-science-grid{grid-template-columns:minmax(0,1fr)}.vie-science-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}\n@container (max-width:420px){.vie-science-side{grid-template-columns:minmax(0,1fr)}.vie-science-controls .vie-parameter-grid{grid-template-columns:minmax(0,1fr)}.vie-science-presets{display:none}.vie-science-mobile-preset{display:flex;gap:8px;align-items:center;margin-top:9px;color:var(--vie-muted);font-size:12px}.vie-science-mobile-preset select{font:inherit;flex:1;min-width:0;min-height:40px;border:1px solid var(--vie-stroke);border-radius:9px;background:var(--vie-bg);color:var(--vie-ink)}.vie-science-controls input[type=range]{min-height:44px}}\n@media(max-width:420px){.vie-science-map{padding-inline:8px}.vie-figure-expanded .vie-science-svg-wrap{overflow:auto;overscroll-behavior-inline:contain}.vie-figure-expanded .vie-science-svg-wrap svg{min-width:650px;touch-action:pan-x pan-y}}\n\n.vie-science-small-boundaries{display:none}.vie-science-svg-wrap:has(svg[data-science-small=true]) ~ .vie-science-small-boundaries{display:flex;gap:4px 8px;flex-wrap:wrap;font-size:11px;color:var(--vie-muted);margin-top:7px}.vie-science-small-boundaries span{border-bottom:1px dashed var(--vie-stroke)}\n\n/* Controls inherit the same neutral surface and type tokens as the host/sandbox.\n   The active blue remains distinct from graph series and semantic colors. */\n.vie-shell,[data-vie-runtime]{\n  --vie-control-radius:10px;--vie-control-height:38px;--vie-control-compact:32px;--vie-control-gap:8px;\n  --vie-control-ink:var(--vie-ink,#222326);--vie-control-muted:var(--vie-muted,#626874);--vie-control-primary:#275dc6;--vie-control-on-primary:#fff;\n  --vie-control-stroke:color-mix(in srgb,var(--vie-stroke,#e7e7e9) 80%,var(--vie-ink,#222326));--vie-control-layer:var(--vie-layer,#f6f6f7);--vie-control-surface:var(--vie-bg,#fff);--vie-control-tint:color-mix(in srgb,var(--vie-control-primary) 10%,var(--vie-control-layer));\n  --vie-control-track:var(--vie-muted,#626874);--vie-control-focus:var(--vie-control-primary);--vie-control-thumb:var(--vie-bg,#fff);\n  --vie-control-shadow:0 1px 2px #00000018;\n}\n/* Use the dark accent and its contrasting label; neutral colors are inherited\n   from the actual theme, including in opaque figure frames. */\n:where([data-theme=dark],.dark) .vie-shell,.vie-shell[data-theme=dark],html[data-theme=dark] #vie-root{\n  --vie-control-primary:#93b8ff;--vie-control-on-primary:#152740;\n  --vie-control-shadow:0 1px 3px #0005;\n}\n.vie-shell :where(button),[data-vie-runtime] :where(button){box-sizing:border-box;font:inherit;min-height:var(--vie-control-height);border-radius:var(--vie-control-radius);padding:7px 12px;cursor:pointer;touch-action:manipulation}\n.vie-shell :is(button.vie-button,button.vie-pill,button.vie-context-button,button.vie-can-tab,button.vie-scene-button),.vie-shell :is(.vie-visual-zoom,.vie-case-tabs,.vie-animation-controls,.vie-flow-footer,.vie-flow-roots,.vie-general-chart>header)>button,[data-vie-runtime] button{appearance:none;font:500 12px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-bg,#fff);color:var(--vie-control-ink,var(--vie-ink));padding:7px 12px;box-shadow:none;transition:background-color .12s,border-color .12s}\n.vie-shell :where(button):disabled,[data-vie-runtime] :where(button):disabled{cursor:default;opacity:.45}\n.vie-shell button:hover:not(:disabled),[data-vie-runtime] button:hover:not(:disabled){background:var(--vie-control-layer)}\n.vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-shell :is(.vie-pill,.vie-button,.vie-context-button,.vie-flow-footer button,.vie-case-tabs button,.vie-scene-button):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next),.vie-sdk-transport button:first-child,[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next){background:var(--vie-control-primary);border-color:var(--vie-control-primary);color:var(--vie-control-on-primary)}\n.vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next):hover:not(:disabled),.vie-sdk-transport button:first-child:hover:not(:disabled),[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next):hover:not(:disabled){background:color-mix(in srgb,var(--vie-control-primary) 88%,var(--vie-control-on-primary));border-color:transparent}\n[data-vie-runtime] button[data-vie-button=ghost]{background:transparent;border-color:transparent;color:var(--vie-muted,#7d8794)}\n[data-vie-runtime] button[data-vie-button=ghost]:hover:not(:disabled){background:var(--vie-control-layer);color:var(--vie-ink)}\n.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:var(--vie-control-compact);font-size:12px;border-radius:var(--vie-control-radius);padding:5px 9px;color:var(--vie-muted);border-color:transparent;background:transparent}\n.vie-shell .vie-figure-actions button:hover,.vie-shell .vie-context-row button:hover{color:var(--vie-ink);background:var(--vie-control-layer)}\n.vie-shell .vie-context-row{gap:4px;margin:0}\n.vie-shell .vie-context-row button:first-child:not(:only-of-type){color:var(--vie-ink);background:var(--vie-control-layer)}\n@media(pointer:coarse){.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:44px}}\n.vie-shell .vie-segmented,.vie-shell .vie-flow-modes,[data-vie-runtime] .vie-learn-tabs{padding:3px;gap:3px;border:1px solid var(--vie-control-stroke);border-radius:11px;background:var(--vie-control-layer)}\n.vie-shell .vie-segmented button,.vie-shell .vie-flow-modes button,[data-vie-runtime] .vie-learn-tabs button{min-height:var(--vie-control-compact);padding:5px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--vie-control-muted,var(--vie-muted));font:500 12px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;box-shadow:none}\n.vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{background:var(--vie-control-surface);color:var(--vie-control-primary);border-color:color-mix(in srgb,var(--vie-control-primary) 32%,var(--vie-control-stroke));box-shadow:var(--vie-control-shadow);font-weight:650}\n.vie-shell .vie-case-tabs button[aria-selected=true],.vie-shell button.vie-can-tab.active,.vie-shell button.vie-pill.selected,[data-vie-runtime] .vie-sdk-toolbar button[aria-pressed=true]{background:var(--vie-control-tint);border-color:var(--vie-control-primary);color:var(--vie-control-primary);font-weight:650}\n.vie-shell :is(select,input[type=number]),[data-vie-runtime] :is(select,input[type=number]){box-sizing:border-box;max-width:100%;min-width:0;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-control-surface);color:var(--vie-control-ink);font:500 13px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;padding:7px 10px;font-variant-numeric:tabular-nums}\n.vie-shell input[type=number],[data-vie-runtime] input[type=number]{appearance:textfield;-moz-appearance:textfield}\n.vie-shell input[type=number]::-webkit-inner-spin-button,.vie-shell input[type=number]::-webkit-outer-spin-button,[data-vie-runtime] input[type=number]::-webkit-inner-spin-button,[data-vie-runtime] input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}\n.vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;width:100%;max-width:min(100%,240px);height:24px;min-height:24px;padding:0;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;accent-color:var(--vie-control-primary)}\n.vie-shell input[type=range]::-webkit-slider-runnable-track,[data-vie-runtime] input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--vie-control-primary) var(--vie-range-fill,0%),var(--vie-control-track) var(--vie-range-fill,0%))}\n.vie-shell input[type=range]::-moz-range-track,[data-vie-runtime] input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--vie-control-track)}\n.vie-shell input[type=range]::-moz-range-progress,[data-vie-runtime] input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--vie-control-primary)}\n.vie-shell input[type=range]::-webkit-slider-thumb,[data-vie-runtime] input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-6px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}\n.vie-shell input[type=range]::-moz-range-thumb,[data-vie-runtime] input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}\n.vie-shell :is(input[type=range],input[type=number],select):disabled,[data-vie-runtime] :is(input[type=range],input[type=number],select):disabled{opacity:.45;cursor:default}\n.vie-shell :is(input[type=checkbox],input[type=radio]),[data-vie-runtime] :is(input[type=checkbox],input[type=radio]){accent-color:var(--vie-control-primary)}\n.vie-shell input[type=checkbox][role=switch],[data-vie-runtime] input[type=checkbox][role=switch]{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;width:34px;height:20px;min-width:34px;min-height:20px;padding:0;margin:0;border:0;border-radius:999px;background:var(--vie-control-track);cursor:pointer;vertical-align:middle}\n.vie-shell input[type=checkbox][role=switch]::before,[data-vie-runtime] input[type=checkbox][role=switch]::before{content:\"\";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--vie-control-thumb);box-shadow:0 1px 3px #10182820;transition:transform .14s}\n.vie-shell input[type=checkbox][role=switch]:checked,[data-vie-runtime] input[type=checkbox][role=switch]:checked{background:var(--vie-control-primary)}\n.vie-shell input[type=checkbox][role=switch]:checked::before,[data-vie-runtime] input[type=checkbox][role=switch]:checked::before{transform:translateX(14px);background:var(--vie-control-on-primary)}\n.vie-shell input[type=checkbox][role=switch]:disabled,[data-vie-runtime] input[type=checkbox][role=switch]:disabled{opacity:.45;cursor:default}\n.vie-sdk-viewport{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border-radius:10px}\n.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-sdk-viewport .vie-sdk-svg[data-vie-compact=true] text{paint-order:stroke fill;stroke:var(--vie-bg);stroke-width:2px;stroke-linejoin:round}\n[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child){border-color:transparent;background:var(--vie-control-layer)}\n[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child):hover{border-color:var(--vie-control-stroke)}\n@media(max-width:420px){[data-vie-runtime]{padding:10px}}\n.vie-sdk-viewport[data-vie-pannable=true]::after{content:'左右滑动查看完整图形';display:block;position:sticky;left:0;width:100%;font-size:12px;color:var(--vie-muted,#718096);padding:4px 0;text-align:center}\n.vie-sdk-transport{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-top:12px}\n.vie-sdk-transport[data-vie-clock]{padding-top:10px;border-top:1px solid var(--vie-control-stroke)}\n.vie-sdk-transport input[type=range]{flex:1 1 140px;min-width:80px;max-width:100%}\n.vie-shell .vie-animation-controls>input[type=range]{max-width:100%}\n.vie-sdk-canvas{display:block;max-width:100%}\n.vie-sdk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-block:10px}\n.vie-sdk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:8px;margin:12px 0 4px}\n.vie-sdk-readouts>div{min-width:0;border:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent);border-radius:11px;padding:9px clamp(8px,2vw,13px);background:var(--vie-control-layer)}\n.vie-sdk-readouts dt{font-size:12px;line-height:1.35;color:var(--vie-control-muted);overflow-wrap:anywhere}\n.vie-sdk-readouts dd{margin:3px 0 0;color:var(--vie-control-ink);font-size:clamp(17px,3.8vw,22px);line-height:1.22;font-variant-numeric:tabular-nums;font-weight:665;letter-spacing:-.022em;overflow-wrap:anywhere}\n[data-vie-runtime] .vie-question-option{min-height:44px;padding:10px 12px;border-radius:var(--vie-control-radius);font-size:14px;text-align:left}\n[data-vie-runtime] .vie-question-option:disabled{opacity:1}\n[data-vie-runtime] .vie-question-option.is-correct{border-color:var(--vie-secondary);background:color-mix(in srgb,var(--vie-secondary) 12%,var(--vie-bg))}\n[data-vie-runtime] .vie-question-option.is-wrong{border-color:var(--vie-warning);background:color-mix(in srgb,var(--vie-warning) 12%,var(--vie-bg))}\n[data-vie-runtime] .vie-question-progress{accent-color:var(--vie-control-primary)}\n.vie-sdk-3d{position:relative;width:100%;max-width:100%;overflow:hidden;border-radius:12px;background:var(--vie-layer,#f4f6fa)}.vie-sdk-3d canvas{display:block;width:100%;height:100%;max-width:100%}\n@media(pointer:coarse){.vie-shell,[data-vie-runtime]{--vie-control-height:44px;--vie-control-compact:44px}}\n.vie-live-panel{display:grid;gap:12px;min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}\n.vie-live-panel .vie-sdk-readouts{margin:0}\n.vie-live-panel .vie-sdk-readout-value{white-space:normal;overflow-wrap:anywhere;letter-spacing:0}\n.vie-live-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:6px}\n.vie-live-targets>div{display:grid;padding:8px 10px;border-radius:12px;border:1px solid var(--vie-control-stroke);font-size:13px}\n.vie-live-targets>div[data-selected=true]{border-color:var(--vie-primary,#3478df);background:color-mix(in srgb,var(--vie-primary,#3478df) 8%,transparent)}\n.vie-live-input>div:first-child{display:flex;justify-content:space-between;gap:8px}\n.vie-live-input output{font-weight:600}\n.vie-live-options{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}\n.vie-live-panel .vie-live-options button{min-height:36px;flex:1 1 auto;max-width:100%;white-space:normal;border-radius:24px;padding-inline:13px}\n.vie-live-panel .vie-live-options button[aria-pressed=true],.vie-live-panel .vie-live-options button[data-vie-button=primary]{background:var(--vie-ink,#233247);color:var(--vie-bg,#fff)}\n.vie-live-panel small{font-size:12px;color:var(--vie-muted,#64748b)}\n@media(pointer:coarse),(max-width:480px){.vie-live-panel .vie-live-options button,.vie-live-panel input{min-height:44px}}\n\n.vie-assessment {\n  box-sizing: border-box;\n  min-width: 0;\n  padding: clamp(12px, 3vw, 20px);\n  border: 1px solid var(--vie-control-stroke);\n  border-radius: 14px;\n  color: var(--vie-ink);\n  background: var(--vie-bg);\n  overflow-wrap: anywhere;\n}\n.vie-assessment :is(header, .vie-assessment-actions) {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: var(--vie-control-gap);\n}\n.vie-assessment header { justify-content: space-between; }\n.vie-assessment h3 { margin: 0; font-size: 16px; }\n.vie-assessment header span { color: var(--vie-muted); font-size: 13px; }\n.vie-assessment progress { display: block; width: 100%; height: 5px; margin: 12px 0 16px; accent-color: var(--vie-control-primary); }\n.vie-assessment fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }\n.vie-assessment legend { max-width: 100%; padding: 0 0 8px; font-weight: 600; }\n.vie-assessment-choice {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  margin: 5px 0;\n  padding: 6px 10px;\n  border: 1px solid transparent;\n  border-radius: var(--vie-control-radius);\n  cursor: pointer;\n}\n.vie-assessment-choice:has(input:checked), .vie-assessment-choice:hover {\n  background: var(--vie-control-layer);\n  border-color: var(--vie-control-stroke);\n}\n.vie-assessment-choice input { flex: none; margin: 0; }\n.vie-assessment-actions { margin-top: 14px; }\n.vie-assessment > button { margin-top: 12px; }\n.vie-assessment-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 12px 0 0; }\n.vie-assessment-metrics div { padding: 8px 4px; border-radius: var(--vie-control-radius); background: var(--vie-control-layer); text-align: center; }\n.vie-assessment-metrics dt { color: var(--vie-muted); font-size: 12px; }\n.vie-assessment-metrics dd { margin: 0; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }\n.vie-assessment-score { margin: 10px 0; }\n.vie-assessment-review { margin: 10px 0; padding: 0; list-style: none; }\n.vie-assessment-review li { border-top: 1px solid var(--vie-control-stroke); }\n.vie-assessment-review summary { cursor: pointer; padding: 9px 0; }\n.vie-assessment-review summary strong { margin-inline-start: 12px; }\n.vie-assessment-review details p { margin: 4px 0 8px; }\n.vie-assessment-draft { display: grid; gap: 6px; margin-top: 12px; }\n.vie-assessment-draft textarea { box-sizing: border-box; width: 100%; resize: vertical; font: inherit; color: inherit; background: var(--vie-bg); }\n@media(max-width:440px){.vie-sdk-transport{gap:6px}.vie-sdk-transport button{flex:1}.vie-sdk-transport input[type=range]{flex-basis:100%}}\n@media(prefers-reduced-motion:reduce){.vie-shell input[role=switch]::before,[data-vie-runtime] input[role=switch]::before{transition:none}}\n\n/* Parameter tracks stay compact; playback timelines keep their own flex layout. */\n.vie-shell .vie-control{width:100%;max-width:340px;align-self:center}\n.vie-shell .vie-parameter-panel,.vie-shell .vie-general-chart-controls{container:vie-parameters / inline-size;width:100%;min-width:0;margin:3px auto 0}\n.vie-shell .vie-parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;align-items:start;gap:16px 24px;width:100%;max-width:704px;margin-inline:auto}\n.vie-shell .vie-parameter-grid[data-count=\"1\"]{grid-template-columns:minmax(0,340px)}\n.vie-shell .vie-parameter-fields{display:grid;grid-template-columns:minmax(0,240px) 72px;align-items:center;gap:8px;width:100%;min-width:0}\n.vie-shell .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,240px) 72px auto}\n.vie-shell .vie-parameter-fields input[type=range]{max-width:240px;min-width:0}\n.vie-shell .vie-parameter-fields .vie-parameter-number{width:72px;min-width:0;text-align:right;padding-inline:8px}\n.vie-shell .vie-parameter-unit{font-size:12px;line-height:1.2;color:var(--vie-control-muted);max-width:48px;overflow-wrap:anywhere}\n.vie-shell .vie-parameter-more{margin:12px auto 0;max-width:704px}\n.vie-shell .vie-parameter-more summary{width:max-content;max-width:100%;cursor:pointer;color:var(--vie-muted);font-size:12px;padding:6px 0}\n.vie-shell .vie-parameter-more[open]>.vie-parameter-grid{margin-top:10px}\n@container vie-parameters (max-width:600px){.vie-shell .vie-parameter-grid{grid-template-columns:minmax(0,340px);gap:14px}}\n@media(pointer:coarse){.vie-shell .vie-parameter-fields input[type=range]{height:44px;min-height:44px}}\n/* Gallery owns a vertical viewport even when a slot wrapper has auto height.\n   Regular scrolling stays native; canvas/graph local gestures remain intact. */\n.vie-mobile-gallery{flex:1 1 auto;width:100%;max-width:100%;height:100%;max-height:var(--vie-gallery-viewport-height,100%);min-height:0;min-width:0;padding:16px;overflow:auto;overscroll-behavior:contain auto;box-sizing:border-box;scrollbar-gutter:stable}\n.vie-mobile-gallery:focus-visible{outline:2px solid var(--vie-control-focus,#275dc6);outline-offset:-2px}\n.vie-mobile-gallery>header{margin-bottom:16px}.vie-mobile-gallery>header h3{margin:0 0 8px}.vie-mobile-gallery>header p{font-size:13px;color:var(--dsw-alias-text-secondary,#777980)}\n.vie-mobile-gallery select{max-width:100%;min-height:44px;border:1px solid var(--dsw-alias-border-l2,#e7e7e9);border-radius:10px;padding:8px;background:var(--dsw-alias-background-primary,#fff);color:inherit;font:inherit}\n\n/* Guide local controls toward the graph; do not style the Harness composer. */\n.vie-shell :is(.vie-parameter-panel,.vie-general-chart-controls) .vie-control-label{font-weight:650;color:var(--vie-control-ink);line-height:1.35}\n.vie-shell .vie-parameter-panel:not(:only-child){padding-block:11px 8px;border-top:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent)}\n.vie-shell .vie-parameter-fields .vie-parameter-number{font-weight:630;font-size:15px}\n.vie-shell :is(.vie-parameter-fields,.vie-general-chart-controls) input[type=number]:focus-visible,[data-vie-runtime] input[type=number]:focus-visible{border-color:var(--vie-control-primary)}\n.vie-shell :is(.vie-segmented,.vie-flow-modes) button:hover:not(:disabled):not([aria-pressed=true]),[data-vie-runtime] .vie-learn-tabs button:hover:not(:disabled):not([aria-selected=true]){color:var(--vie-control-ink);background:color-mix(in srgb,var(--vie-control-ink) 8%,transparent)}\n.vie-shell :is(.vie-figure-actions,.vie-context-row) button:active:not(:disabled),[data-vie-runtime] button:active:not(:disabled){outline-offset:1px}\n.vie-shell :is(.vie-figure-actions,.vie-context-row) button:focus-visible,[data-vie-runtime] .vie-sdk-transport button:focus-visible{z-index:1}\n.vie-shell .vie-parameter-more summary:focus-visible,.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-sdk-readouts>div[data-vie-tone=primary]{background:var(--vie-control-tint);border-color:color-mix(in srgb,var(--vie-control-primary) 12%,var(--vie-control-stroke))}\n.vie-sdk-readouts>div[data-vie-tone=primary] dd{color:var(--vie-control-primary)}\n.vie-sdk-readouts dd :is(small,.vie-sdk-unit){display:inline-block;margin-inline-start:.25em;font-size:.63em;font-weight:550;letter-spacing:0;color:var(--vie-control-muted)}\n@media(pointer:coarse){[data-vie-runtime] .vie-sdk-transport input[type=range]{height:44px;min-height:44px}}\n@media(forced-colors:active){\n  .vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:auto;accent-color:Highlight}\n  .vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline-color:Highlight}\n  .vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{border-color:Highlight;box-shadow:none}\n}\n\n/* Shared parameters are a first-class reading card, not a bare separator.\n   The single-control layout uses the same content width as the figure.\n   Keep comparisons with multiple parameters on the existing responsive grid. */\n.vie-shell .vie-body .vie-parameter-panel,.vie-shell .vie-general-chart-controls.vie-parameter-panel {box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0;padding:12px 14px;border:1px solid var(--vie-stroke);border-radius:18px;background:var(--vie-bg);box-shadow:none;}\n.vie-shell.vie-shell--reading .vie-body--article > .vie-parameter-panel {padding:12px 14px;border:1px solid var(--vie-stroke);border-radius:18px;background:var(--vie-bg);}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] {grid-template-columns:minmax(0,1fr);max-width:100%;gap:8px;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] > .vie-control {max-width:none;justify-self:stretch;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-parameter-fields {grid-template-columns:minmax(0,1fr) 72px;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-parameter-fields.has-unit {grid-template-columns:minmax(0,1fr) 72px auto;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] input[type=range] {width:100%;max-width:none;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-parameter-number {min-width:0;width:72px;max-width:100%;}\n.vie-shell.vie-shell--reading .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-reading-slider .vie-parameter-fields {grid-template-columns:minmax(0,1fr) 64px;}\n.vie-shell.vie-shell--reading .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-reading-slider .vie-parameter-fields.has-unit {grid-template-columns:minmax(0,1fr) 64px auto;}\n.vie-shell.vie-shell--reading .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-reading-slider .vie-parameter-number {width:64px;}\n@media(max-width:420px){.vie-shell .vie-body .vie-parameter-panel,.vie-shell.vie-shell--reading .vie-body--article > .vie-parameter-panel,.vie-shell .vie-general-chart-controls.vie-parameter-panel {padding:10px;}}\n\n\n/* Chart-local parameters share the document's capsule and responsive slider\n   without reserving an extra reset header above the chart. */\n.vie-shell .vie-general-chart-controls.vie-parameter-panel{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;}\n.vie-shell .vie-general-chart-controls .vie-reading-slider{--vie-control-primary:var(--vie-muted);--vie-control-track:var(--vie-stroke);--vie-control-thumb:var(--vie-bg);}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-control-label{font-size:14px;font-weight:630}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-parameter-fields{grid-template-columns:minmax(0,1fr) 64px}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,1fr) 64px auto}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-parameter-fields input[type=range]{width:100%;max-width:none}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-parameter-fields .vie-parameter-number{width:64px;max-width:100%;min-width:0}\n.vie-shell .vie-general-chart-controls .vie-reading-ticks{grid-column:1;grid-row:2;display:flex;justify-content:space-between;gap:6px;min-width:0;font-size:12px;color:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-shell .vie-general-chart-controls .vie-reading-ticks span{min-width:0;overflow-wrap:anywhere}\n.vie-shell .vie-chart-parameter-actions{display:flex;justify-content:flex-end;min-width:0}\n.vie-shell .vie-chart-parameter-actions[hidden]{display:none}\n.vie-shell .vie-chart-parameter-actions button{display:grid;place-items:center;border-color:transparent;background:transparent;color:var(--vie-muted);min-height:28px;min-width:28px;padding:4px;font-size:12px;}\n.vie-shell .vie-chart-parameter-actions button svg{width:16px;height:16px;}\n.vie-shell .vie-chart-parameter-actions button:hover{color:var(--vie-ink);background:var(--vie-control-layer);}\n@media(pointer:coarse){.vie-shell .vie-chart-parameter-actions button{min-height:44px;min-width:44px;}}\n\n/* Choice density follows the control's actual available width, not the topic. */\n.vie-shell .vie-choice{container:vie-choice / inline-size;width:100%;min-width:0}\n.vie-shell .vie-choice-select{display:block;width:100%;max-width:100%;cursor:pointer;color-scheme:light}\n:where([data-theme=dark],.dark) .vie-shell .vie-choice-select,.vie-shell[data-theme=dark] .vie-choice-select{color-scheme:dark}\n.vie-shell .vie-choice[data-vie-segments=true]>.vie-choice-select{display:none}\n.vie-shell .vie-choice>.vie-segmented button{min-width:0;max-width:100%;overflow-wrap:anywhere}\n.vie-shell .vie-control:has(>.vie-choice[data-vie-segments=false]) .vie-control-label :is(b,output){display:none}\n@container vie-choice (max-width:240px){\n .vie-shell .vie-choice[data-vie-segments=true][data-count=\"3\"]>.vie-segmented{display:none}\n .vie-shell .vie-choice[data-vie-segments=true][data-count=\"3\"]>.vie-choice-select{display:block}\n}\n@container vie-choice (max-width:165px){\n .vie-shell .vie-choice[data-vie-segments=true]>.vie-segmented{display:none}\n .vie-shell .vie-choice[data-vie-segments=true]>.vie-choice-select{display:block}\n}\n@media(pointer:coarse){.vie-shell .vie-choice-select,.vie-shell .vie-choice>.vie-segmented button{min-height:44px}}\n\n/* Narrow to command rows carrying VIE's own internal marker. No log rewriting. */\n[data-chat-node-key][data-vie-internal-command]{display:none!important;margin:0!important}\n.vie-command-view{font:inherit;color:inherit;padding:6px 0;min-width:0}\n.vie-command-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px}\n.vie-command-line code{font-family:inherit;color:inherit;opacity:.65}\n.vie-command-view details{margin-top:6px;font-size:13px}\n.vie-command-view pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 ui-monospace,monospace}\n";
+/* Prototype only. Optional public DSH MarkdownText, never raw host session identity. */
+const VIE_NATIVE_ARTICLE_MARKDOWN=true; // ISOLATED enabled QA candidate; review before release.
+const VIEHostProsePolicy=(()=>{
+const macros=new Set('frac dfrac tfrac sqrt boxed begin end pm mp cdot times div le leq ge geq ne neq approx equiv sim propto infty sum int lim sin cos tan arcsin arccos arctan log ln exp max min theta Theta sigma Sigma tau alpha beta gamma delta Delta epsilon varepsilon phi varphi pi lambda mu rho omega Omega nu eta kappa partial left right quad qquad mathrm mathit mathbf mathbb text operatorname to Rightarrow rightarrow leftarrow leftrightarrow ldots cdots ddots vdots overline hat bar vec underline underbrace overbrace circ'.split(' '));
+const envs=new Set(['matrix','pmatrix','bmatrix','vmatrix','Vmatrix','cases','aligned','gathered','split','smallmatrix']);
+/* Conservative lexical admission; rejection preserves original text in existing inert renderer.
+ * Removing only single-backslash math delimiters before bracket checks prevents links, references,
+ * images and GFM checkbox syntax; deny autolink literals and HTML/entity spelling. */
+function safe(text){
+ if(typeof text!=='string'||text.length>8192||new TextEncoder().encode(text).length>16384)return false;
+ if(/[<>@]|(?:https?|ftp|file|data|javascript|mailto|blob):|www|&(?:#x?[0-9a-f]+|[a-z][a-z0-9]*);/iu.test(text))return false;
+ if(/(?:`{3,}|~{3,})/.test(text)||/[\p{Cf}\p{Cs}]/u.test(text))return false;
+ if(/^[ ]{4}|^[ ]{0,3}(?:[-+*]|\d{1,9}[.)])[ ]{4}|^[ ]{0,3}(?:(?:[-+*]|\d{1,9}[.)])[ ]{1,3}){2}/m.test(text)||/[\t\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u2028\u2029]/.test(text)||/\r(?!\n)/.test(text))return false;
+ const lines=text.split(/\r?\n/);if(lines.length>128||lines.some(l=>l.length>2048))return false;let pipeRows=0,maxPipes=0,pipeTotal=0;for(const l of lines){const k=(l.match(/\|/g)||[]).length;if(k){pipeRows++;maxPipes=Math.max(maxPipes,k);pipeTotal+=k;}}if(pipeRows>40||maxPipes>13||pipeTotal>192||pipeRows*maxPipes>480)return false;
+ if((text.match(/\$/g)||[]).length>80||(text.match(/\\[()[\]]/g)||[]).length>80)return false;
+ if((text.match(/&/g)||[]).length+(text.match(/\\\\/g)||[]).length>128)return false;
+ if(/[\[\]]/.test(text.replace(/(?<!\\)\\[\[\]]/g,'')))return false;
+ let depth=0,pendingEnvs=[],controls=0,environmentCount=0;
+ // Bound resource use, allow only recognized non-executable math control words.
+ for(let i=0;i<text.length;i++){
+  const c=text[i];if(c==='{'){if(++depth>16)return false;continue;}if(c==='}'){if(--depth<0)return false;continue;}
+  if(c!=='\\')continue;
+  const m=/^[A-Za-z]+/.exec(text.slice(i+1));
+  if(m){const name=m[0];if(++controls>128||!macros.has(name))return false;i+=name.length;
+    if(name==='begin'||name==='end'){
+      const e=/^\{([A-Za-z]+)\}/.exec(text.slice(i+1));if(!e||!envs.has(e[1]))return false;
+      if(name==='begin'){if(++environmentCount>12||pendingEnvs.length>=4)return false;pendingEnvs.push(e[1]);}else if(pendingEnvs.pop()!==e[1])return false;
+    }
+  }else{if(!/^[\\{}()[\]%_#&,;!| ]$/.test(text[i+1]??''))return false;i++;}
+ }
+ return depth===0&&pendingEnvs.length===0;
+}
+function sourceFor(title,text){if(!safe(text)||!safe(title))return null;const firstHeading=/^\s*#{1,6}\s+([^\n]+)\s*\n/.exec(text);const sameHeading=firstHeading?.[1].trim()===title.trim();const source=(title&&!sameHeading?'### '+title.replace(/\s+/g,' ')+'\n\n':'')+text;return safe(source)?source:null;}
+function classify(document){const native=[],legacy=[];for(const [i,b]of (document.blocks??[]).entries())if(b.type==='text')(sourceFor(b.title??'',b.body)!==null?native:legacy).push(i);return {format:'safe-markdown-v1',native,legacy};}
+return Object.freeze({safe,sourceFor,classify});})();
+
+const VIE_AUTO_POLICY="标准模式：先用正常聊天直接回答问题。需要数据对比时用自然 Markdown 表和可信来源；没有可靠数据时写清未知，不编数字、指标、来源或占位图。当图能揭示表格或文字难以看出的空间关系、状态变化、数量差异或趋势时，在结论后就地用一张原生图，接着读图解释原因和限制。原生 graphic 的 status 展示项目状态格及实际指标；comparison 展示同单位、多组横向数量对比；Diagram 展示关系；固定事实、静态数据/比较、只读研究优先简明正文或静态图。解释机制、步骤、可变参数或状态时，先判断能否通过一个有意义的输入/状态看到真实输出改变；能则优先一个小型可操作图（滑块、状态/步骤切换或原生交互），让读者试两个值/状态并在图后解释变化原因和保持不变的条件。没有可靠可变关系则静态或正文，不凑控件、学习阶段、练习、空指标或巨型仪表盘。示意值注明假设，不编造真实边界、数据或计算结果；图文、公式与读数同源，复核极值、退化和边界切换，明确不适用或未定义情况。单图可配正文，不同问题不强制同一篇 article，普通回答可纯文字。颜色表达状态而非装饰；状态同时用文字，图表数值明确单位、来源与限制。开场直接给有用结论，不说“我先分析/我将绘图”，工具参数修复也不播报。温度、室内外、测量对象、单位严格沿用题目；派生区间需复核起止两次阈值交点和时长，不能把峰值时刻误当作下降交点；插值注明估算。没有数据或条件支持的实测、因果与能耗判断不作确定结论。";
+const VIE_STUDY_POLICY="学习模式：一两句白话直接给结论，不预告绘图或计划；追问只补卡住的一步，不重讲整课。依用户先、再、最后等理解顺序逐点讲，沿用题目数值、符号、单位、标记，不另编条件。图文同源：公式、控件、读数和练习答案一致；复核典型值、极值、退化条件（相等、零值、边界切换）与范围，未定义不画作正常结果。推导时解释新量和每步为何成立；只要标准答案就直接作答。公式和表格留在原生正文，不套固定栏目。必要图解释关系，flow就地出现，图后解释关键标记和变化；读图与例题互补，不重复讲同一算例。短标签，小屏拥挤纵排、分组或说明移回正文，不把整图缩成小字。输入变化能帮助理解时才做一个真实微实验，不捏造精确相界、阈值或读数。整课末尾练一题，追问不强加。练习按需要用独立 learning.numeric 或 learning.questions（correct 从0开始），提交前不泄露答案或解析；用户不要练习就省略。";
 /** Shared authoring policy and document contracts consumed by validation and reference generation. */
-const VIE_POLICY="VIE面向任意主题：数据图优先graphic/chart，流程优先原生Flow。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。独立章节按图→Harness正文→下一图编排，每图聚焦一个概念；并列用于真实比较或共享交互。完整解释、公式和表格由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。出题使用learning.questions，correct必填且从0开始，作答前不泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。";
-const VIE_INTERACTION_POLICY='参数、位置或过程可变化时，优先一项能改变图形或读数的交互；静态说明可静态，勿添加无效控件。bindings只更新VIE.state，不会重跑JS；SVG优先VIE.svg({draw:({g,state})=>{...}})，或用VIE.onState更新图元；Canvas的draw自动重绘。不要读取未声明的全局state。';
-const VIE_ENTRY_POLICY='VIE是通用图文交互引擎。先按问题选正文、静态图或交互；能用一句话回答就不画图。用图时调用vie_explain，图贴着解释该关系的正文，每图聚焦一个概念。优先原生数据图与Flow；自由绘制可用SVG/Canvas或离线VIE.scene3d，无需安装依赖或搭建项目。复用引擎A式中性控件与状态，坐标、标注和读数共用数据；注明假设与数值来源。纯文字、文件任务和开发调试遵循用户意图。只使用真实工具调用，预算结束后正常正文收尾。'+VIE_INTERACTION_POLICY;
-const VIE_VISUAL_POLICY='Use actual tool calls only; never print DSML/DSEL tags or visualization source in prose. When tools are unavailable, finish with normal prose. One focused concept per graphic; write the full explanation in normal Harness prose, then call the next graphic if needed. No multi-section SVG collages. Side-by-side only for comparisons/shared interaction. Any topic; prefer vie_explain, default flow. more is optional; visualId is not an image URL.';
-const DOCUMENT_PROPERTIES=Object.freeze({caption:{type:'string',description:'Compatibility alias for top-level caption (max 140 characters). Prefer the tool-level caption; explicit tool-level value takes precedence.'},type:{type:'string',enum:['learning'],description:'Compatibility shorthand. When blocks are stage objects with html, the engine wraps them into one learning block. In canonical documents, put type on each block, not at the document root.'},title:{type:'string',description:'Short title; if omitted, inferred from the first block title.'},controls:{type:'array',items:{type:'json'}},derive:{type:'json',description:'Optional unique derived keys mapped to numeric expressions.'},layout:{type:'string',enum:['stack','grid']},blocks:{type:'array',required:true,description:'One focused graphic per call. Flow example: [{type:"visual",kind:"Flow",spec:{title:"Process",nodes:[{id:"a",label:"Start"},{id:"b",label:"End"}],edges:[{from:"a",to:"b"}]}}]. For visual blocks put title inside spec.',items:{type:'json'}}});
+const VIE_POLICY="VIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。";
+const VIE_INTERACTION_POLICY="控件须真正影响结果，能改变图形或读数。静态说明可静态。每个独立机制可单独试两值并解读。分对象提交用graphic的kind:panel。函数滑块首选原生chart，免写JS。如document.controls:[{key:\"u\",label:\"输入\",min:0,max:5,step:0.1,value:2}],derive:{v:\"u*u\"}；chart设轴范围、bindings:{u:\"u\"},series:[{label:\"输出\",expr:\"x*x\",cursor:\"u\"}]，text用{{/derived/v|fixed:2}}。自由图bindings只更新VIE.state，不重跑JS；用VIE.svg({draw:({g,state})=>{...}})或VIE.onState，Canvas的draw自动重绘。";
+const VIE_ENTRY_POLICY="通用图解：先直接回答。正文、公式、代码和精确表格留在原生 Markdown；空间关系、趋势或过程确实看图更易懂时，在对应段落旁放图，下段解释图中具体变化。辨认形态可用同尺度分图，找差值/相位可用同轴；按问题决定，不按编号套版。能改变图形或读数才加控件，控件紧贴所控制的图。静态说明可静态。图文同源，校验典型值及极值、退化与边界切换，说明未定义条件。不要播报绘图、重复标题或全文；仅用真实工具。";
+const VIE_VISUAL_POLICY="Use real tools, never print protocol or pretend completion. Native prose, formulas and tables are first-class; use a graphic when its shape, relation or change adds information. Give an adjacent interpretation. Choose overlay, separate panels or a table by the comparison, not enumeration. Prefer native controls below the visual; bind meaningful controls and readouts to the same state; omit unnecessary reset buttons. Use native prose and focused visuals by default. Reserve article for an explicitly requested standalone illustrated article or one teaching point requiring simultaneous linked views. Shared inputs alone never justify merging distinct stages into one figure. For articles put layout/title/controls/derive before blocks for streaming. No fabricated data; label assumptions. visualId is a repair handle, not an image URL.";
+const DOCUMENT_PROPERTIES=Object.freeze({caption:{type:'string',description:'Compatibility alias for top-level caption (max 140 characters). Prefer the tool-level caption; explicit tool-level value takes precedence.'},type:{type:'string',enum:['learning'],description:'Compatibility shorthand. When blocks are stage objects with html, the engine wraps them into one learning block. In canonical documents, put type on each block, not at the document root.'},title:{type:'string',description:'Short title; if omitted, inferred from the first block title.'},controls:{type:'array',items:{type:'json'}},derive:{type:'json',description:'Optional 0–8 unique derived keys mapped to numeric expressions; omit constants and redundant values.'},layout:{type:'string',enum:['stack','grid','article'],description:'article: a continuous illustrated answer alternating a meaningful visual or local visual group with its substantive explanation. Use only for an explicitly requested standalone illustrated article or one point requiring simultaneous linked views; prose-only and single figure are valid routes; do not repeat in final prose. grid: comparable parallel views; stack: ordinary figure.'},blocks:{type:'array',required:true,description:'One meaningful graphic per concept; use native prose, lists, code blocks, equations and tables when graphics add no information. In article mode interleave a visual block or local group block with {type:"text",body:"..."}; ordinary single figure may stand alone. A local group is two to four related subfigures about one point, with one explanation; do not group independent chapters. Put layout/title/controls/derive before blocks for progressive preview. Flow example: [{type:"visual",kind:"Flow",spec:{title:"Process",nodes:[{id:"a",label:"Start"},{id:"b",label:"End"}],edges:[{from:"a",to:"b"}]}}]. For visual blocks put title inside spec.',items:{type:'json'}}});
 const VIE_ASSESSMENT_HELP=' For no-hints or final grading use learning {mode:"assessment",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.';
 const DOCUMENT_CONTRACT=Object.freeze({
   fields:Object.keys(DOCUMENT_PROPERTIES),
   blocks:{
-    learning:{fields:['type','title','key','legend','note','stages','quiz','questions','baseHtml','baseMobileHtml','readouts','mode','answers'],help:'Shared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. Stages, quiz or questions required.'+VIE_ASSESSMENT_HELP},
-    graphic:{fields:['type','kind','title','items','unit'],help:'Engine-rendered bars/donut/vectors. items:[{label,value}] or vectors [{label,x,y}], optional tone. No HTML/CSS/JS required.'},
-    chart:{fields:['type','title','x','y','series','regions','controls','inputs','bindings','note'],help:'Formula or data curves, region fills; bindings map variable names to shared control/derived keys.'},
+    learning:{fields:['type','title','key','legend','note','stages','quiz','questions','numeric','baseHtml','baseMobileHtml','readouts','mode','answers'],help:'Shared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. For an independent numeric fill-in exercise use numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}; 1-6 fields, finite numeric answers, absolute tolerance defaults to 0. Do not mix numeric with quiz/questions/stages or with mode:"assessment". One final numeric block may follow the completed article visual/text pairs. Show feedback only after submission. Stages, quiz, questions or numeric required.'+VIE_ASSESSMENT_HELP},
+    group:{fields:['type','layout','title','blocks'],help:'Article-only local group representing one teaching point: {type:"group",layout:"grid"|"stack",title?,blocks:[2-4 visual blocks]}. Children may be figure/chart/graphic/experiment/visual; no nested groups, text or learning. A group is followed by one article text block explaining the shared relationship, not one paragraph per child. Grid only for aligned comparisons or synchronized views, wraps on narrow screens; stack if vertical fits better. Each child consumes one visual unit; total article max four visual units.' },
+    graphic:{fields:['type','kind','title','items','unit','subtitle','note','metrics','controls','commit'],help:'For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.'},
+    chart:{fields:['type','title','x','y','series','regions','controls','inputs','bindings','note'],help:'Formula/data line curves, region fills. Per chart: 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs. Combine same-style scatter points; for larger linked geometry use a bounded figure or separate focused charts. Series mark can be line (default), step, stem or scatter. Step/stem/scatter require discrete points, not expr. keyPoints/breaks are only allowed with expr; never add keyPoints or breaks to points series, including samples with a known peak. For line, stem or scatter either coordinate can be a declared local bound key, e.g. points:[["position","height"]]. Step x must be fixed and nondecreasing, y can be bound. Stem baseline defaults to 0, lies inside y range; single point is valid for stem/scatter. Use stem for discrete spectral lines or isolated impulses, scatter for samples, step for piecewise constant data; do not falsely connect distinct observations. Chart-level bindings map variable names to shared control/derived keys; do not repeat them inside series. Use PI or pi for the constant 3.14159 (explicitly bound lowercase pi keeps its variable value). For a moving point on a formula curve, set series[{label,expr,cursor}] with cursor equal to a local control or binding key for its x coordinate. To vary the curve, reference the bound parameter in expr. X axis supports optional scale:"log" with positive increasing min/max, positive raw coordinates, and real x values (not exponents); y stays linear. KeyPoints, breaks and cursor use actual x units. Formula variable: x regardless of axis label; powers: ** (not ^). Use stable sigmoid(z)=1/(1+exp(-z)) or tanh(z) for saturation; both take one argument. Legacy bounded decreasing logistic 1/(1+exp(clamp(z,-27,27))) approximates sigmoid(-z); use sigmoid(-z) instead.'},
+    scienceMap:{fields:['type','spec'],help:'Data-only two-coordinate map with axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}}, regions:[{id,name,fill:"#RRGGBB",polygon:[[x,y],...],description?,label?:[x,y,text],phase?,mix?:[leftName,rightName]}], lines?:[{name,points:[[x,y],...]}], landmarks?:[[label,x,y,dx?,dy?]], boundaries?:[{name,x0,x1,y,note?}], presets?:[[label,x,y]], initial:[x,y], colors?,legend?,lookup?. Region phase indicates a declared single phase; mix explicitly means linear interpolation on a unique horizontal section, with left/right order. Without that physical meaning, omit mix. Boundary, overlap, unknown and missing data cannot yield inferred proportions. Use only for actual polygon/coordinate data with clear units/model/schematic limits, not arbitrary geometry or external data. lookup:{title,note?,points?:[{at,name,segments:[[name,fraction]],note?}],ranges?:[{min,max,name,segments:[[name,startFraction,endFraction?]],note?}]}; x ranges never overlap, fractions total one, exact point overrides and missing data remains unknown. No code.'},
     visual:{fields:['type','kind','spec'],help:'Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.'},
-    figure:{fields:['type','title','html','css','js','state','height','bindings'],help:'Reactive SVG: VIE.svg({root:"#plot",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:"#lesson",key:"lesson",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Put each chapter graphic in its own call, separated by native prose. bindings map state keys to shared controls/derived keys.'},
+    figure:{fields:['type','title','html','css','js','state','height','bindings'],help:'Reactive SVG: VIE.svg({root:"#plot",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,height?,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:"#lesson",key:"lesson",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Use one block per concept in article layout, or separate native flow calls with prose in between. bindings map state keys to shared controls/derived keys.'},
     experiment:{fields:['type','template','parameters','title'],help:'Optional existing experiment shortcut, never a topic restriction.'},
-    text:{fields:['type','title','body'],help:'Legacy compatibility only; new explanations belong in Harness prose.'}
+    text:{fields:['type','title','body'],help:'An opening definition is optional. Follow each visual with one or more text blocks. New subheadings and lists can use separate text. Use a string body with blank lines between paragraphs and an optional string title (max 100 UTF-16 units). Long bodies split automatically. Supports bold, inline code, headings, simple lists, safe short TeX and simple GFM tables; no HTML, links, images, fences, or arbitrary macros. Unsupported text remains inert; use ordinary native prose for detailed derivations. For mutable values, use {{/shared/duty|integer}}% and {{/derived/average|fixed:2}} V from the same controls/derive keys. Avoid repeating the article in the final reply.'}
   }
 });
 const CONTROL_TYPES=Object.freeze({slider:'Slider',number:'NumberInput',select:'SegmentedControl',toggle:'Toggle'});
+/** Select options are finite explicit choices; infer only omitted numeric lattice fields. */
+function deriveNumericSelectBounds(control,options,defaultValue,name='select'){
+  const numeric=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9;
+  if(!Array.isArray(options)||options.length<2||options.length>8||!options.every(o=>numeric(o?.value)))throw Error('Invalid select numeric options: '+name);
+  const values=options.map(o=>o.value);
+  if(new Set(values).size!==values.length||!numeric(defaultValue)||!values.includes(defaultValue))throw Error('Select needs unique numeric values and a matching default: '+name);
+  for(const field of ['min','max','step'])if(Object.hasOwn(control,field)&&!numeric(control[field]))throw Error('Select '+name+' has invalid explicit '+field);
+  const min=Object.hasOwn(control,'min')?control.min:Math.min(...values),max=Object.hasOwn(control,'max')?control.max:Math.max(...values);
+  if(!(min<max)||values.some(v=>v<min||v>max))throw Error('Select '+name+' options lie outside explicit bounds or min is not less than max');
+  let step=control.step;
+  if(!Object.hasOwn(control,'step')){
+    // Decimal GCD avoids binary rounding and handles sparse or negative choices.
+    const parts=[min,...values].map(v=>{const m=/^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(String(v)),fraction=m[3]??'';return {n:BigInt(m[1]+m[2]+fraction),exp:Number(m[4]??0)-fraction.length};});
+    const exponent=Math.min(...parts.map(p=>p.exp)),ints=parts.map(p=>p.n*10n**BigInt(p.exp-exponent)),origin=ints[0];
+    const abs=n=>n<0n?-n:n,gcd=(a,b)=>{a=abs(a);b=abs(b);while(b){const r=a%b;a=b;b=r;}return a;};
+    const spacing=ints.slice(1).reduce((g,v)=>gcd(g,v-origin),0n);
+    step=Number(String(spacing)+'e'+exponent);
+    if(step>1e9)step/=2; // preserve the same lattice within the existing numeric limit
+  }
+  if(!numeric(step)||!(step>0&&step<=max-min)||(max-min)/step>1e7)throw Error('Select '+name+' needs a positive aligned step with at most 10,000,000 subdivisions');
+  for(const v of values)assertSliderValue({min,max,step},v,'Select '+name+' option');
+  return {min,max,step};
+}
 function validateControlSpec(c){
   if(!c||typeof c!=='object'||Array.isArray(c)||Object.getPrototypeOf(c)!==Object.prototype)throw Error('Control requires an object');
   for(const key of Object.keys(c))if(!['key','label','min','max','step','value','bind','kind','options','unit'].includes(key))throw Error('Unknown control field: '+key);
   if(!/^[A-Za-z][A-Za-z0-9_]{0,19}$/.test(c.key)||['x','constructor','prototype','__proto__'].includes(c.key))throw Error('Invalid control key');
   if(typeof c.label!=='string'||c.label.length>100)throw Error('Invalid control label');
   const kind=c.kind??'slider';if(!Object.hasOwn(CONTROL_TYPES,kind))throw Error('Unknown control kind');
-  const min=c.min??(kind==='toggle'?0:undefined),max=c.max??(kind==='toggle'?1:undefined),step=c.step??(kind==='toggle'?1:(max-min)/100);
-  if(![min,max,step,c.value].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9)||max<=min||step<=0||step>max-min)throw Error('Invalid control bounds: '+c.key+' requires numeric min < max, 0 < step <= max-min and numeric value; select also needs these bounds and options [{label,value:number}]');
+  let options;
+  if(kind==='select'){
+    if(!Array.isArray(c.options)||c.options.length<2||c.options.length>8)throw Error('Select needs 2–8 options: '+c.key);
+    options=c.options.map(o=>{if(!o||Object.getPrototypeOf(o)!==Object.prototype||Object.keys(o).some(k=>!['label','value'].includes(k))||typeof o.label!=='string'||!o.label.trim()||o.label.length>40)throw Error('Invalid select option: '+c.key);return {label:o.label,value:o.value};});
+  }else if(c.options!==undefined)throw Error('Options only apply to select');
+  const bounds=kind==='select'?deriveNumericSelectBounds(c,options,c.value,c.key):{min:c.min??(kind==='toggle'?0:undefined),max:c.max??(kind==='toggle'?1:undefined),step:c.step??(kind==='toggle'?1:((c.max??undefined)-(c.min??undefined))/100)};
+  const {min,max,step}=bounds;
+  if(![min,max,step,c.value].every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e9)||max<=min||step<=0||step>max-min)throw Error('Invalid control bounds: '+c.key+' requires numeric min < max, 0 < step <= max-min and numeric value');
   assertSliderValue({min,max,step},c.value,'Control value');
   const out={key:c.key,label:c.label,min,max,step,value:c.value,...(c.kind===undefined?{}:{kind})};
   if(c.unit!==undefined){if(typeof c.unit!=='string'||c.unit.length>16)throw Error('Invalid control unit');out.unit=c.unit;}
   if(kind==='toggle'&&(min!==0||max!==1||step!==1))throw Error('Toggle must use numeric 0/1');
-  if(kind==='select'){
-    if(!Array.isArray(c.options)||c.options.length<2||c.options.length>8)throw Error('Select needs 2–8 options');
-    out.options=c.options.map(option=>{if(!option||Object.keys(option).some(k=>!['label','value'].includes(k))||typeof option.label!=='string'||!option.label||option.label.length>40)throw Error('Invalid select option');assertSliderValue({min,max,step},option.value,'Option value');return {label:option.label,value:option.value};});
-    if(new Set(out.options.map(o=>o.value)).size!==out.options.length||!out.options.some(o=>o.value===c.value))throw Error('Select needs unique values and a matching default');
-  }else if(c.options!==undefined)throw Error('Options only apply to select');
+  if(kind==='select')out.options=options;
   if(c.bind!==undefined){if(typeof c.bind!=='string'||!/^\/shared\/[A-Za-z][A-Za-z0-9_]{0,19}$/.test(c.bind))throw Error('Invalid shared control binding');out.bind=c.bind;}
   return out;
 }
 function documentReference(){
   return '# VIE component reference (generated)\n\n'+VIE_STUDY_POLICY+'\n\n'+VIE_POLICY+'\n\nDocument fields: '+DOCUMENT_CONTRACT.fields.join(', ')+'\n\n'+Object.entries(DOCUMENT_CONTRACT.blocks).map(([type,c])=>'## '+type+'\n\nFields: '+c.fields.join(', ')+'\n\n'+c.help+'\n').join('\n')+'\n## Controls\n\n'+Object.entries(CONTROL_TYPES).map(([kind,type])=>'- '+kind+' → '+type).join('\n')+'\n\nControls are numeric. Sliders include a numeric entry; optional unit is bounded to 16 characters. Parameters sit below graphics in a compact responsive panel. toggle uses 0/1; select uses options [{label,value}]. derive maps unique keys to bounded numeric expressions. layout is stack (default) or grid.\n';
 }
-
 
 /** Stable scene identity for small, session-scoped runtime acknowledgements. */
 function vieSourceIdentity(source){let hash=2166136261;for(let i=0;i<source.length;i++)hash=Math.imul(hash^source.charCodeAt(i),16777619);return source.length.toString(36)+'-'+(hash>>>0).toString(36);}
@@ -55,8 +118,8 @@ function vieResultRevision(meta) {
   return Number.isSafeInteger(meta?.revision) && meta.revision > 0 ? meta.revision : 1;
 }
 
-const VIE_ENGINE_VERSION='0.33.2';
-const VIE_BUILD_ID='98f789fcb93f5365';
+const VIE_ENGINE_VERSION='0.35.0';
+const VIE_BUILD_ID='b3f48d1398e8ae52';
 
 /** Only bounded data crosses the frame/report boundary. Never accept instructions. */
 function cleanFigureWarnings(value){
@@ -262,24 +325,281 @@ function experimentContext(spec,saved){
   return {template:spec.template,parameters,state,derived};
 }
 
+/* Data-only coordinate-map contract and pure geometry; no renderer, host, code, or network.
+ * Proposed independent scienceMap document block. Input is untrusted JSON. */
+const SCIENCE_MAP_LIMITS=Object.freeze({regions:32,vertices:128,points:2048,lines:24,landmarks:32,boundaries:16,presets:12,labels:48,lookupRows:32,segments:8,sliderSteps:1000000});
+const SCIENCE_MAP_EPS=1e-10;
+function validateScienceMapSpec(input){
+ const L=SCIENCE_MAP_LIMITS,E=SCIENCE_MAP_EPS;
+ const fail=m=>{throw Error('ScienceMap: '+m);};
+ const object=(o,keys,where)=>{if(!o||typeof o!=='object'||Array.isArray(o)||![Object.prototype,null].includes(Object.getPrototypeOf(o)))fail('invalid '+where);for(const k of Object.keys(o))if(!keys.includes(k))fail('unknown '+where+'.'+k);return o;};
+ const bounded=(n,where)=>{if(typeof n!=='number'||!Number.isFinite(n)||Math.abs(n)>1e9)fail('nonfinite or excessive '+where);return n;};
+ const integer=(n,min,max,where)=>{if(!Number.isSafeInteger(n)||n<min||n>max)fail('invalid integer '+where);return n;};
+ const text=(s,max,where)=>{if(typeof s!=='string'||s.length>max||/[\u0000-\u001f\u007f]/.test(s))fail('invalid text '+where);return s;};
+ const label=(s,where)=>{if(!text(s,100,where).trim())fail('empty '+where);return s;};
+ const color=(s,where)=>{if(typeof s!=='string'||!/^#[0-9a-fA-F]{6}$/.test(s))fail('invalid color '+where);return s.toLowerCase();};
+ const list=(a,min,max,where)=>{if(!Array.isArray(a)||a.length<min||a.length>max)fail('invalid count '+where);return a;};
+ const axis=(a,k)=>{object(a,['label','unit','min','max','step','decimals','ticks'],'axis '+k);const min=bounded(a.min,'axis min'),max=bounded(a.max,'axis max'),step=bounded(a.step,'axis step'),span=max-min;
+   if(!(span>1e-9&&step>0&&step<=span&&span/step<=L.sliderSteps&&min+step!==min&&max-step!==max))fail('invalid or excessive axis lattice');
+   const out={label:label(a.label,'axis label'),unit:text(a.unit??'',16,'axis unit'),min,max,step,decimals:integer(a.decimals??2,0,8,'axis decimals')};
+   if(a.ticks!==undefined){out.ticks=list(a.ticks,2,12,'axis ticks').map(n=>bounded(n,'tick'));if(out.ticks.some((n,i)=>n<min||n>max||(i>0&&n<=out.ticks[i-1])))fail('unordered/out-of-bounds ticks');}
+   return out;
+ };
+ object(input,['title','subtitle','axes','regions','lines','landmarks','boundaries','invariants','presets','initial','colors','lookup','legend'],'root');
+ object(input.axes,['x','y'],'axes');
+ const axes={x:axis(input.axes.x,'x'),y:axis(input.axes.y,'y')};
+ function coordinate(n,a,where){bounded(n,where);if(n<a.min||n>a.max)fail('out-of-bounds '+where);return n;}
+ const coordX=(n)=>coordinate(n,axes.x,'x'),coordY=n=>coordinate(n,axes.y,'y');
+ const point=p=>{list(p,2,2,'point');return [coordX(p[0]),coordY(p[1])];};
+ let allocated=0;const points=(p,min,where)=>{list(p,min,L.vertices,where);allocated+=p.length;if(allocated>L.points)fail('global geometry point budget exceeded');return p.map(point);};
+ const ids=new Set();
+ const regions=list(input.regions,1,L.regions,'regions').map((r,i)=>{
+   object(r,['id','name','description','fill','phase','mix','polygon','label'],'region');
+   if(typeof r.id!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,47}$/.test(r.id)||ids.has(r.id)||['constructor','prototype'].includes(r.id))fail('invalid/duplicate region id');
+   ids.add(r.id);const polygon=points(r.polygon,3,'polygon');scienceMapAssertPolygon(scienceMapNormalizePolygon(polygon,axes),fail);
+   const v={id:r.id,name:label(r.name,'region name'),fill:color(r.fill,'region fill'),polygon};
+   if(r.description!==undefined)v.description=text(r.description,300,'region description');
+   if(r.phase!==undefined&&r.mix!==undefined)fail('phase and mix are exclusive');
+   if(r.phase!==undefined)v.phase=label(r.phase,'phase');
+   if(r.mix!==undefined){v.mix=list(r.mix,2,2,'mix').map(x=>label(x,'mix component'));if(v.mix[0]===v.mix[1])fail('duplicate mix component');}
+   if(r.label!==undefined){list(r.label,3,3,'region label');v.label=[coordX(r.label[0]),coordY(r.label[1]),label(r.label[2],'region label')];}
+   return v;
+ });
+ const lines=list(input.lines??[],0,L.lines,'lines').map(l=>{object(l,['name','points'],'line');return {name:label(l.name,'line name'),points:points(l.points,2,'line points')};});
+ const landmarks=list(input.landmarks??[],0,L.landmarks,'landmarks').map(p=>{list(p,3,5,'landmark');const out=[label(p[0],'landmark'),coordX(p[1]),coordY(p[2])];if(p.length>=4)out.push(integer(p[3],-32,32,'landmark x offset'));if(p.length===5)out.push(integer(p[4],-32,32,'landmark y offset'));return out;});
+ if(input.boundaries!==undefined&&input.invariants!==undefined)fail('use boundaries or legacy invariants, not both');
+ const boundaries=list(input.boundaries??input.invariants??[],0,L.boundaries,'boundaries').map(r=>{object(r,['name','x0','x1','y','note'],'boundary');const v={name:label(r.name,'boundary name'),x0:coordX(r.x0),x1:coordX(r.x1),y:coordY(r.y),note:text(r.note??'',300,'boundary note')};if(!(v.x1>v.x0))fail('empty boundary');return v;});
+ const presetNames=new Set(),presets=list(input.presets??[],0,L.presets,'presets').map(p=>{list(p,3,3,'preset');const n=label(p[0],'preset');if(presetNames.has(n))fail('duplicate preset');presetNames.add(n);return [n,coordX(p[1]),coordY(p[2])];});
+ const initial=point(input.initial??[axes.x.min,axes.y.min]);
+ const colors={};if(input.colors!==undefined){if(!input.colors||typeof input.colors!=='object'||Array.isArray(input.colors)||![Object.prototype,null].includes(Object.getPrototypeOf(input.colors)))fail('invalid colors');
+ const entries=Object.entries(input.colors);list(entries,0,L.labels,'colors');for(const [k,v]of entries){label(k,'palette label');if(['constructor','prototype','__proto__'].includes(k))fail('unsafe palette key');colors[k]=color(v,'palette color');}}
+ const legend=list(input.legend??[],0,L.labels,'legend').map(p=>{list(p,2,2,'legend item');return [label(p[0],'legend label'),color(p[1],'legend color')];});
+ let lookup;
+ if(input.lookup!==undefined){
+   const l=object(input.lookup,['title','note','points','ranges'],'lookup');
+   const fraction=n=>{if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>1)fail('invalid fraction');return n;};
+   function components(s,range){const names=new Set(),segments=list(s,1,L.segments,'segments').map(x=>{list(x,2,range?3:2,'segment');const n=label(x[0],'segment');if(names.has(n))fail('duplicate component');names.add(n);return [n,fraction(x[1]),...(x.length===3?[fraction(x[2])]:[])];});
+    for(const endpoint of [1,2])if(Math.abs(segments.reduce((sum,x)=>sum+(x[endpoint]??x[1]),0)-1)>1e-8)fail('component fractions must sum to one');
+    return segments;
+   }
+   const exact=list(l.points??[],0,L.lookupRows,'lookup points').map(r=>{object(r,['at','name','segments','note'],'lookup point');return {at:coordX(r.at),name:label(r.name,'lookup name'),segments:components(r.segments,false),note:text(r.note??'',300,'lookup note')};}).sort((a,b)=>a.at-b.at);
+   const ranges=list(l.ranges??[],0,L.lookupRows,'lookup ranges').map(r=>{object(r,['min','max','name','segments','note'],'lookup range');const min=coordX(r.min),max=coordX(r.max);if(!(max>min&&(max-min)/(axes.x.max-axes.x.min)>E))fail('degenerate lookup range');return {min,max,name:label(r.name,'lookup name'),segments:components(r.segments,true),note:text(r.note??'',300,'lookup note')};}).sort((a,b)=>a.min-b.min);
+   if(!exact.length&&!ranges.length)fail('empty lookup');
+   const near=(a,b)=>Math.abs(a-b)/(axes.x.max-axes.x.min)<=E;
+   if(exact.some((r,i)=>i>0&&near(r.at,exact[i-1].at)))fail('duplicate lookup point');
+   if(ranges.some((r,i)=>i>0&&r.min<ranges[i-1].max))fail('overlapping lookup ranges');
+   lookup={title:label(l.title,'lookup title'),note:text(l.note??'',300,'lookup note'),points:exact,ranges};
+ }
+ const clean={title:label(input.title,'title'),subtitle:text(input.subtitle??'',300,'subtitle'),axes,regions,lines,landmarks,boundaries,presets,initial,colors,legend,...(lookup?{lookup}:{})};
+ // Reserve headroom for JSONL envelope, other node fields and UTF-8 expansion.
+ if(new TextEncoder().encode(JSON.stringify(clean)).length>49152)fail('map exceeds 48 KiB payload budget');
+ return clean;
+}
+function scienceMapNormalize(x,y,axes){return [(x-axes.x.min)/(axes.x.max-axes.x.min),(y-axes.y.min)/(axes.y.max-axes.y.min)];}
+function scienceMapNormalizePolygon(poly,axes){return poly.map(([x,y])=>scienceMapNormalize(x,y,axes));}
+function scienceMapCross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+function scienceMapOnSegment(a,b,p){const e=SCIENCE_MAP_EPS,len=Math.hypot(b[0]-a[0],b[1]-a[1]);return len>e&&Math.abs(scienceMapCross(a,b,p))<=e*len&&p[0]>=Math.min(a[0],b[0])-e&&p[0]<=Math.max(a[0],b[0])+e&&p[1]>=Math.min(a[1],b[1])-e&&p[1]<=Math.max(a[1],b[1])+e;}
+function scienceMapIntersect(a,b,c,d){
+ const s=(x,y,z)=>{const v=scienceMapCross(x,y,z),t=SCIENCE_MAP_EPS*Math.hypot(y[0]-x[0],y[1]-x[1]);return v>t?1:v< -t?-1:0;};
+ const oa=s(a,b,c),ob=s(a,b,d),oc=s(c,d,a),od=s(c,d,b);
+ return oa*ob<0&&oc*od<0||oa===0&&scienceMapOnSegment(a,b,c)||ob===0&&scienceMapOnSegment(a,b,d)||oc===0&&scienceMapOnSegment(c,d,a)||od===0&&scienceMapOnSegment(c,d,b);
+}
+function scienceMapAssertPolygon(poly,fail){
+ const e=SCIENCE_MAP_EPS,n=poly.length;let area=0;
+ for(let i=0;i<n;i++){const a=poly[i],b=poly[(i+1)%n],c=poly[(i+2)%n];
+  if(Math.hypot(b[0]-a[0],b[1]-a[1])<=e)fail('repeated or unresolved polygon vertex');
+  if(scienceMapOnSegment(a,b,c)||scienceMapOnSegment(b,c,a))fail('backtracking polygon edge');
+  area+=a[0]*b[1]-a[1]*b[0];
+  for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;if(scienceMapIntersect(a,b,poly[j],poly[(j+1)%n]))fail('self-intersecting polygon');}
+ }
+ if(Math.abs(area)<=e*2)fail('degenerate polygon area');
+}
+function scienceMapContains(poly,p){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+ const a=poly[j],b=poly[i];if(scienceMapOnSegment(a,b,p))return 'boundary';
+ if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }return inside?'inside':'outside';}
+function scienceMapOuterEdge(poly,p){
+ const e=SCIENCE_MAP_EPS;return poly.some((a,i)=>{const b=poly[(i+1)%poly.length];return scienceMapOnSegment(a,b,p)&&[0,1].some(k=>[0,1].some(v=>Math.abs(a[k]-v)<=e&&Math.abs(b[k]-v)<=e&&Math.abs(p[k]-v)<=e));});
+}
+function scienceMapHorizontalSection(poly,y){
+ const e=SCIENCE_MAP_EPS,hits=[],horizontal=[];
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[j],b=poly[i];
+  if(Math.abs(a[1]-b[1])<=e&&Math.abs(y-a[1])<=e){horizontal.push([Math.min(a[0],b[0]),Math.max(a[0],b[0])]);continue;}
+  if((a[1]<=y&&y<b[1])||(b[1]<=y&&y<a[1]))hits.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]));
+ }
+ if(horizontal.length){
+  // At a declared chart-domain y edge, use its literal intervals; internal
+  // horizontal edges are not automatically turned into tie-lines.
+  if(Math.abs(y)>e&&Math.abs(y-1)>e)return null;
+  horizontal.sort((a,b)=>a[0]-b[0]);const merged=[];
+  for(const q of horizontal){const last=merged.at(-1);if(last&&q[0]<=last[1]+e)last[1]=Math.max(last[1],q[1]);else merged.push(q);}
+  return merged;
+ }
+ hits.sort((a,b)=>a-b);if(hits.length%2)return null;
+ const out=[];for(let i=0;i<hits.length;i+=2)if(hits[i+1]-hits[i]>e)out.push([hits[i],hits[i+1]]);return out;
+}
+function scienceMapProbe(spec,x,y){
+ const E=SCIENCE_MAP_EPS,{axes}=spec,insideBounds=Number.isFinite(x)&&Number.isFinite(y)&&x>=axes.x.min&&x<=axes.x.max&&y>=axes.y.min&&y<=axes.y.max;
+ if(!insideBounds)return {kind:'unknown',reason:'outside-domain'};
+ const p=scienceMapNormalize(x,y,axes),near=(a,b,k)=>Math.abs(a-b)/(axes[k].max-axes[k].min)<=E;
+ const declared=spec.boundaries.filter(b=>near(y,b.y,'y')&&(x>=b.x0||near(x,b.x0,'x'))&&(x<=b.x1||near(x,b.x1,'x')));
+ if(declared.length)return {kind:'boundary',names:declared.map(b=>b.name),notes:declared.map(b=>b.note),reason:'declared-boundary'};
+ const hits=spec.regions.map(r=>{const poly=scienceMapNormalizePolygon(r.polygon,axes);return {r,poly,kind:scienceMapContains(poly,p)};}).filter(h=>h.kind!=='outside');
+ if(!hits.length)return {kind:'unknown',reason:'no-declared-region'};
+ if(hits.length!==1){const reason=hits.filter(h=>h.kind==='inside').length>1?'overlapping-interiors':'multiple-region-membership';return {kind:'boundary',names:hits.map(h=>h.r.name),reason};}
+ const {r,poly,kind}=hits[0],outer=kind==='boundary'&&scienceMapOuterEdge(poly,p);if(kind==='boundary'&&!outer)return {kind:'boundary',names:[r.name],reason:'polygon-edge'};
+ const res={kind:'region',id:r.id,name:r.name,note:r.description??''};
+ if(r.phase){res.mix=[{name:r.phase,frac:1}];return res;}
+ const intervals=scienceMapHorizontalSection(poly,p[1]),possible=intervals?.filter(([l,h])=>outer?p[0]>=l-E&&p[0]<=h+E:p[0]>l+E&&p[0]<h-E)??[];
+ if(possible.length!==1)return {...res,reason:'no-unique-section'};
+ const [lo,hi]=possible[0],span=axes.x.max-axes.x.min;
+ res.section=[axes.x.min+lo*span,axes.x.min+hi*span];
+ if(!r.mix)return res;
+ if(!(hi-lo>E))return {...res,reason:'degenerate-section'};
+ const f=(hi-p[0])/(hi-lo);if(f< -E||f>1+E||!Number.isFinite(f))return {...res,reason:'outside-section'};
+ const clamped=Math.max(0,Math.min(1,f));res.mix=[{name:r.mix[0],frac:clamped},{name:r.mix[1],frac:1-clamped}];return res;
+}
+function validateScienceMapState(spec,state){
+ if(state==null)return {x:spec.initial[0],y:spec.initial[1]};
+ if(!state||typeof state!=='object'||Array.isArray(state)||Object.keys(state).length!==2||!Object.hasOwn(state,'x')||!Object.hasOwn(state,'y'))throw Error('ScienceMap: invalid probe state');
+ const {x,y}=state,{axes}=spec;if(!Number.isFinite(x)||!Number.isFinite(y)||x<axes.x.min||x>axes.x.max||y<axes.y.min||y>axes.y.max)throw Error('ScienceMap: probe state outside axes');return {x,y};
+}
+function scienceMapLookup(spec,x){
+ const l=spec.lookup,a=spec.axes.x;if(!l||!Number.isFinite(x)||x<a.min||x>a.max)return null;
+ const points=l.points.filter(p=>Math.abs(p.at-x)/(a.max-a.min)<=SCIENCE_MAP_EPS);if(points.length>1)return null;
+ const exact=points[0],ranges=exact?[]:l.ranges.filter(r=>x>=r.min&&x<r.max);if(!exact&&ranges.length!==1)return null;
+ const row=exact??ranges[0],t=exact?0:(x-row.min)/(row.max-row.min);
+ return {name:row.name,note:row.note||l.note,mix:row.segments.map(s=>({name:s[0],frac:s.length===2?s[1]:s[1]+(s[2]-s[1])*t}))};
+}
+
+/** Real-coordinate positive logarithmic x transform, shared across renderers. */
+function chartAxisFraction(axis,value){
+  if(axis.scale!=='log')return (value-axis.min)/(axis.max-axis.min);
+  if(!(value>0)||!Number.isFinite(value))return NaN;
+  return (Math.log10(value)-Math.log10(axis.min))/(Math.log10(axis.max)-Math.log10(axis.min));
+}
+function chartAxisBetween(axis,min,max,fraction){
+  if(fraction===0)return min;if(fraction===1)return max;
+  if(axis.scale!=='log')return min+(max-min)*fraction;
+  // Subnormal values round to a sparse positive lattice; clamp rounding, never emit zero.
+  return Math.min(max,Math.max(min,10**(Math.log10(min)+(Math.log10(max)-Math.log10(min))*fraction)));
+}
+function chartLogTicks(axis,count){
+  const low=Math.log10(axis.min),high=Math.log10(axis.max),first=Math.ceil(low-1e-12),last=Math.floor(high+1e-12);
+  const n=Math.max(2,Math.min(9,Math.floor(count)||4));
+  const stride=Math.max(1,Math.ceil((last-first)/Math.max(1,n-1))),ticks=[];
+  const add=(list,t)=>{if(t>0&&Number.isFinite(t)&&t>=axis.min&&t<=axis.max&&(!list.length||t>list.at(-1)))list.push(t);};
+  for(let k=first;k<=last&&ticks.length<n;k+=stride)add(ticks,10**k);
+  if(ticks.length>=2)return ticks;
+  // Fractional powers may round to the same subnormal float; keep only strictly
+  // increasing representable coordinates. The validated two bounds always exist.
+  const fallback=[];
+  for(let i=0;i<n;i++)add(fallback,chartAxisBetween(axis,axis.min,axis.max,i/(n-1)));
+  return fallback.length>=2?fallback:[axis.min,axis.max];
+}
+function chartLogTickLabel(value,ticks){
+  const nearest=Math.min(...ticks.filter(t=>t!==value).map(t=>Math.abs(t-value)/value));
+  const digits=Math.max(3,Math.min(15,Math.ceil(-Math.log10(nearest))+2));
+  return String(Number(value.toPrecision(Number.isFinite(digits)?digits:3)));
+}
 /** General data/formula plot, independent of subject or experiment catalogs. */
+/** Canonicalize only an explicitly labeled, unambiguous horizontal-axis symbol. */
+function normalizeChartIndependentVariable(expr,label,names){
+  const bare=/^([A-Za-z])$/.exec(label.trim());
+  const labeled=/^(.+?)\s+([A-Za-z])\s*(?:\([^()]{1,24}\)|（[^（）]{1,24}）|\[[^\[\]]{1,24}\])$/.exec(label.trim());
+  // Unit suffixes disambiguate labels; ordinary prose and multiple axis names do not.
+  const alias=bare?.[1]??(labeled&&!/(?:^|[^A-Za-z_0-9])[A-Za-z](?=$|[^A-Za-z_0-9])/.test(labeled[1])?labeled[2]:null);
+  if(!alias||alias==='x'||names.has(alias)||Object.hasOwn(MATH_FNS,alias)||isMathConstant(alias)||alias==='if')return expr;
+  // Keep scientific-notation numbers whole so e/E are not confused with identifiers.
+  const tokens=/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*/g;
+  const refs=[...expr.matchAll(tokens)].filter(m=>/^[A-Za-z_]/.test(m[0]));
+  if(!refs.some(m=>m[0]===alias))return expr;
+  if(refs.some(m=>m[0]==='x'))throw Error('Ambiguous chart horizontal variable: use x OR the explicit axis symbol '+alias+', not both');
+  for(const m of refs){
+    const name=m[0],isCall=/^\s*\(/.test(expr.slice(m.index+name.length));
+    if(name===alias){if(isCall)throw Error('Unknown function: '+alias);continue;}
+    if(isCall?(name==='if'||Object.hasOwn(MATH_FNS,name)):(names.has(name)||isMathConstant(name,names.has(name))))continue;
+    throw Error('Unbound variable: '+name);
+  }
+  return expr.replace(tokens,token=>token===alias?'x':token);
+}
 function validateChartSpec(input){
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
   const text=(x,max=100)=>{if(typeof x!=='string'||x.length>max)throw Error('Chart requires bounded text');return x;};
   const num=x=>{if(typeof x!=='number'||!Number.isFinite(x)||Math.abs(x)>1e9)throw Error('Chart requires finite bounded numbers');return x;};
-  const keys=(x,allowed)=>{if(!object(x)||Object.keys(x).some(k=>!allowed.includes(k)))throw Error('Unknown chart field');};
-  const points=(p,min)=>{if(!Array.isArray(p)||p.length<min||p.length>256)throw Error('Chart points need '+min+'–256 pairs');return p.map(v=>{if(!Array.isArray(v)||v.length!==2)throw Error('Chart point requires [x,y]');return v.map(num);});};
+  const keys=(x,allowed,where='chart')=>{if(!object(x))throw Error('Invalid '+where+' object');const unknown=Object.keys(x).find(k=>!allowed.includes(k));if(unknown!==undefined)throw Error('Unknown '+where+' field: '+unknown);};
+  const points=(p,min,mark)=>{
+    if(!Array.isArray(p)||p.length<min||p.length>256)throw Error('Chart points need '+min+'–256 pairs');
+    return p.map((v,i)=>{
+      if(!Array.isArray(v)||v.length!==2)throw Error('Chart point requires [x,y]');
+      return v.map((coordinate,j)=>{
+        if(typeof coordinate!=='string'||!['line','stem','scatter','step'].includes(mark)){const n=num(coordinate);if(j===0&&x.scale==='log'&&n<=0)throw Error('Log x requires positive coordinates');return n;}
+        if(j===0&&mark==='step')throw Error('Chart step x coordinates must be fixed numbers');
+        if(!names.has(coordinate))throw Error('Chart points['+i+']['+j+'] requires a number or declared local binding');
+        if(j===0&&x.scale==='log'&&!(variables[coordinate]>0))throw Error('Log x requires a positive initial bound coordinate');
+        return coordinate;
+      });
+    });
+  };
   const tone=x=>{if(x!==undefined&&!['primary','secondary','accent','muted','warning'].includes(x))throw Error('Invalid chart tone');return x??'primary';};
   keys(input,['title','x','y','series','regions','controls','inputs','note']);
-  function axis(a,defaultMin,defaultMax){a=a??{};keys(a,['min','max','label']);const out={min:num(a.min??defaultMin),max:num(a.max??defaultMax),label:text(a.label??'')};if(out.max<=out.min||out.max-out.min<1e-9)throw Error('Chart axis must have increasing bounds');return out;}
-  const x=axis(input.x,0,10),y=axis(input.y,0,10);
+  function axis(a,defaultMin,defaultMax,allowScale=false){
+    a=a??{};keys(a,allowScale?['min','max','label','scale']:['min','max','label']);
+    const out={min:num(a.min??defaultMin),max:num(a.max??defaultMax),label:text(a.label??'')};
+    if(a.scale!==undefined){if(!['linear','log'].includes(a.scale))throw Error('Chart x scale must be linear or log');out.scale=a.scale;}
+    if(out.scale==='log'){
+      if(!(out.min>0&&out.max>out.min&&Math.log10(out.max)-Math.log10(out.min)>1e-9))throw Error('Log x requires positive increasing bounds');
+    }else if(out.max<=out.min||out.max-out.min<1e-9)throw Error('Chart axis must have increasing bounds');
+    return out;
+  }
+  const x=axis(input.x,0,10,true),y=axis(input.y,0,10);
   const controls=(input.controls??[]);if(!Array.isArray(controls)||controls.length>4)throw Error('Chart supports up to four controls');
   const names=new Set();const cleanControls=controls.map(c=>{const out=validateControlSpec(c);if(names.has(out.key))throw Error('Duplicate chart parameter');names.add(out.key);return out;});
-  const inputs=input.inputs??[];if(!Array.isArray(inputs)||inputs.length>8)throw Error('Too many chart derived inputs');
+  const inputs=input.inputs??[];if(!Array.isArray(inputs)||inputs.length>8){const e=Error('Chart derived inputs support 0–8 entries; received '+(Array.isArray(inputs)?inputs.length:'non-array')+'. Bind only values required by the plot.');e.path='inputs';throw e;}
   const cleanInputs=inputs.map(p=>{keys(p,['key','bind','value']);if(!/^[A-Za-z][A-Za-z0-9_]{0,19}$/.test(p.key)||['x','constructor','prototype','__proto__'].includes(p.key)||names.has(p.key)||typeof p.bind!=='string'||!/^\/derived\/[A-Za-z][A-Za-z0-9_]{0,19}$/.test(p.bind))throw Error('Invalid chart derived input');names.add(p.key);return {key:p.key,bind:p.bind,value:num(p.value)};});
   const variables=Object.fromEntries([...cleanControls,...cleanInputs].map(c=>[c.key,c.value]));
-  if(!Array.isArray(input.series)||input.series.length<1||input.series.length>6)throw Error('Chart needs 1–6 series');
-  const series=input.series.map((s,index)=>{keys(s,['label','expr','points','tone','keyPoints','breaks']);const out={label:text(s.label),tone:tone(s.tone??['primary','secondary','accent','warning','muted','primary'][index])};if((s.expr!==undefined)===(s.points!==undefined))throw Error('Choose chart expression OR points');if(s.expr!==undefined){out.expr=text(s.expr,300);let valid=false;for(const q of [x.min,(x.min+x.max)/2,x.max]){try{evaluate(out.expr,{...variables,x:q});valid=true;}catch(e){if(!/Numeric overflow|Division by zero/.test(e.message))throw e;}}if(!valid)throw Error('Chart expression has no finite sample');}else out.points=points(s.points,2);for(const field of ['keyPoints','breaks'])if(s[field]!==undefined){if(!out.expr||!Array.isArray(s[field])||s[field].length>32||s[field].some(v=>typeof v!=='number'||!Number.isFinite(v)||v<x.min||v>x.max))throw Error('Invalid chart '+field);out[field]=[...new Set(s[field])].sort((a,b)=>a-b);}return out;});
+  if(!Array.isArray(input.series)||input.series.length<1||input.series.length>6){const e=Error('Chart needs 1–6 series; received '+(Array.isArray(input.series)?input.series.length:'non-array')+'. Combine same-style points into one scatter series, remove redundant curves, or separate focused charts.');e.path='series';throw e;}
+  const series=input.series.map((s,index)=>{
+    keys(s,['label','expr','points','tone','keyPoints','breaks','mark','baseline','cursor'],'chart series['+index+']');
+    const mark=s.mark===undefined?'line':s.mark;
+    if(!['line','step','stem','scatter'].includes(mark))throw Error('Unknown chart mark');
+    const out={label:text(s.label),tone:tone(s.tone??['primary','secondary','accent','warning','muted','primary'][index]),...(s.mark!==undefined?{mark}:{})};
+    if((s.expr!==undefined)===(s.points!==undefined))throw Error('Choose chart expression OR points');
+    if(s.cursor!==undefined){
+      if(s.expr===undefined||!names.has(s.cursor))throw Error('Chart series['+index+'].cursor requires expr and the local key of a chart control or binding');
+      out.cursor=s.cursor;
+    }
+    if(mark!=='line'&&s.expr!==undefined)throw Error('Chart step, stem and scatter marks require discrete points');
+    if(s.baseline!==undefined&&mark!=='stem')throw Error('Chart baseline requires stem mark');
+    if(mark==='stem'){
+      out.baseline=num(s.baseline===undefined?0:s.baseline);
+      if(out.baseline<y.min||out.baseline>y.max)throw Error('Chart stem baseline must be inside y axis bounds');
+    }
+    if(s.expr!==undefined){
+      out.expr=normalizeChartIndependentVariable(text(s.expr,300),x.label,names);
+      for(const field of ['keyPoints','breaks'])if(s[field]!==undefined){
+        if(!Array.isArray(s[field])||s[field].length>32||s[field].some(v=>typeof v!=='number'||!Number.isFinite(v)||v<x.min||v>x.max))throw Error('Invalid chart '+field);
+        out[field]=[...new Set(s[field])].sort((a,b)=>a-b);
+      }
+      // Keep the original endpoint/midpoint syntax checks and also probe explicit
+      // key points. For local domains, search a bounded grid and break intervals.
+      // A finite key point inside a shared axis range must not be rejected.
+      let valid=false;const tried=new Set();
+      const probe=q=>{if(tried.has(q))return;tried.add(q);try{evaluate(out.expr,{...variables,x:q});valid=true;}catch(e){if(!/Numeric overflow|Division by zero/.test(e.message))throw e;}};
+      for(const q of [x.min,x.scale==='log'?chartAxisBetween(x,x.min,x.max,.5):(x.min+x.max)/2,x.max,...(out.keyPoints??[])])probe(q);
+      if(!valid){
+        const cuts=[x.min,...(out.breaks??[]).filter(q=>q>x.min&&q<x.max),x.max];
+        for(let i=1;i<cuts.length&&!valid;i++)probe(x.scale==='log'?chartAxisBetween(x,cuts[i-1],cuts[i],.5):(cuts[i-1]+cuts[i])/2);
+        for(let i=1;i<64&&!valid;i++)probe(x.scale==='log'?chartAxisBetween(x,x.min,x.max,i/64):x.min+(x.max-x.min)*i/64);
+      }
+      if(!valid)throw Error('Chart expression has no finite sample; provide a finite keyPoint or adjust the axis domain');
+    }else{
+      if(s.keyPoints!==undefined||s.breaks!==undefined)throw Error('Chart keyPoints and breaks require an expression');
+      out.points=points(s.points,mark==='stem'||mark==='scatter'?1:2,mark);
+      if(mark==='step'&&out.points.some((pair,i)=>i>0&&pair[0]<out.points[i-1][0]))throw Error('Chart step points must be ordered by nondecreasing x');
+    }
+    return out;
+  });
   const regions=input.regions??[];if(!Array.isArray(regions)||regions.length>8)throw Error('Too many chart regions');
   return {title:text(input.title),x,y,series,controls:cleanControls,...(cleanInputs.length?{inputs:cleanInputs}:{}),regions:regions.map(r=>{keys(r,['label','points','tone']);return {label:text(r.label),points:points(r.points,3),tone:tone(r.tone)};}),note:text(input.note??'',600)};
 }
@@ -292,30 +612,96 @@ function validateChartState(spec,value={}){
   return out;
 }
 
+
+/** Pure trusted geometry from a validated scientific data map. No model markup or script. */
+const SCIENCE_MAP_VIEW={W:760,H:520,L:65,R:730,T:24,B:468};
+function scienceMapLayout(width=760){const W=Math.max(240,Math.min(1000,Math.round(width||760))),small=W<420,H=small?Math.max(280,Math.round(W*.82)):Math.round(Math.min(620,Math.max(350,W*.69)));return {W,H,L:small?53:61,R:W-(small?19:30),T:small?32:24,B:H-49,small};}
+function scienceMapTicks(items,lo,hi,pixels){if(!Array.isArray(items)||!items.length)items=Array.from({length:5},(_,i)=>lo+(hi-lo)*i/4);const max=Math.max(3,Math.floor(pixels/58));if(items.length<=max)return items;const chosen=new Set([items[0],items.at(-1)]);for(let i=1;i<max-1;i++)chosen.add(items[Math.round(i*(items.length-1)/(max-1))]);return [...chosen].sort((a,b)=>a-b);}
+function scienceMapEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function scienceMapColor(c,fallback='#8399ae'){return typeof c==='string'&&/^#[a-f\d]{6}$/i.test(c)?c:fallback;}
+function scienceMapFormat(v,a){if(!Number.isFinite(v))return '—';let dec=Math.max(0,Math.min(8,a.decimals??2));if(v!==0&&Number(v.toFixed(dec))===0)dec=Math.min(12,Math.max(dec,Math.ceil(-Math.log10(Math.abs(v)))+1));return String(Number(v.toFixed(dec)));}
+function scienceMapState(config,input){try{return validateScienceMapState(config,input??null);}catch{return validateScienceMapState(config,null);}}
+function scienceMapGeometry(config,state,portable=false,width=760){
+ const d=config,{W,H,L,R,T,B,small}=scienceMapLayout(width),x=v=>L+chartAxisFraction(d.axes.x,v)*(R-L),y=v=>B-chartAxisFraction(d.axes.y,v)*(B-T),num=v=>Number(v.toFixed(3)),point=p=>num(x(p[0]))+','+num(y(p[1])),esc=scienceMapEsc,ink=portable?'#172b4e':'var(--vie-ink,#172b4e)',muted=portable?'#607086':'var(--vie-muted,#607086)',stroke=portable?'#b7c0cf':'var(--vie-stroke,#b7c0cf)',bg=portable?'#fff':'var(--vie-bg,#fff)';
+ let s=portable?'<rect width="'+W+'" height="'+H+'" fill="#fff"/>':'';
+ const raw=scienceMapProbe(d,state.x,state.y),reasons={'outside-domain':'坐标超出声明范围，不提供数值。','no-declared-region':'未声明该区域数据，不推测。','declared-boundary':'位于声明的边界；无唯一分量时不计算。','overlapping-interiors':'多个区域重叠，无法唯一判定。','multiple-region-membership':'多区域交界；不推测分量。','polygon-edge':'位于区域边界，无唯一分量。','no-unique-section':'截线无唯一解，不提供分量。','degenerate-section':'截线退化，不提供分量。','outside-section':'探针不在唯一截线上。'},probe={...raw,name:raw.name??raw.names?.join(' / ')??'未覆盖区',note:[raw.note,...(raw.notes??[]),reasons[raw.reason]].filter(Boolean).join('；')};
+ const txt=(px,py,label,extra='')=>'<text x="'+num(px)+'" y="'+num(py)+'" font-size="12" fill="'+muted+'" '+extra+'>'+esc(label)+'</text>';
+ for(const r of d.regions){s+='<polygon class="vie-science-region" points="'+r.polygon.map(point).join(' ')+'" fill="'+scienceMapColor(r.fill)+'" stroke="'+stroke+'" stroke-width=".65"><title>'+esc(r.name)+'</title></polygon>';}
+ for(const a of scienceMapTicks(d.axes.x.ticks,d.axes.x.min,d.axes.x.max,R-L)){const px=x(a);s+='<path d="M'+num(px)+' '+T+'V'+B+'" stroke="'+stroke+'" opacity=".5" stroke-width=".5"/>'+txt(px,B+23,scienceMapFormat(a,d.axes.x),'text-anchor="middle"');}
+ const yTicks=small?(()=>{const list=[d.axes.y.min,d.axes.y.max],can=v=>list.every(w=>Math.abs(y(v)-y(w))>=27);for(const l of d.boundaries??d.invariants??[])if(can(l.y))list.push(l.y);for(const t of scienceMapTicks(d.axes.y.ticks,d.axes.y.min,d.axes.y.max,B-T))if(can(t))list.push(t);return list.sort((a,b)=>a-b);})():scienceMapTicks(d.axes.y.ticks,d.axes.y.min,d.axes.y.max,B-T);
+ for(const a of yTicks){const py=y(a);s+='<path d="M'+L+' '+num(py)+'H'+R+'" stroke="'+stroke+'" opacity=".5" stroke-width=".5"/>'+txt(L-10,py+4,scienceMapFormat(a,d.axes.y),'text-anchor="end"');}
+ for(const l of d.lines??[]){s+='<polyline points="'+l.points.map(point).join(' ')+'" fill="none" stroke="'+ink+'" opacity=".78" stroke-width="1.45"><title>'+esc(l.name)+'</title></polyline>';}
+ for(const l of d.boundaries??d.invariants??[]){s+='<path d="M'+num(x(l.x0))+' '+num(y(l.y))+'H'+num(x(l.x1))+'" stroke="'+ink+'" opacity=".68" stroke-width="1.25" stroke-dasharray="5 2"><title>'+esc(l.name)+'</title></path>'+(small?'':txt(Math.max(L+120,x(l.x1)-3),y(l.y)-5,l.name,'text-anchor="end"'));}
+ s+='<path d="M'+L+' '+T+'V'+B+'H'+R+'" fill="none" stroke="'+muted+'" stroke-width="1.55"/>'+txt((L+R)/2,H-6,d.axes.x.label+' / '+d.axes.x.unit,'text-anchor="middle"')+(small?txt(L,15,d.axes.y.label+' / '+d.axes.y.unit,'text-anchor="start"'):txt(15,(T+B)/2,d.axes.y.label+' / '+d.axes.y.unit,'text-anchor="middle" transform="rotate(-90 15 '+(T+B)/2+')"'));
+ const occupied=[];function canLabel(px,py,label,anchor='middle'){const w=Array.from(label).reduce((t,c)=>t+(c.codePointAt(0)>127?12:7),0),a=anchor==='end'?px-w:anchor==='start'?px:px-w/2,box={l:a-2,r:a+w+2,t:py-13,b:py+3};if(box.l<L||box.r>R||box.t<0||box.b>B+2||occupied.some(o=>!(box.r<o.l||box.l>o.r||box.b<o.t||box.t>o.b)))return false;occupied.push(box);return true;}
+ for(const r of d.regions)if(r.label){const px=x(r.label[0]),py=y(r.label[1]),label=r.label[2];if(canLabel(px,py,label))s+='<text x="'+num(px)+'" y="'+num(py)+'" text-anchor="middle" font-size="13" fill="'+ink+'">'+esc(label)+'</text>';}
+ for(const [name,a,b,dx,dy] of d.landmarks??[]){const px=x(a),py=y(b),shiftX=dx??(px>R-25?-5:5);s+='<circle cx="'+num(px)+'" cy="'+num(py)+'" r="2.4" fill="'+ink+'"><title>'+esc(name)+'</title></circle>';const ax=px+shiftX,ay=py+(dy??-5),anchor=shiftX<0?'end':'start';if(canLabel(ax,ay,name,anchor))s+='<text x="'+num(ax)+'" y="'+num(ay)+'" font-size="11.5" text-anchor="'+anchor+'" fill="'+ink+'" paint-order="stroke fill" stroke="'+bg+'" stroke-width="1.8">'+esc(name)+'</text>';}
+ const px=num(x(state.x)),py=num(y(state.y));s+='<g class="vie-science-probe"><path d="M'+L+' '+py+'H'+R+'M'+px+' '+T+'V'+B+'" stroke="'+muted+'" stroke-dasharray="4 4" fill="none" stroke-width="1"/>';
+ if(probe.section){const [a,b]=probe.section;s+='<path data-science-tie="true" d="M'+num(x(a))+' '+py+'H'+num(x(b))+'" stroke="'+ink+'" stroke-width="2.4"/>';for(const v of [a,b])s+='<circle cx="'+num(x(v))+'" cy="'+py+'" r="3.8" fill="'+bg+'" stroke="'+ink+'" stroke-width="1.4"/>';}
+ s+='<circle data-science-probe="true" cx="'+px+'" cy="'+py+'" r="5" fill="'+ink+'" stroke="'+bg+'" stroke-width="1.8"/></g>';
+ return {geometry:s,probe,layout:{W,H,L,R,T,B}};
+}
+function scienceMapPreview(p){
+ const state=scienceMapState(p,{}),data=scienceMapGeometry(p,state,true),lookup=scienceMapLookup(p,state.x),esc=scienceMapEsc,base=data.layout.H,lines=[p.title,p.subtitle??'',p.axes.x.label+' '+scienceMapFormat(state.x,p.axes.x)+' '+p.axes.x.unit+' · '+p.axes.y.label+' '+scienceMapFormat(state.y,p.axes.y)+' '+p.axes.y.unit,data.probe.name,...(data.probe.mix??[]).map(m=>m.name+' '+(m.frac*100).toFixed(1)+'%'),lookup?.name??''].filter(Boolean);
+ const start=base+15,total=base+lines.length*21+18;
+ return '<svg viewBox="0 0 760 '+total+'" xmlns="http://www.w3.org/2000/svg"><rect width="760" height="'+total+'" fill="#fff"/>'+data.geometry+lines.map((t,i)=>'<text x="65" y="'+(start+i*21)+'" font-size="13" fill="#334155">'+esc(t.slice(0,95))+'</text>').join('')+'</svg>';
+}
+
 /** Whole-domain baseline followed by breadth-first, bounded refinement. */
 function sampleChartSeries(series,spec,values={}){
-  if(series.points)return series.points;
+  if(series.points){
+    if(!['line','stem','scatter','step'].includes(series.mark??'line'))return series.points;
+    // Bind the actual sampled coordinates. No interpolation or broadening
+    // of isolated samples. A missing derived value creates a gap, never zero.
+    const resolve=v=>typeof v==='number'?v:Object.hasOwn(values,v)&&Number.isFinite(values[v])?values[v]:NaN;
+    return series.points.map(([x,y])=>[resolve(x),resolve(y)]);
+  }
   const a=spec.x.min,b=spec.x.max,range=spec.y.max-spec.y.min,limit=4096,cache=new Map(),cuts=[a,...(series.breaks??[]).filter(x=>x>a&&x<b),b].sort((x,y)=>x-y);
-  const value=x=>{if(cache.has(x))return cache.get(x);let y=null;try{y=evaluate(series.expr,{...values,x});}catch{}cache.set(x,y);return y;};
+  let numericLimited=false;const value=x=>{if(cache.has(x))return cache.get(x);let y=null;try{y=evaluate(series.expr,{...values,x});}catch(e){if(e?.code==='VIE_NUMERIC_LIMIT')numericLimited=true;}cache.set(x,y);return y;};
   const points=new Map(),queue=[],breaks=new Set(cuts.slice(1,-1));let limited=false;
   const count=Math.min(320,Math.max(16,Math.floor((limit-128)/(cuts.length-1))-2));
+  const log=spec.x.scale==='log';const coord=v=>log?Math.log10(v):v,raw=v=>log?10**v:v;
   for(let part=0;part<cuts.length-1;part++){
-    const epsilon=Math.min((b-a)*1e-10,(cuts[part+1]-cuts[part])/4),lo=part?cuts[part]+epsilon:a,hi=part<cuts.length-2?cuts[part+1]-epsilon:b;
-    const xs=[...new Set([...Array.from({length:count+1},(_,i)=>lo+(hi-lo)*i/count),...(series.keyPoints??[]).filter(x=>x>=lo&&x<=hi)])].sort((x,y)=>x-y);
+    const epsilon=log?Math.min((coord(b)-coord(a))*1e-10,(coord(cuts[part+1])-coord(cuts[part]))/4):Math.min((b-a)*1e-10,(cuts[part+1]-cuts[part])/4),lo=part?(log?raw(coord(cuts[part])+epsilon):cuts[part]+epsilon):a,hi=part<cuts.length-2?(log?raw(coord(cuts[part+1])-epsilon):cuts[part+1]-epsilon):b;
+    const xs=[...new Set([...Array.from({length:count+1},(_,i)=>log?chartAxisBetween(spec.x,lo,hi,i/count):lo+(hi-lo)*i/count),...(series.keyPoints??[]).filter(x=>x>=lo&&x<=hi)])].sort((x,y)=>x-y);
     for(const x of xs)points.set(x,value(x));for(let i=0;i<xs.length-1;i++)queue.push([xs[i],xs[i+1],0]);
   }
   for(let cursor=0;cursor<queue.length;cursor++){
-    const [x0,x1,depth]=queue[cursor],x=(x0+x1)/2,y0=value(x0),y1=value(x1),y=value(x);
+    const [x0,x1,depth]=queue[cursor],x=log?chartAxisBetween(spec.x,x0,x1,.5):(x0+x1)/2,y0=value(x0),y1=value(x1),y=value(x);
     const bend=y!==null&&y0!==null&&y1!==null&&Math.abs(y-(y0+y1)/2)>range/800,transition=[y0,y,y1].some(v=>v===null)&&[y0,y,y1].some(v=>v!==null);
     if(!(bend||transition)||depth>=8||x<=x0||x>=x1)continue;
     if(points.size+breaks.size>=limit){limited=true;continue;}
     points.set(x,y);queue.push([x0,x,depth+1],[x,x1,depth+1]);
   }
-  for(const x of breaks)points.set(x,null);const out=[...points].sort((a,b)=>a[0]-b[0]);out.limited=limited;return out;
+  for(const x of breaks)points.set(x,null);const out=[...points].sort((a,b)=>a[0]-b[0]);out.limited=limited;out.numericLimited=numericLimited;return out;
 }
+// Shared, bounded chart geometry for Web and mobile static previews. A stem
+// is never rendered as a connecting line; scatter points have no path.
+function chartSeriesGeometry(series,spec,values,sx,sy){
+  const mark=series.mark??'line',samples=sampleChartSeries(series,spec,values),markers=[];
+  let path='',open=false,gaps=0;
+  for(const [x,y]of samples){
+    const a=sx(x),b=sy(y);
+    if(y===null||!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>1e7||Math.abs(b)>1e7){open=false;gaps++;continue;}
+    const ax=a.toFixed(2),by=b.toFixed(2);
+    if(mark==='stem'){
+      path+='M'+ax+' '+sy(series.baseline??0).toFixed(2)+'V'+by;
+      markers.push({x,y,cx:ax,cy:by});
+    }else if(mark==='scatter'){
+      markers.push({x,y,cx:ax,cy:by});
+    }else{
+      path+=open?(mark==='step'?'H'+ax+'V'+by:'L'+ax+' '+by):'M'+ax+' '+by;
+      open=true;
+    }
+  }
+  return {path,markers,samples,gaps,limited:!!samples.limited,numericLimited:!!samples.numericLimited};
+}
+
 
 /** Cross-domain data graphics: the engine owns layout, labels and theme. */
 function semanticGraphic(input){
+  if(input?.kind==='panel')return semanticPanel(input);
+  if(input&&['comparison','status'].includes(input.kind))return semanticDataGraphic(input);
   if(!input||Object.keys(input).some(k=>!['type','kind','title','items','unit'].includes(k)))throw Error('Unknown graphic field');
   if(!['bars','donut','vectors'].includes(input.kind)||!Array.isArray(input.items)||input.items.length<1||input.items.length>12)throw Error('Graphic needs bars/donut/vectors and 1–12 items');
   const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -332,6 +718,76 @@ function semanticGraphic(input){
     const scale=145/max;graphic=`<div class="graphic-split"><svg viewBox="0 0 360 360" role="img" aria-label="${esc(title)}"><path d="M20 180H340M180 340V20" stroke="var(--vie-muted)" opacity=".5"/><text x="333" y="173" fill="var(--vie-ink)" font-size="14">x</text><text x="190" y="25" fill="var(--vie-ink)" font-size="14">y</text>${items.map((x,i)=>{const px=180+x.x*scale,py=180-x.y*scale,angle=Math.atan2(-x.y,x.x)*180/Math.PI;return `<g stroke="${tone(x)}" fill="${tone(x)}"><path d="M180 180L${px} ${py}" stroke-width="3"/><path d="M-11 -5L0 0L-11 5Z" transform="translate(${px} ${py}) rotate(${angle})"/></g>`;}).join('')}</svg><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>(${num(x.x)}, ${num(x.y)}) ${esc(unit)}</strong></div>`).join('')}</div></div>`;
   }
   return validateFigureDefinition({title,html:'<div class="graphic">'+graphic+'</div>',height:360,css:'.graphic{font-size:14px;line-height:1.6}.graphic-split{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1.2fr);gap:24px;align-items:center}.graphic-list,.graphic-bars{display:grid;gap:14px}.graphic-line{display:flex;gap:12px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}.graphic-line>span{overflow-wrap:anywhere}.graphic-line strong{font-variant-numeric:tabular-nums}.graphic-line i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}.graphic-line small{color:var(--vie-muted);margin-left:8px}.graphic-track{height:12px;border-radius:6px;background:var(--vie-layer);overflow:hidden;margin-top:5px}.graphic-track>div{height:100%;border-radius:6px}.graphic-donut{width:220px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;justify-self:center}.graphic-donut>div{width:65%;height:65%;border-radius:50%;background:var(--vie-bg);display:flex;flex-direction:column;justify-content:center;align-items:center}.graphic-donut strong{font-size:25px}.graphic svg{width:100%}@media(max-width:520px){.graphic-split{grid-template-columns:minmax(0,1fr);gap:18px}.graphic-donut{width:min(220px,90%)}}'});
+}
+
+/** Declarative local readings and optional per-target commit. Only data is
+ * serialized into the sandbox. No expression strings or generated handlers. */
+function semanticPanel(input){
+  const allowed=(o,fields)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).every(k=>fields.includes(k));
+  const label=(x,n)=>typeof x==='string'&&x.trim()&&x.length<=n;
+  if(!allowed(input,['type','kind','title','controls','items','commit','note'])||!label(input.title,100)||input.note!==undefined&&!label(input.note,200))throw Error('Panel needs a title, controls and items; optional commit and note');
+  if(!Array.isArray(input.controls)||input.controls.length<1||input.controls.length>4)throw Error('Panel needs 1–4 local controls');
+  const controls=input.controls.map(validateControlSpec),byKey=new Map(controls.map(c=>[c.key,c]));
+  if(byKey.size!==controls.length||controls.some(c=>c.bind||!c.label.trim()))throw Error('Panel controls need unique local keys, labels and no bind');
+  const {items,commit,note}=input;
+  if(!Array.isArray(items)||items.length<1||items.length>8)throw Error('Panel needs 1–8 readings');
+  const used=new Set();
+  for(const item of items){
+    if(!allowed(item,['label','key','offset','unit','format'])||!label(item.label,64)||!byKey.has(item.key))throw Error('Panel reading needs label and key of a local control');
+    if(item.unit!==undefined&&!label(item.unit,16)||item.offset!==undefined&&(!Number.isFinite(item.offset)||Math.abs(item.offset)>1e9))throw Error('Invalid panel unit or numeric offset');
+    if(item.format!==undefined){
+      const c=byKey.get(item.key);
+      if(typeof item.format!=='string'||!/^(hex|bin)(?::(?:[1-9]|[12]\d|3[0-2]))?$/.test(item.format)||![c.min,c.max,c.step,c.value,item.offset??0].every(Number.isSafeInteger))throw Error('Use hex[:width] or bin[:width] with an integer control and offset');
+    }
+    used.add(item.key);
+  }
+  if(commit!==undefined){
+    if(!allowed(commit,['label','by','value','initial'])||!label(commit.label,48)||byKey.get(commit.by)?.kind!=='select'||!byKey.has(commit.value)||commit.by===commit.value)throw Error('Panel commit needs label, by (a selector key) and value (another control key)');
+    if(commit.initial!==undefined){const c=byKey.get(commit.value);assertSliderValue({...c,options:c.options?.map(o=>o.value)},commit.initial,'Panel initial value');}
+    used.add(commit.by);used.add(commit.value);
+  }
+  if(used.size!==controls.length)throw Error('Every panel control must drive a reading or commit');
+  const payload=JSON.stringify({root:'#vie-panel',controls,items,commit,note}).replace(/</g,'\\u003c');
+  return validateFigureDefinition({title:input.title,height:320,html:'<div id="vie-panel"></div>',js:'VIE.ui.panel('+payload+');'});
+}
+/** Lightweight, generic state and pair/group comparison cards; no generated JS. */
+function semanticDataGraphic(input){
+  const allowed=['type','kind','title','items','unit','subtitle','note','metrics'];
+  if(Object.keys(input).some(k=>!allowed.includes(k)))throw Error('Unknown data graphic field');
+  const isStatus=input.kind==='status',items=input.items;
+  const string=(v,max,name)=>{if(typeof v!=='string'||!v.trim()||v.length>max)throw Error('Invalid '+name);return v;};
+  const opt=(v,max,name)=>v===undefined||v===''?'':string(v,max,name);
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const title=string(input.title,100,'title'),unit=opt(input.unit,20,'unit'),subtitle=opt(input.subtitle,120,'subtitle'),note=opt(input.note,200,'note');
+  const tones=['primary','secondary','accent','warning','muted','success','danger'];
+  const tone=(v,d='muted')=>{if(v!==undefined&&!tones.includes(v))throw Error('Invalid tone');return v??d;};
+  const number=(v,name)=>{if(typeof v!=='number'||!Number.isFinite(v)||Math.abs(v)>1e9)throw Error('Invalid '+name+'; use a known finite numeric value');return v;};
+  if(!Array.isArray(items)||items.length<(isStatus?1:2)||items.length>(isStatus?24:12))throw Error('Invalid data graphic items');
+  const clean=items.map(i=>{
+    if(!i||typeof i!=='object'||Object.keys(i).some(k=>!(isStatus?['label','status','tone']:['group','label','value','tone']).includes(k)))throw Error('Invalid data graphic item');
+    const label=string(i.label,80,'item label');
+    if(isStatus)return {label,status:string(i.status,40,'item status'),tone:tone(i.tone)};
+    const value=number(i.value,'comparison value');if(value<0)throw Error('Comparison values must be nonnegative; use a signed chart instead');
+    return {label,group:string(i.group,80,'comparison group'),value,tone:tone(i.tone)};
+  });
+  const metrics=input.metrics??[];
+  if(!Array.isArray(metrics)||metrics.length>4)throw Error('Use at most four measured metrics');
+  const measured=metrics.map(m=>{
+    if(!m||typeof m!=='object'||Object.keys(m).some(k=>!['label','value','unit','tone'].includes(k)))throw Error('Invalid metric');
+    return {label:string(m.label,80,'metric label'),value:number(m.value,'metric value'),unit:opt(m.unit,20,'metric unit'),tone:tone(m.tone,'primary')};
+  });
+  let html=subtitle?'<div class="dg-sub">'+esc(subtitle)+'</div>':'';
+  if(isStatus){
+    html+='<div class="dg-status">'+clean.map(i=>'<div class="dg-cell dg-'+i.tone+'"><strong>'+esc(i.label)+'</strong><span>'+esc(i.status)+'</span></div>').join('')+'</div>';
+  }else{
+    const byGroup=new Map();clean.forEach(i=>{if(!byGroup.has(i.group))byGroup.set(i.group,[]);byGroup.get(i.group).push(i);});
+    const maximum=Math.max(...clean.map(i=>i.value),Number.EPSILON);
+    if(unit)html+='<div class="dg-unit">单位：'+esc(unit)+'</div>';
+    html+='<div class="dg-groups">'+[...byGroup].map(([group,rows])=>'<section class="dg-group"><strong>'+esc(group)+'</strong>'+rows.map(i=>'<div class="dg-row"><span>'+esc(i.label)+'</span><div class="dg-track"><div class="dg-fill dg-'+i.tone+'" style="width:'+100*i.value/maximum+'%"></div></div><b>'+esc(i.value)+'</b></div>').join('')+'</section>').join('')+'</div>';
+  }
+  if(measured.length)html+='<div class="dg-metrics">'+measured.map(m=>'<div class="dg-metric"><span>'+esc(m.label)+'</span><strong class="dg-'+m.tone+'">'+esc(m.value)+(m.unit?' '+esc(m.unit):'')+'</strong></div>').join('')+'</div>';
+  if(note)html+='<div class="dg-note">'+esc(note)+'</div>';
+  return validateFigureDefinition({title,height:280,html:'<div class="dg">'+html+'</div>',css:'.dg{display:grid;gap:12px;font-size:14px;line-height:1.5;color:var(--vie-ink);min-width:0}.dg-sub,.dg-unit,.dg-note{font-size:12px;color:var(--vie-muted);overflow-wrap:anywhere}.dg-primary{--dg-color:var(--vie-primary)}.dg-secondary{--dg-color:var(--vie-secondary)}.dg-accent{--dg-color:var(--vie-accent)}.dg-warning{--dg-color:var(--vie-warning)}.dg-muted{--dg-color:#87919e}.dg-success{--dg-color:#18864b}.dg-danger{--dg-color:#b73a3e}.dg-status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr));gap:6px}.dg-cell{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;padding:7px 9px;border:1px solid color-mix(in srgb,var(--dg-color) 30%,transparent);border-radius:9px;background:color-mix(in srgb,var(--dg-color) 9%,transparent);color:var(--vie-ink)}.dg-cell span{font-size:11px;color:var(--vie-muted)}.dg-groups{display:grid;gap:9px}.dg-group{display:grid;gap:3px;min-width:0}.dg-group>strong{font-size:14px;overflow-wrap:anywhere}.dg-row{display:grid;grid-template-columns:clamp(48px,20%,112px) minmax(0,1fr) clamp(58px,22%,100px);gap:6px;align-items:center;font-size:13px;min-width:0}.dg-row>span{overflow-wrap:anywhere;max-width:10em;color:var(--vie-muted)}.dg-row>b{font-weight:550;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.dg-track{height:16px;min-width:0}.dg-fill{height:100%;background:var(--dg-color);border-radius:5px}.dg-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:8px 16px;border-top:1px solid var(--vie-stroke,#e3e5e7);padding-top:12px}.dg-metric{min-width:0;overflow-wrap:anywhere}.dg-metric span{display:block;font-size:12px;color:var(--vie-muted)}.dg-metric strong{font-size:19px;color:var(--dg-color,var(--vie-ink));font-variant-numeric:tabular-nums}.dg-metric strong.dg-primary{color:var(--vie-ink)}.dg-note{margin-top:-3px}@media(max-width:350px){.dg-row{grid-template-columns:clamp(38px,20%,112px) minmax(0,1fr) clamp(50px,22%,100px);font-size:12px}.dg-track{height:14px}.dg-metric strong{font-size:17px}}'});
 }
 
 /** Shared, deterministic SVG argument contract. No DOM or authored-code execution. */
@@ -6729,13 +7185,46 @@ function validateFigureReactivity(spec){
 }
 
 /** Topic-independent document and generated-figure contract. No topic allowlist. */
+function validateNumericExercise(input) {
+  const fail=msg=>{throw Error('VIE_LEARNING_INVALID: numeric.'+msg)};
+  const object=(v,keys,label)=>{if(!v||typeof v!=='object'||Array.isArray(v)||Object.getPrototypeOf(v)!==Object.prototype)fail(label+' must be an object');if(Object.keys(v).some(k=>!keys.includes(k)))fail(label+' has unknown fields')};
+  const str=(v,label,max,required=true)=>{if(typeof v!=='string'||v.length>max||(required&&!v.trim())||/[\x00-\x08\x0b\x0e-\x1f]/.test(v))fail(label+' must be bounded text');return v.trim()};
+  const number=(v,label,min)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||Math.abs(v)>1e15)fail(label+' must be finite and in range');return Object.is(v,-0)?0:v};
+  object(input,['question','fields','explanation'],'exercise');
+  if(!Array.isArray(input.fields)||!input.fields.length||input.fields.length>6)fail('fields must contain 1–6 entries');
+  const fields=input.fields.map((field,i)=>{
+    const key='fields['+i+']';
+    object(field,['label','answer','unit','tolerance'],key);
+    return {label:str(field.label,key+'.label',100),answer:number(field.answer,key+'.answer',-1e15),...(field.unit===undefined?{}:{unit:str(field.unit,key+'.unit',24,false)}),tolerance:field.tolerance===undefined?0:number(field.tolerance,key+'.tolerance',0)};
+  });
+  if(new Set(fields.map(f=>f.label)).size!==fields.length)fail('fields must have distinct labels');
+  return {question:str(input.question,'question',2000),fields,...(input.explanation===undefined?{}:{explanation:str(input.explanation,'explanation',2000,false)})}
+}
+function parseNumericAnswer(raw) {
+  if(typeof raw!=='string'||raw.length>80)return null;
+  const s=raw.normalize('NFKC').trim().replace(/[\u2212\ufe63]/g,'-');
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s))return null;
+  const value=Number(s);
+  if(!Number.isFinite(value)||Math.abs(value)>1e15||value===0&&/[1-9]/.test(s.split(/[eE]/)[0]))return null;
+  return Object.is(value,-0)?0:value;
+}
+function gradeNumericExercise(spec,raw) {
+  const values=Array.isArray(raw)&&raw.length===spec.fields.length?raw.map(parseNumericAnswer):[];
+  if(values.length!==spec.fields.length||values.some(v=>v===null))return null;
+  return spec.fields.map((field,i)=>{
+    const difference=Math.abs(values[i]-field.answer);
+    const epsilon=field.tolerance===0?0:Math.min(field.tolerance*1e-9,4*Number.EPSILON*Math.max(Math.abs(values[i]),Math.abs(field.answer),field.tolerance));
+    return {value:values[i],correct:difference<=field.tolerance+epsilon};
+  })
+}
+
 /** Topic-neutral learning data. Never execute authored JavaScript on the Host. */
 function validateLearningDefinition(input,withRoot=false){
  const fail=message=>{throw Error('VIE_LEARNING_INVALID: '+message);};
  const object=(v,path,keys)=>{if(!v||typeof v!=='object'||Array.isArray(v))fail(path+' must be an object');for(const k of Object.keys(v))if(!keys.includes(k))fail(path+'.'+k+' is unknown');};
  const text=(v,path,max=1000)=>{if(typeof v!=='string'||v.length>max)fail(path+' must be text (max '+max+')');return v;};
  const requiredText=(v,path,max=1000)=>{const s=text(v,path,max);if(!s.trim())fail(path+' must not be blank');return s;};
- object(input,'learning',['type','title','key','legend','note','stages','quiz','questions','baseHtml','baseMobileHtml','readouts',...(withRoot?['root']:[])]);
+ object(input,'learning',['type','title','key','legend','note','stages','quiz','questions','numeric','baseHtml','baseMobileHtml','readouts',...(withRoot?['root']:[])]);
  const out={title:requiredText(input.title??'交互演示','title',100),key:input.key??'learning'};
  if(typeof out.key!=='string'||!/^[a-zA-Z][\w-]{0,30}$/.test(out.key)||['__proto__','constructor','prototype'].includes(out.key))fail('key is invalid');
  for(const k of ['legend','note'])if(input[k]!==undefined)out[k]=text(input[k],k);
@@ -6775,7 +7264,11 @@ function validateLearningDefinition(input,withRoot=false){
   if(!Array.isArray(input.questions)||input.questions.length<1||input.questions.length>32)fail('questions needs 1–32 entries');
   out.questions=input.questions.map((q,i)=>{object(q,'questions['+i+']',['title','question','options','correct','explanation']);const {title,explanation,...quiz}=q;let clean;try{clean=validateLearningDefinition({quiz}).quiz;}catch(e){fail('questions['+i+']: '+e.message);}return {...clean,...(title!==undefined?{title:requiredText(title,'questions['+i+'].title',100)}:{}),...(explanation!==undefined?{explanation:text(explanation,'questions['+i+'].explanation',2000)}:{})};});
  }
- if(!out.stages.length&&!out.quiz&&!out.questions)fail('stages, quiz or questions is required');
+ if(input.numeric!==undefined){
+  if(input.quiz!==undefined||input.questions!==undefined||stages.length)fail('numeric cannot be mixed with quiz, questions or stages');
+  out.numeric=validateNumericExercise(input.numeric);
+ }
+ if(!out.stages.length&&!out.quiz&&!out.questions&&!out.numeric)fail('stages, quiz, questions or numeric is required');
  if(new TextEncoder().encode(JSON.stringify(out)).length>40000)fail('learning data exceeds 40KB');
  return out;
 }
@@ -6894,10 +7387,25 @@ function withAssessmentMode(document) {
   };
 }
 
+/** Walk one bounded group level without treating group headings as figures. */
+function* documentBlockEntries(blocks){
+  if(!Array.isArray(blocks))return;
+  for(const [i,block] of blocks.entries()){
+    const path='blocks['+i+']';yield {block,path};
+    if(block?.type==='group'&&Array.isArray(block.blocks))for(const [j,child] of block.blocks.entries())yield {block:child,path:path+'.blocks['+j+']'};
+  }
+}
 function documentVisualUnits(document){
   try{document=normalizeLearningDocumentAlias(document);}catch{}
-  if(!document||document.controls?.length||isLearningQuestionGroup(document.blocks))return 1;
-  return Math.max(1,(Array.isArray(document.blocks)?document.blocks:[]).filter(b=>b&&(['figure','learning','graphic','chart','visual','experiment'].includes(b.type)||b.kind||b.type===undefined&&typeof b.html==='string')).length);
+  if(!document||document.layout!=='article'&&(document.controls?.length||isLearningQuestionGroup(document.blocks)))return 1;
+  // A malformed, repairable non-prose slot still reserves one visual unit.
+  // Count it before validation so repairing its type does not create free visuals.
+  const units=[...documentBlockEntries(document.blocks)].filter(({block:b})=>{
+    if(!b||typeof b!=='object'||Array.isArray(b))return true;
+    if(b.type==='group')return !Array.isArray(b.blocks)||!b.blocks.length;
+    return b.type!=='text'||!!b.kind;
+  }).length;
+  return Math.max(1,units);
 }
 function validateFigureState(input={}){
   const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&(Object.getPrototypeOf(x)===Object.prototype||Object.getPrototypeOf(x)===null);
@@ -6958,7 +7466,75 @@ function normalizeLearningDocumentAlias(input){
     }))
   }]};
 }
-function validateDocumentSpec(input){
+/** The logical block, its repair index and its slot budget stay intact. Only
+ * the wire format needs fragments. Keep separators verbatim, never trim. */
+function documentTextParts(body,compact=false){
+  if(body.length<=TEXT_LIMIT)return [body];
+  const parts=[],slots=[...body.matchAll(/\\?\{\{[^{}]*\}\}/g)];
+  const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(body);
+  let start=0,slot=0;
+  while(body.length-start>TEXT_LIMIT){
+    const chunk=compact?'':body.slice(start,start+TEXT_LIMIT);
+    const paragraph=[...chunk.matchAll(/\n[ \t]*\r?\n/g)].at(-1);
+    const preferred=paragraph?paragraph.index+paragraph[0].length:chunk.lastIndexOf('\n')+1;
+    // Escaped literals can contain newlines. If that leaves no legal break,
+    // retry at the last whole grapheme instead of breaking the placeholder.
+    const boundary=offset=>{
+      let end=graphemes.containing(start+offset).index;
+      while(slot<slots.length&&slots[slot].index+slots[slot][0].length<=end)slot++;
+      if(slots[slot]?.index<end)end=graphemes.containing(slots[slot].index).index;
+      return end;
+    };
+    let end=preferred?boundary(preferred):start;
+    if(end<=start)end=boundary(TEXT_LIMIT);
+    if(end<=start)throw Error('A single grapheme or live text slot cannot fit in '+TEXT_LIMIT+' UTF-16 units');
+    parts.push(body.slice(start,end));start=end;
+  }
+  parts.push(body.slice(start));
+  return parts;
+}
+function validateDocumentText(block,path,values,article){
+  for(const field of ['body','title']){
+    const value=block[field],max=field==='body'?DOCUMENT_BODY_LIMIT:100;
+    if(value===undefined&&field==='title')continue;
+    try{
+      if(typeof value!=='string')throw Error('Expected a string, received '+(value===null?'null':Array.isArray(value)?'array':typeof value));
+      if(value.length>max)throw Error('String length '+value.length+' exceeds '+max+' UTF-16 units');
+      if(article&&field==='body'&&!value.trim())throw Error('Article explanation must contain nonempty prose');
+      for(const ref of templatePaths(value,max))if(!Object.hasOwn(values,ref))
+        throw Error('Unknown '+(article?'article ':'')+'text binding: '+ref);
+      if(field==='body'&&value.length>TEXT_LIMIT)for(const part of documentTextParts(value))templatePaths(part);
+    }catch(error){
+      error.code='VIE_TEXT_INVALID';error.path=path+'.'+field;
+      error.message=error.path+': '+error.message;throw error;
+    }
+  }
+}
+/** Article blocks are ordinary validated nodes with an additional reading-order
+ * contract. Only the local incremental compiler may publish a visual-first
+ * prefix that has not yet received its accompanying prose. */
+function validateArticleBlocks(blocks,partial){
+  const error=(index,message)=>{const e=Error(message);e.code='VIE_ARTICLE_ORDER';if(index!==undefined)e.path='blocks['+index+']';throw e;};
+  let expectText=false,visuals=0;
+  for(const [i,block] of blocks.entries()){
+    if(block.type==='text'){
+      // A reading section may span several paragraphs, subheadings, lists or
+      // tables. Keep each block intact for progressive rendering and revisions.
+      expectText=false;
+    }else{
+      if(block.type==='learning'){
+        if(block.numeric&&i===blocks.length-1&&visuals>0&&!expectText)continue; // final unmet practice follows complete visual/prose pairs
+        error(i,'Keep scored assessments separate; only one final numeric exercise may follow the completed lesson');
+      }
+      if(expectText)error(i,'Put a text explanation after the preceding visual before adding another visual');
+      expectText=true;
+      visuals+=block.type==='group'?block.blocks.length:1;
+      if(visuals>4)error(i,'Use at most four focused visuals in an article, including group children');
+    }
+  }
+  if(!partial&&(!visuals||expectText))error(undefined,'Article requires a visual and its following text explanation; finish the final figure with a text block');
+}
+function validateDocumentSpec(input,{partialArticle=false}={}){
   if(!input||typeof input!=='object'||Array.isArray(input)||Object.getPrototypeOf(input)!==Object.prototype)throw Error('Document requires an object');
   input=normalizeLearningDocumentAlias(input);
   if(input.caption!==undefined){if(typeof input.caption!=='string'||input.caption.length>140)throw Error('document.caption must be text of at most 140 characters');const {caption,...rest}=input;input=rest;}
@@ -6970,18 +7546,26 @@ function validateDocumentSpec(input){
   const controls=input.controls===undefined?[]:validateChartSpec({title:'shared',controls:input.controls,series:[{label:'validation',expr:'x'}]}).controls;
   if(controls.some(c=>c.bind))throw Error('Document controls cannot contain bind');
   const derive=input.derive??{};
-  if(!derive||typeof derive!=='object'||Array.isArray(derive)||Object.getPrototypeOf(derive)!==Object.prototype||Object.keys(derive).length>8)throw Error('Invalid document derive');
+  const deriveError=(message)=>{const e=Error(message);e.path='derive';e.code='VIE_DOCUMENT_DERIVE_LIMIT';throw e;};
+  if(!derive||typeof derive!=='object'||Array.isArray(derive)||Object.getPrototypeOf(derive)!==Object.prototype)deriveError('document.derive must be an object mapping 0–8 unique derived keys to numeric expressions');
+  if(Object.keys(derive).length>8)deriveError('document.derive has '+Object.keys(derive).length+' keys; maximum 8. Remove constant/redundant derived values, inline expressions, or use one bounded figure for linked geometry. Resubmit the full document.');
   const formulas={},state=Object.fromEntries(controls.map(c=>['/shared/'+c.key,c.value]));
   for(const [key,expr]of Object.entries(derive)){if(!/^[A-Za-z][A-Za-z0-9_]{0,19}$/.test(key)||['x','constructor','prototype','__proto__'].includes(key)||controls.some(c=>c.key===key)||typeof expr!=='string'||expr.length>300)throw Error('Invalid derived key/expression');formulas['/derived/'+key]=expr;}
   const issues=validateFormulas({state,formulas});if(issues.length)throw Error(issues.join('; '));
   const computed=computeDerived({state,formulas});if(computed.failures.size)throw Error('Initial derived value unavailable: '+[...computed.failures.values()].join('; '));
   const values=computed.values;
   const resolve=ref=>{const key=Object.hasOwn(state,'/shared/'+ref)?'/shared/'+ref:'/derived/'+ref;if(!Object.hasOwn(values,key))throw Error('Unknown shared binding: '+ref);return key;};
-  if(input.layout!==undefined&&!['stack','grid'].includes(input.layout))throw Error('Unknown document layout');
-  let figures=0;
-  const blocks=input.blocks.map((raw,index)=>{try{
+  if(input.layout!==undefined&&!['stack','grid','article'].includes(input.layout))throw Error('Unknown document layout');
+  let figures=0,maps=0;
+  const validateBlock=(raw,path,insideGroup=false)=>{try{
     let block=raw;
+    if(insideGroup&&block?.type==='learning')throw Error('Local visual groups cannot contain learning blocks');
     if(block?.type==='learning'){
+      if(input.layout==='article'&&block.numeric!==undefined&&!block.questions&&!block.quiz&&block.mode!=='assessment'){
+        const lesson=validateLearningDefinition(block);
+        return {type:'learning',...lesson}; // keep canonical data to identify the final quiz through revalidation
+      }
+      if(input.layout==='article'&&(block.questions||block.quiz||block.numeric!==undefined||block.mode==='assessment')){const error=Error('Keep quizzes and scored assessments in a separate learning document');error.code='VIE_ARTICLE_ORDER';throw error;}
       if(block.mode==='assessment'){
         const {type,mode,...assessment}=block;
         return {type,mode,...validateAssessment(assessment)};
@@ -6995,6 +7579,15 @@ function validateDocumentSpec(input){
     if(block&&['Flow','RelationGraph','Timeline','Diagram','Animation'].includes(block.kind)&&block.spec&&(!block.type||block.type==='visual')){const {title,...rest}=block;block={...rest,type:'visual',spec:{...block.spec,...(!block.spec.title&&title?{title}:{})}};}
     if(!block||typeof block!=='object'||Array.isArray(block))throw Error('Invalid document block');
     const contract=DOCUMENT_CONTRACT.blocks[block.type];if(contract)for(const key of Object.keys(block))if(!contract.fields.includes(key))throw Error('Unknown '+block.type+' field: '+key);
+    if(insideGroup&&!['graphic','chart','visual','figure','experiment'].includes(block.type))throw Error('Group children must be existing visual blocks; nested groups, text and quizzes are not supported');
+    if(block.type==='group'){
+      if(input.layout!=='article')throw Error('Local visual groups require article layout');
+      if(Object.keys(block).some(k=>!['type','layout','title','blocks'].includes(k)))throw Error('Unknown group field');
+      if(!['stack','grid'].includes(block.layout)||!Array.isArray(block.blocks)||block.blocks.length<2||block.blocks.length>4)throw Error('Group needs stack or grid layout and two to four visual blocks');
+      if(block.title!==undefined&&(typeof block.title!=='string'||!block.title.trim()||block.title.length>100))throw Error('Invalid group title');
+      if(block.title)for(const ref of templatePaths(block.title))if(!Object.hasOwn(values,ref))throw Error('Unknown article group title binding: '+ref);
+      return {type:'group',layout:block.layout,...(block.title===undefined?{}:{title:block.title}),blocks:block.blocks.map((child,j)=>validateBlock(child,path+'.blocks['+j+']',true))};
+    }
     if(block.type==='graphic'){if(++figures>4)throw Error('Use at most four figures per document');return {type:'figure',...semanticGraphic(block)};}
     if(block.type==='figure'){
       if(++figures>4)throw Error('Use at most four figures per document');
@@ -7004,20 +7597,45 @@ function validateDocumentSpec(input){
     }
     if(block.type==='text'){
       for(const key of Object.keys(block))if(!['type','title','body'].includes(key))throw Error('Unknown text block field');
-      if(typeof block.body!=='string'||block.body.length>1400||block.title!==undefined&&(typeof block.title!=='string'||block.title.length>100))throw Error('Invalid paragraph');
+      validateDocumentText(block,path,values,input.layout==='article');
       return {type:'text',...(block.title===undefined?{}:{title:block.title}),body:block.body};
     }
     if(block.type==='chart'){
       const {type,bindings,...spec}=block;
-      if(bindings!==undefined){
-        if(!bindings||typeof bindings!=='object'||Array.isArray(bindings)||Object.getPrototypeOf(bindings)!==Object.prototype||Object.keys(bindings).length>4)throw Error('Invalid chart bindings');
+      // Legacy/model authoring sometimes repeats a chart binding inside an
+      // expression series. A Chart has one shared parameter namespace. Promote
+      // only explicit, compatible maps; never invent/drop a conflicting target.
+      const merged=Object.create(null);
+      function mergeBindings(map,where){
+        if(!map||typeof map!=='object'||Array.isArray(map)||Object.getPrototypeOf(map)!==Object.prototype)throw Error('Invalid '+where+' object');if(Object.keys(map).length>4){const e=Error('Chart supports at most four shared bindings; received '+Object.keys(map).length+'. Bind only necessary local keys; use one bounded linked figure for larger linked geometry.');e.path='bindings';throw e;}
+        for(const [key,ref] of Object.entries(map)){
+          if(!/^[A-Za-z][A-Za-z0-9_]{0,19}$/.test(key)||['x','constructor','prototype','__proto__'].includes(key)||typeof ref!=='string')throw Error('Invalid '+where+' key or target: '+key);
+          if(Object.hasOwn(merged,key)&&merged[key]!==ref)throw Error('Conflicting chart binding '+key+' at '+where+': '+merged[key]+' vs '+ref);
+          merged[key]=ref;
+        }
+        if(Object.keys(merged).length>4){const e=Error('Chart supports at most four shared bindings; received '+Object.keys(merged).length+'. Bind only necessary local keys; use a bounded linked figure or separate focused charts if more are required.');e.path='bindings';throw e;}
+      }
+      if(bindings!==undefined)mergeBindings(bindings,'chart.bindings');
+      if(Array.isArray(spec.series))spec.series=spec.series.map((series,index)=>{
+        if(!series||typeof series!=='object'||Array.isArray(series)||!Object.hasOwn(series,'bindings'))return series;
+        const where='chart.series['+index+'].bindings';
+        if(typeof series.expr!=='string'||series.points!==undefined)throw Error(where+' requires a formula series (expr)');
+        if(Object.getPrototypeOf(series)!==Object.prototype)throw Error('Invalid chart series object');
+        mergeBindings(series.bindings,where);
+        const {bindings:_bindings,...rest}=series;return rest;
+      });
+      if(Object.keys(merged).length){
         spec.controls=[...(spec.controls??[])];spec.inputs=[...(spec.inputs??[])];
-        for(const [key,ref]of Object.entries(bindings)){if(typeof ref!=='string')throw Error('Invalid chart binding target');const path=resolve(ref),c=controls.find(c=>c.key===ref);if(c)spec.controls.push({...c,key,bind:path});else spec.inputs.push({key,bind:path,value:values[path]});}
+        for(const [key,ref]of Object.entries(merged)){const path=resolve(ref),c=controls.find(c=>c.key===ref);if(c)spec.controls.push({...c,key,bind:path});else spec.inputs.push({key,bind:path,value:values[path]});}
       }
       const clean=validateChartSpec(spec);
       for(const c of clean.controls.filter(c=>c.bind)){const original=controls.find(x=>'/shared/'+x.key===c.bind);if(!original||['min','max','step','value','kind','options'].some(k=>JSON.stringify(c[k])!==JSON.stringify(original[k])))throw Error('Shared chart bounds must match document control');}
       for(const p of clean.inputs??[])if(!Object.hasOwn(formulas,p.bind)||p.value!==values[p.bind])throw Error('Unknown/mismatched derived chart input');
       return {type,...clean};
+    }
+    if(block.type==='scienceMap'){
+      if(++maps>4)throw Error('Use at most four scientific maps per document');
+      return {type:'scienceMap',spec:validateScienceMapSpec(block.spec)};
     }
     if(block.type==='visual'){
       for(const key of Object.keys(block))if(!['type','kind','spec'].includes(key))throw Error('Unknown visual block field');
@@ -7029,45 +7647,109 @@ function validateDocumentSpec(input){
       const {type,...spec}=block;return {type,...validateExperimentSpec(spec)};
     }
     throw Error('Unknown document block type: '+block.type);
-  }catch(error){error.path='blocks['+index+']'+(error.path?'.spec.'+error.path:'');error.message=error.path+': '+error.message;throw error;}});
+  }catch(error){if(typeof error.path==='string'&&error.path.startsWith(path+'.'))throw error;error.path=path+(error.path?(raw?.type==='chart'?'.':'.spec.')+error.path:'');error.message=error.path+': '+error.message;throw error;}};
+  const blocks=input.blocks.map((raw,index)=>validateBlock(raw,'blocks['+index+']'));
+  if(input.layout==='article')validateArticleBlocks(blocks,partialArticle);
   return {title:input.title,...controls.length?{controls}:{},...(Object.keys(derive).length?{derive:{...derive}}:{}),...(input.layout?{layout:input.layout}:{}),blocks};
 }
 /** Inspect declared consumers only; never infer bindings from labels or code. */
-function documentControlDiagnostics(spec){
+function documentBindingsUsed(spec,blocks=spec.blocks,includeProse=true){
   const used=new Set(),derive=spec.derive??{},controls=spec.controls??[];
   const consume=ref=>{
     if(typeof ref!=='string'||used.has(ref))return;
     used.add(ref);
     if(ref.startsWith('/derived/')){
-      for(const name of derive[ref.slice(9)]?.match(/\b[A-Za-z_][A-Za-z_0-9]*\b/g)??[]){
-        if(Object.hasOwn(MATH_FNS,name)||Object.hasOwn(MATH_CONST,name)||name==='if')continue;
+      for(const name of mathExpressionReferences(derive[ref.slice(9)])){
+        if(isMathConstant(name,Object.hasOwn(derive,name)||controls.some(c=>c.key===name)))continue;
         if(Object.hasOwn(derive,name))consume('/derived/'+name);
         else if(controls.some(c=>c.key===name))consume('/shared/'+name);
       }
     }
   };
   const boundShapes=value=>{if(!value||typeof value!=='object')return;if(typeof value.$bind==='string')consume(value.$bind);for(const child of Object.values(value))boundShapes(child);};
-  for(const block of spec.blocks){
-    if(block.type==='figure')Object.values(block.bindings??{}).forEach(consume);
+  for(const {block} of documentBlockEntries(blocks)){
+    if(includeProse&&block.type==='group'&&block.title)templatePaths(block.title).forEach(consume);
+    else if(block.type==='figure')Object.values(block.bindings??{}).forEach(consume);
     else if(block.type==='chart')[...block.controls,...(block.inputs??[])].forEach(c=>consume(c.bind));
     else if(block.type==='visual')boundShapes(block.spec);
-    else if(block.type==='text')for(const text of [block.title,block.body])if(text)templatePaths(text).forEach(consume);
+    else if(includeProse&&block.type==='text')for(const text of [block.title,block.body])if(text)templatePaths(text,DOCUMENT_BODY_LIMIT).forEach(consume);
   }
+  return used;
+}
+function documentControlDiagnostics(spec){
+  const used=documentBindingsUsed(spec),controls=spec.controls??[];
   return controls.flatMap((c,i)=>used.has('/shared/'+c.key)?[]:[{code:'VIE_UNUSED_CONTROL',severity:'warning',path:'controls['+i+']',key:c.key,message:'Control '+c.key+' has no declared visual consumer.',repairHint:'Add figure/chart bindings or Diagram $bind referencing '+c.key+' (directly or through derive), or remove this control. Custom code-based consumers cannot be proven by this check; verify their behavior in the browser.'}]);
 }
-function documentSceneSource(input){
-  const spec=validateDocumentSpec(input),events=[{v:1,op:'surface.begin',id:'document-scene'}];
-  if(spec.controls?.length)events.push({v:1,op:'node.put',id:'document-controls',order:spec.blocks.length+1,type:'Row',props:{role:'parameters'}});
-  (spec.controls??[]).forEach((c,i)=>events.push({v:1,op:'node.put',id:'shared-'+c.key,order:i,parent:'document-controls',type:CONTROL_TYPES[c.kind??'slider'],props:{label:c.label,bind:'/shared/'+c.key,default:c.value,min:c.min,max:c.max,step:c.step,...(c.unit?{unit:c.unit}:{}),...(c.options?{options:c.options}:{})}}));
+function documentSceneSource(input,{partialArticle=false,compactText=false}={}){
+  const spec=validateDocumentSpec(input,{partialArticle}),article=spec.layout==='article',sceneId=article?'article-scene':'document-scene',events=[{v:1,op:'surface.begin',id:sceneId}];
+  // Place a single shared panel at the first *declared visual consumer*, not
+  // the first arbitrary chapter. A group is one reading unit even when a
+  // child consumes the value. Preserve explicitly requested legacy stack/grid.
+  const controls=spec.controls??[],firstVisual=spec.blocks.findIndex(b=>b.type!=='text');
+  const firstConsumer=spec.blocks.findIndex(block=>{
+    if(block.type==='text')return false;
+    const used=documentBindingsUsed(spec,[block],false);
+    return controls.some(c=>used.has('/shared/'+c.key));
+  });
+  const anchor=firstConsumer>=0?firstConsumer:partialArticle?-1:firstVisual;
+  const showControls=controls.length>0&&(!partialArticle||anchor>=0);
+  const adjacent=article||!spec.layout;
+  const controlOrder=adjacent&&anchor>=0?anchor+0.5:spec.blocks.length+1;
+  // During an unfinished introductory/static prefix keep state and live text
+  // available without showing a slider before its associated graphic exists.
+  for(const c of controls)events.push({v:1,op:'state.init',path:'/shared/'+c.key,value:c.value});
   for(const [key,expr]of Object.entries(spec.derive??{}))events.push({v:1,op:'state.derive',path:'/derived/'+key,expr});
   if(spec.layout==='grid')events.push({v:1,op:'node.put',id:'document-grid',order:0,type:'Row',props:{}});
-  spec.blocks.forEach((block,i)=>{
+  const put=(id,order,type,props,parent)=>events.push({v:1,op:'node.put',id,order,...(parent?{parent}:{}),type,props});
+  const emitBlock=(block,id,order,parent)=>{
+    if(block.type==='learning'&&block.numeric){
+      const {type,...lesson}=block;
+      const figure=validateFigureDefinition({title:lesson.title,html:'<div id="vie-lesson"></div>',js:'VIE.mountLearning('+JSON.stringify({...lesson,root:'#vie-lesson'})+');'});
+      put(id,order,'GenerativeFigure',figure,parent);return;
+    }
+    if(block.type==='text'&&block.body.length>TEXT_LIMIT){
+      put(id,order,'Column',{role:'prose'},parent);
+      documentTextParts(block.body,compactText).forEach((body,i)=>put(id+'-p'+(i+1),i,'Text',{
+        ...(i===0&&block.title!==undefined?{title:block.title}:{}),body
+      },id));
+      return;
+    }
+    if(block.type==='group'){
+      // Stable local container. Its children are ordinary native visuals, not
+      // a new renderer or HTML collage. Optional heading precedes the row.
+      const compatibleType=child=>child.type==='visual'?child.kind:child.type;
+      const sharedGrid=block.layout==='grid'&&block.blocks.every(child=>compatibleType(child)===compatibleType(block.blocks[0]));
+      put(id,order,'Column',sharedGrid?{role:'visual-group'}:{},parent);
+      if(block.title)put(id+'-title',0,'Text',{title:block.title},id);
+      const layoutId=id+'-layout';put(layoutId,1,block.layout==='grid'?'Row':'Column',{},id);
+      block.blocks.forEach((child,i)=>emitBlock(child,id+'-g'+(i+1),i,layoutId));
+      return;
+    }
     const {type,mode,...data}=block;
-    const nodeType=type==='text'?'Text':type==='figure'?'GenerativeFigure':type==='chart'?'Chart':type==='experiment'?'InteractiveScene':type==='learning'?'Assessment':data.kind;
-    const props=type==='visual'?data.spec:data;
-    events.push({v:1,op:'node.put',id:'block'+(i+1),order:i,...(spec.layout==='grid'?{parent:'document-grid'}:{}),type:nodeType,props});
+    const nodeType=type==='text'?'Text':type==='figure'?'GenerativeFigure':type==='chart'?'Chart':type==='scienceMap'?'ScienceMap':type==='experiment'?'InteractiveScene':type==='learning'?'Assessment':data.kind;
+    const props=type==='visual'||type==='scienceMap'?data.spec:data;
+    put(id,order,nodeType,props,parent);
+  };
+  const emitControls=()=>{
+    put('document-controls',controlOrder,'Row',{role:'parameters'});
+    controls.forEach((c,i)=>put('shared-'+c.key,i,CONTROL_TYPES[c.kind??'slider'],{label:c.label,bind:'/shared/'+c.key,default:c.value,min:c.min,max:c.max,step:c.step,...(c.unit?{unit:c.unit}:{}),...(c.options?{options:c.options}:{})},'document-controls'));
+  };
+  spec.blocks.forEach((block,i)=>{
+    emitBlock(block,'block'+(i+1),i,spec.layout==='grid'?'document-grid':undefined);
+    if(showControls&&adjacent&&anchor===i)emitControls();
   });
-  events.push({v:1,op:'surface.end',id:'document-scene'});
+  if(showControls&&(!adjacent||anchor<0))emitControls();
+  const nodeCount=events.filter(e=>e.op==='node.put').length;
+  if(nodeCount>LIMITS.nodes){
+    // Natural paragraph cuts can leave spare capacity. Pack the exact same
+    // text once more before deciding the scene cannot fit the protocol.
+    if(!compactText)return documentSceneSource(input,{partialArticle,compactText:true});
+    const longest=spec.blocks.reduce((best,b,i)=>b.type==='text'&&b.body.length>(spec.blocks[best]?.body?.length??0)?i:best,-1);
+    const path='blocks['+longest+'].body';
+    const error=Error(path+': document needs '+nodeCount+' nodes after splitting text (maximum '+LIMITS.nodes+'). Shorten this body ('+spec.blocks[longest].body.length+' UTF-16 units).');
+    error.code='VIE_TEXT_INVALID';error.path=path;throw error;
+  }
+  events.push({v:1,op:'surface.end',id:sceneId});
   const source=events.map(e=>JSON.stringify(e)+'\n').join('');
   if(new TextEncoder().encode(source).length>262144)throw Error('Document exceeds 256KB');
   return source;
@@ -7078,9 +7760,11 @@ function layoutFlow(spec){
   const nodes=spec.nodes,byId=new Map(nodes.map((n,i)=>[n.id,i])),next=new Map(nodes.map(n=>[n.id,[]]));
   for(const e of spec.edges)next.get(e.from).push(e.to);
   let tick=0;const indices=new Map(),low=new Map(),stack=[],active=new Set(),components=[];
-  function visit(id){indices.set(id,tick);low.set(id,tick++);stack.push(id);active.add(id);for(const to of next.get(id)){if(!indices.has(to)){visit(to);low.set(id,Math.min(low.get(id),low.get(to)));}else if(active.has(to))low.set(id,Math.min(low.get(id),indices.get(to)));}if(low.get(id)===indices.get(id)){const part=[];let x;do{x=stack.pop();active.delete(x);part.push(x);}while(x!==id);components.push(part.sort((a,b)=>byId.get(a)-byId.get(b)));}}
+  function visit(id){indices.set(id,tick);low.set(id,tick++);stack.push(id);active.add(id);for(const to of next.get(id)){if(!indices.has(to)){visit(to);low.set(id,Math.min(low.get(id),low.get(to)));}else if(active.has(to))low.set(id,Math.min(low.get(id),indices.get(to)));}if(low.get(id)===indices.get(id)){const part=[];let x;do{x=stack.pop();active.delete(x);part.push(x);}while(x!==id);components.push(part);}}
   nodes.forEach(n=>{if(!indices.has(n.id))visit(n.id);});
-  const group=new Map();components.forEach((c,i)=>c.forEach(id=>group.set(id,i)));
+  // Inside a cycle follow the declared traversal, so shuffled nodes don't turn
+  // forward transitions into extra returns. A root still starts at its first node.
+  const group=new Map();components.forEach((c,i)=>c.sort((a,b)=>indices.get(a)-indices.get(b)).forEach(id=>group.set(id,i)));
   const outgoing=components.map(()=>new Set()),incoming=components.map(()=>0),base=components.map(()=>0);
   for(const e of spec.edges){const a=group.get(e.from),b=group.get(e.to);if(a!==b&&!outgoing[a].has(b)){outgoing[a].add(b);incoming[b]++;}}
   const roots=components.filter((_,i)=>incoming[i]===0).map(c=>c[0]).sort((a,b)=>byId.get(a)-byId.get(b));
@@ -7100,7 +7784,12 @@ function validateFlowState(spec,input){
 }
 /** Freeze the mode default into durable results; explicit per-figure choice wins. */
 function flowPresentationSource(source,mode){
-  return source.split('\n').map(line=>{if(!line.trim())return line;const e=JSON.parse(line);if(e.op==='node.put'&&e.type==='Flow'&&e.props?.presentation===undefined)e.props={...e.props,presentation:mode==='study'?'guided':'overview'};return JSON.stringify(e);}).join('\n');
+  const lines=source.split('\n').map(line=>line.trim()?JSON.parse(line):line);
+  const hasProse=mode==='study'&&lines.some(e=>e?.op==='node.put'&&e.type==='Text'&&typeof e.props?.body==='string'&&e.props.body.trim());
+  return lines.map(e=>{if(typeof e==='string')return e;if(mode==='study'&&(e.op==='surface.begin'||e.op==='surface.end')){
+    if(e.id==='article-scene')e.id='study-article-scene';
+    else if(e.id==='document-scene'&&hasProse)e.id='study-document-scene';
+  }if(e.op==='node.put'&&e.type==='Flow'&&e.props?.presentation===undefined)e.props={...e.props,presentation:mode==='study'?'guided':'overview'};return JSON.stringify(e);}).join('\n');
 }
 /** Wide classification trees can reflow as nested groups; never duplicate DAG merges or flatten cycles. */
 function wideFlowTree(spec){
@@ -7303,10 +7992,11 @@ const LIMITS = Object.freeze({bytes: 262144, line: 65536, events: 300, nodes: 80
 /** Authoritative VIE v1 component-property contract. A property must have a
  * meaningful renderer/runtime consumer before it can be listed here. */
 const COMPONENT_CATALOG=Object.freeze({
+  ScienceMap:{props:['title','subtitle','axes','regions','lines','landmarks','boundaries','presets','initial','colors','lookup','legend'],description:'Bounded data-only two-coordinate region map with declared boundary/section/lookup semantics'},
   Chart:{props:['title','x','y','series','controls','inputs','regions','note'],description:'General formula/data chart with local controls and region fills; no generated code required'},
   Assessment:{props:['title','questions','answers'],description:'Deferred question set or scored answer sheet using validated question and answer data'},
   GenerativeFigure:{props:['title','html','css','js','height','state','bindings','preview'],description:'Topic-independent generated HTML/CSS/JS, isolated iframe; SVG/Canvas/WebGL and custom interaction, not bound to experiment templates'},
-  Column:{props:[],description:'Vertical layout'}, Row:{props:['role'],description:'Horizontal layout; role parameters groups compact controls below a graphic'},
+  Column:{props:['role'],description:'Vertical layout; role prose joins text fragments, visual-group frames a comparable grid'}, Row:{props:['role'],description:'Horizontal layout; role parameters groups compact controls below a graphic'},
   Split:{props:['ratio'],description:'Responsive text / visual split layout'},
   Card:{props:['title'],description:'Grouped content'}, Text:{props:['title','body'],description:'Explanatory text'},
   Metric:{props:['label','value','bind','unit','format'],description:'Numeric readout (number/integer/percent/signed)'},
@@ -7333,8 +8023,9 @@ const COMPONENT_DESCRIPTIONS=Object.freeze(Object.entries(COMPONENT_CATALOG)
   .map(([type,details])=>`${type} (${details.props.join(',')||'no props'}): ${details.description}`));
 const FORMATS=new Set(['number','integer','percent','signed']);
 /** Restricted live-text placeholders. No HTML and no eval. */
-function templatePaths(template){
-  if(typeof template!=='string'||template.length>1400)error('Invalid template text');
+const TEXT_LIMIT=1400, DOCUMENT_BODY_LIMIT=(LIMITS.nodes-1)*TEXT_LIMIT;
+function templatePaths(template,max=TEXT_LIMIT){
+  if(typeof template!=='string'||template.length>max)error('Invalid template text');
   const references=[];let count=0;
   const mask=template.replace(/\\\{\{[^{}]*\}\}/g,'\u0001');
   const pattern=/\{\{([^{}]*)\}\}/g;
@@ -7343,11 +8034,63 @@ function templatePaths(template){
     if(++count>12)error('Too many live text slots');
     const bits=match[1].split('|');const key=path(bits.shift());
     for(const filter of bits){
-      if(!/^(integer|fixed:[0-4]|signed:[0-4]|percent:[0-3]|unit:[A-Za-z%°μΩ\u4e00-\u9fff]{1,12})$/.test(filter))error('Invalid text filter: '+filter);
+      if(!/^(integer|fixed:[0-4]|signed:[0-4]|percent:[0-3]|(?:hex|bin)(?::(?:[1-9]|[12]\d|3[0-2]))?|unit:[A-Za-z%°μΩ\u4e00-\u9fff]{1,12})$/.test(filter))
+        error('Invalid text filter: '+(filter.length<=64?filter:filter.slice(0,64)+'… ('+filter.length+' UTF-16 units)'));
     }
     references.push(key);
   }
-  if(mask.replace(pattern,'').includes('{{')||mask.replace(pattern,'').includes('}}'))error('Unclosed text slot');
+  // Live slots were already parsed and validated, including any inside math.
+  // Do not treat the balanced closing braces of ordinary TeX (e.g. \frac{1}{\sqrt{2}}) as a slot.
+  // An unmatched opener, or a closing pair outside a closed, balanced math span, is still invalid.
+  const remainder=mask.replace(pattern,'\u0001');
+  if(remainder.includes('{{'))error('Unclosed text slot');
+  if(remainder.includes('}}')){
+    // Scan once; never retry a suffix search for each unmatched math opener.
+    let closing='',depth=0,underflow=false,pair=false;
+    const finish=()=>{
+      if(pair&&(depth!==0||underflow))error('Unclosed text slot');
+      closing='';depth=0;underflow=false;pair=false;
+    };
+    const abandon=()=>{
+      if(pair)error('Unclosed text slot');
+      finish();
+    };
+    for(let i=0;i<remainder.length;i++){
+      const c=remainder[i],n=remainder[i+1];
+      let token='';
+      if(c==='$'){
+        let end=i+1;while(remainder[end]==='$')end++;
+        const count=end-i;
+        token=count===1?'$':count===2?'$$':'invalid';
+        i=end-1;
+      }else if(c==='\\'&&'()[]'.includes(n??'\0')){
+        token=c+n;i++;
+      }else if(c==='\\'){
+        // Escaped braces are not group delimiters, including a literal closing brace
+        // next to a real closing brace. Still check the raw pair's math scope.
+        if(n==='}'&&remainder[i+2]==='}'){
+          if(!closing)error('Unclosed text slot');pair=true;
+        }
+        if(n!==undefined)i++;
+        continue;
+      }
+      if(token){
+        if(token===closing){finish();continue;}
+        if(closing)abandon();
+        closing=token==='$'||token==='$$'?token:token==='\\('? '\\)':token==='\\['?'\\]':'';
+        continue;
+      }
+      if(c==='\n'&&closing==='$'){abandon();continue;}
+      if(c==='}'&&n==='}'){
+        if(!closing)error('Unclosed text slot');pair=true;
+      }
+      if(closing){
+        if(c==='{')depth++;
+        else if(c==='}'&&--depth<0)underflow=true;
+      }
+    }
+    if(closing)abandon();
+  }
   return references;
 }
 function interpolateText(template,values={}){
@@ -7359,6 +8102,11 @@ function interpolateText(template,values={}){
     let string=Number.isInteger(value)?String(value):String(Number(value.toFixed(2)));
     for(const filter of filters){
       if(filter==='integer')string=String(Math.round(value));
+      else if(/^(?:hex|bin)\b/.test(filter)){
+        if(!Number.isSafeInteger(value))return '—';
+        const [base,width]=filter.split(':');
+        string=(value<0?'-':'')+(base==='hex'?'0x':'0b')+Math.abs(value).toString(base==='hex'?16:2).toUpperCase().padStart(Number(width)||1,'0');
+      }
       else if(filter.startsWith('fixed:'))string=value.toFixed(Number(filter.slice(6)));
       else if(filter.startsWith('signed:'))string=(value>0?'+':'')+value.toFixed(Number(filter.slice(7)));
       else if(filter.startsWith('percent:'))string=(value*100).toFixed(Number(filter.slice(8)))+'%';
@@ -7391,6 +8139,7 @@ function validateEvent(event) {
   const type=text(event.type,32);
   if(!ALLOWED.has(type)) error('Unsupported component: '+type);
   const props=shared(event.props??{});
+  if(type==='ScienceMap')return {v:1,op:'node.put',id:id(event.id),type,props:validateScienceMapSpec(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='Chart')return {v:1,op:'node.put',id:id(event.id),type,props:validateChartSpec(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='Assessment')return {v:1,op:'node.put',id:id(event.id),type,props:validateAssessment(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='GenerativeFigure')return {v:1,op:'node.put',id:id(event.id),type,props:validateFigureDefinition(props,true),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
@@ -7408,12 +8157,12 @@ function validateEvent(event) {
   for(const [key,value] of Object.entries(props)) {
     if(!/^[a-zA-Z][\w]*$/.test(key))error('Invalid prop key');
     if(!contract.includes(key))error('Unsupported prop '+type+'.'+key);
-    if(['label','title','body','unit','sourceLabel','kind'].includes(key)) {sanitized[key]=text(value,key==='body'?1400:700);if(['title','body'].includes(key))templatePaths(sanitized[key]);}
+    if(['label','title','body','unit','sourceLabel','kind'].includes(key)) {sanitized[key]=text(value,key==='body'?TEXT_LIMIT:700);if(['title','body'].includes(key))templatePaths(sanitized[key]);}
     else if(['bind','target'].includes(key))sanitized[key]=path(value);
     else if(key==='format'){if(!FORMATS.has(value))error('Unsupported format: '+value);sanitized[key]=value;}
     else if(key==='showAverage'){if(typeof value!=='boolean')error('Invalid showAverage flag');sanitized[key]=value;}
     else if(key==='ratio')sanitized[key]=number(value,0.2,0.8);
-    else if(key==='role'){if(value!=='parameters')error('Unsupported row role');sanitized[key]=value;}
+    else if(key==='role'){if(!(type==='Column'?['prose','visual-group']:['parameters']).includes(value))error('Unsupported '+type.toLowerCase()+' role');sanitized[key]=value;}
     else if(['xMin','xMax','yMin','yMax'].includes(key))sanitized[key]=number(value,-1000,1000);
     else if(key==='sampleX')sanitized[key]=typeof value==='string'?path(value):number(value,-1000,1000);
     else if(key==='action') {if(!['reset','set'].includes(value))error('Invalid action');sanitized[key]=value;}
@@ -7429,7 +8178,7 @@ function validateEvent(event) {
   if(['Slider','NumberInput','Toggle','SegmentedControl'].includes(type)) {
     if(!sanitized.bind)error('Slider requires a state binding');
     if(type==='Toggle'&&(sanitized.min!==0||sanitized.max!==1||sanitized.step!==1))error('Toggle requires 0/1 bounds');
-    if(type==='SegmentedControl'){if(!sanitized.options||new Set(sanitized.options.map(o=>o.value)).size!==sanitized.options.length||!sanitized.options.some(o=>o.value===sanitized.default))error('Invalid segmented default/options');for(const o of sanitized.options)assertSliderValue({min:sanitized.min??0,max:sanitized.max??100,step:sanitized.step??1},o.value);}
+    if(type==='SegmentedControl')Object.assign(sanitized,deriveNumericSelectBounds(sanitized,sanitized.options,sanitized.default,'SegmentedControl'));
     const min=sanitized.min??0,max=sanitized.max??100,step=sanitized.step??1;
     if(!(min<max))error('Slider min must be less than max');
     if(!(step>0&&step<=max-min))error('Slider step must be positive and within range');
@@ -7484,8 +8233,18 @@ function sliderConstraints(nodes){
   }
   return constraints;
 }
-const MATH_FNS=Object.freeze({sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,log:Math.log,log10:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,clamp:(x,a,b)=>Math.min(Math.max(x,a),b),step:(edge,x)=>x<edge?0:1,atan2:Math.atan2,asin:Math.asin,acos:Math.acos,hypot:Math.hypot});
-const MATH_CONST=Object.freeze({PI:Math.PI,E:Math.E});
+const MATH_FNS=Object.freeze({sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,log:Math.log,log10:Math.log10,exp:Math.exp,sigmoid:z=>{const a=Math.exp(-Math.abs(z));return z>=0?1/(1+a):a/(1+a);},tanh:Math.tanh,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,clamp:(x,a,b)=>Math.min(Math.max(x,a),b),step:(edge,x)=>x<edge?0:1,atan2:Math.atan2,asin:Math.asin,acos:Math.acos,hypot:Math.hypot});
+const MATH_CONST=Object.freeze({PI:Math.PI,pi:Math.PI,E:Math.E});
+ // Lowercase pi is a default constant only when no existing variable has that
+ // name. Preserve old, explicitly bound pi values (including invalid-value errors).
+ function isMathConstant(name,explicit=false){return Object.hasOwn(MATH_CONST,name)&&!(name==='pi'&&explicit);}
+/** Names used as values, not function calls; preserve previously valid control
+ * names when adding a new allowlisted function, and do not split exponents. */
+function mathExpressionReferences(expr){
+  if(typeof expr!=='string')return [];
+  const tokens=expr.matchAll(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*/g);
+  return [...new Set([...tokens].filter(m=>/^[A-Za-z_]/.test(m[0])&&!/^\s*\(/.test(expr.slice(m.index+m[0].length))).map(m=>m[0]))];
+}
 const EXPRESSION_CACHE=new Map();
 function evaluate(expr,data={}){
   if(typeof expr!=='string'||expr.length>300)error('Expression too long');
@@ -7518,10 +8277,10 @@ function evaluate(expr,data={}){
   let budget=0;
   const calculate=node=>{
     if(++budget>250)error('Expression complexity exceeded');
-    let result;
+    let result,mathematicalOverflow=false;
     if(node.op==='number')result=node.value;
     else if(node.op==='variable'){
-      if(Object.hasOwn(MATH_CONST,node.name))result=MATH_CONST[node.name];
+      if(isMathConstant(node.name,Object.hasOwn(data,node.name)))result=MATH_CONST[node.name];
       else {if(!Object.hasOwn(data,node.name)||!finite(data[node.name]))error('Unbound variable: '+node.name);result=data[node.name];}
     }else if(node.op==='unary')result=(node.sign==='-'?-1:1)*calculate(node.value);
     else if(node.op==='condition')result=calculate(node.check)!==0?calculate(node.yes):calculate(node.no);
@@ -7531,33 +8290,33 @@ function evaluate(expr,data={}){
         result=calculate(node.args[0])!==0?calculate(node.args[1]):calculate(node.args[2]);
       }else{
         const args=node.args.map(calculate);
-        const argc={clamp:3,step:2,atan2:2,asin:1,acos:1,hypot:2,sin:1,cos:1,tan:1,sqrt:1,abs:1,log:1,log10:1,exp:1,floor:1,ceil:1,round:1};
+        const argc={clamp:3,step:2,atan2:2,asin:1,acos:1,hypot:2,sin:1,cos:1,tan:1,sqrt:1,abs:1,log:1,log10:1,exp:1,sigmoid:1,tanh:1,floor:1,ceil:1,round:1};
         if(argc[node.name]!==undefined&&args.length!==argc[node.name]||(['min','max'].includes(node.name)&&args.length<1))error('Invalid argument count');
         result=MATH_FNS[node.name](...args);
       }
     }else if(node.op==='binary'){
       const a=calculate(node.left),b=calculate(node.right);
       if(['/','%'].includes(node.operator)&&b===0)error('Division by zero');
-      switch(node.operator){case '+':result=a+b;break;case '-':result=a-b;break;case '*':result=a*b;break;case '/':result=a/b;break;case '%':result=a%b;break;case '**':result=a**b;break;case '<':result=Number(a<b);break;case '>':result=Number(a>b);break;case '<=':result=Number(a<=b);break;case '>=':result=Number(a>=b);break;case '==':result=Number(a===b);break;case '!=':result=Number(a!==b);break;default:error('Unsupported operator');}
+      switch(node.operator){case '+':result=a+b;break;case '-':result=a-b;break;case '*':result=a*b;break;case '/':result=a/b;mathematicalOverflow=Math.abs(result)===Infinity;break;case '%':result=a%b;break;case '**':result=a**b;mathematicalOverflow=Math.abs(result)===Infinity&&a!==0&&(a>0||Number.isInteger(b));break;case '<':result=Number(a<b);break;case '>':result=Number(a>b);break;case '<=':result=Number(a<=b);break;case '>=':result=Number(a>=b);break;case '==':result=Number(a===b);break;case '!=':result=Number(a!==b);break;default:error('Unsupported operator');}
     }
-    if(!finite(result)||Math.abs(result)>1e12)error('Numeric overflow');
+    if(!finite(result)||Math.abs(result)>1e12){const e=new Error('Numeric overflow');if(finite(result)||mathematicalOverflow||(node.op==='call'&&node.name==='exp'&&result===Infinity))e.code='VIE_NUMERIC_LIMIT';throw e;}
     return result;
   };
   return calculate(ast);
 }
-function variables(state) { const vars=Object.create(null);for(const [k,v] of Object.entries(state)) {const key=k.split('/').at(-1);if(typeof v==='number'&&/^[A-Za-z_]\w*$/.test(key))vars[key]=v;}return vars; }
-function derivedValue(expr, state){return evaluate(expr,variables(state));}
+function variables(state) { const vars=Object.create(null);for(const [k,v] of Object.entries(state)) {const key=k.split('/').at(-1);if(typeof v==='number'&&/^[A-Za-z_]\w*$/.test(key))vars[key]=v;else if(key==='pi')vars.pi=NaN;}return vars; }
+function derivedValue(expr, state, declaredPi=false){const data=variables(state);if(declaredPi&&!Object.hasOwn(data,'pi'))data.pi=NaN;return evaluate(expr,data);}
 /** A finite-value-only result channel. Invalid runtime numbers never enter
  * scene.state, derived values, checkpoint JSON, or SVG attributes. */
 function computeDerived(scene){
   const values={...scene.state};
   const failures=new Map();
-  const maxPasses=Object.keys(scene.formulas).length+1;
+  const maxPasses=Object.keys(scene.formulas).length+1,declaredPi=Object.keys(scene.formulas).some(key=>key.endsWith('/pi'));
   for(let pass=0;pass<maxPasses;pass++){
     let changed=false;
     for(const [key,expr] of Object.entries(scene.formulas)){
       try{
-        const result=derivedValue(expr,values);
+        const result=derivedValue(expr,values,declaredPi);
         if(values[key]!==result){values[key]=result;changed=true;}
         failures.delete(key);
       }catch(cause){failures.set(key,String(cause.message||cause));}
@@ -7582,7 +8341,7 @@ function validateFormulas(scene){
     if(Object.hasOwn(scene.state,key))errors.push('Derived state conflicts with input: '+key);
     // Evaluate once with dummy finite placeholders to check syntax independent
     // of runtime division by zero. Numeric domain errors are nonfatal here.
-    const names=[...new Set(expr.match(/\b[A-Za-z_][A-Za-z_0-9]*\b/g)??[])].filter(x=>!/^e\d+$/i.test(x)&&!Object.hasOwn(MATH_FNS,x)&&!Object.hasOwn(MATH_CONST,x)&&x!=='if');
+    const names=mathExpressionReferences(expr).filter(x=>!isMathConstant(x,aliases.has(x)));
     for(const name of names)if(!aliases.has(name))errors.push('Unknown expression input: '+key+' -> '+name);
     references.set(key,names.filter(name=>formulaAliases.has(name)).map(name=>formulaAliases.get(name)));
     // Check lexical/syntax errors even when the real inputs are not yet usable.
@@ -8090,23 +8849,27 @@ function buildTemplateScene({templateId,parameters={},spec}={}){
 
 
 function previewDocumentBlock(block) {
-  return block?.type==='learning'&&(block.questions||block.quiz&&!block.stages?.length)
+  return block?.type==='learning'&&(block.questions||block.numeric!==undefined||block.quiz&&!block.stages?.length)
     ? {type:'text',body:'题组正在校验…'} : block;
 }
 
 /** Decode only complete document blocks. Incomplete executable strings never run. */
 class DocumentPreview {
   constructor(){this.reset();}
-  reset(){this.raw='';this.bytes=0;this.cursor=0;this.depth=0;this.quoted=false;this.escape=false;this.begin=-1;this.blocks=[];this.array=false;this.closed=false;this.source='';this.pendingDecoder=null;this.pendingStart=-1;this.pendingSignature='';this.waitingQuestions=false;}
+  reset(){this.header=undefined;this.title=undefined;this.raw='';this.bytes=0;this.cursor=0;this.depth=0;this.quoted=false;this.escape=false;this.begin=-1;this.blocks=[];this.array=false;this.closed=false;this.source='';this.stableSource='';this.pendingDecoder=null;this.pendingStart=-1;this.pendingSignature='';this.waitingQuestions=false;}
   update(raw){
-    if(typeof raw!=='string'||raw.length>245760)return '';
+    if(typeof raw!=='string'){this.reset();return '';}
+    const append=raw.startsWith(this.raw);
+    // A replacement prefix is a different draft: never carry old content,
+    // title or pending decoder into its provisional surface.
+    if(!append)this.reset();
+    if(raw.length>245760)return this.source;
     if(raw===this.raw)return this.source;
-    const append=raw.startsWith(this.raw),offset=append?this.raw.length:0;
+    const offset=append?this.raw.length:0;
     const last=raw.charCodeAt(offset-1),first=raw.charCodeAt(offset);
     const joinsPair=last>=0xd800&&last<=0xdbff&&first>=0xdc00&&first<=0xdfff;
     const bytes=(append?this.bytes:0)+new TextEncoder().encode(raw.slice(joinsPair?offset-1:offset)).length-(joinsPair?3:0);
-    if(bytes>245760)return '';
-    if(!append)this.reset();
+    if(bytes>245760)return this.source;
     this.bytes=bytes;
     this.raw=raw;
     if(!this.array){
@@ -8114,10 +8877,9 @@ class DocumentPreview {
       for(const m of matches){
         try{const prefix=raw.slice(0,m.index).trim().replace(/,$/,'');const header=JSON.parse(prefix+'}');if(header.title!==undefined&&typeof header.title!=='string'||Object.keys(header).some(k=>!DOCUMENT_CONTRACT.fields.filter(x=>x!=='blocks').includes(k)))continue;this.header=header;this.title=header.title??'交互图解';this.array=true;this.cursor=m.index+m[0].length;this.depth=2;found=true;break;}catch{}
       }
-      if(!found)return '';
+      if(!found)return this.source;
 
     }
-    let changed=false;
     for(;this.cursor<raw.length&&!this.closed;this.cursor++){
       const c=raw[this.cursor];
       if(this.quoted){if(this.escape)this.escape=false;else if(c==='\\')this.escape=true;else if(c==='"')this.quoted=false;continue;}
@@ -8128,18 +8890,22 @@ class DocumentPreview {
         if(this.depth===2&&this.begin>=0){
           try{
             const block=JSON.parse(raw.slice(this.begin,this.cursor+1));
-            validateDocumentSpec({...this.header,blocks:[block]});
             const preview=previewDocumentBlock(block);
+            // Validate the prefix against the actual declared layout. This
+            // preserves group validation and never activates scored questions.
+            if(preview!==block)validateDocumentSpec({...this.header,blocks:[...this.blocks,block]},{partialArticle:true});
+            // A final numeric exercise is allowed in an article, but its answers
+            // and placeholder must not be appended to the validated prose prefix.
+            const candidate=preview!==block&&this.header.layout==='article'&&block.numeric!==undefined?this.blocks:[...this.blocks,preview];
+            const next=documentSceneSource({...this.header,blocks:candidate},{partialArticle:true});
             if(preview!==block)this.waitingQuestions=true;
-            this.blocks.push(preview);
-            changed=true;
-          }catch{this.closed=true;}
+            this.blocks=candidate;this.source=next;this.stableSource=next;this.pendingSignature='';
+          }catch{this.closed=true;this.source=this.stableSource||this.source;}
           this.begin=-1;
         }
         if(this.depth<2)this.closed=true;
       }
     }
-    if(changed){try{this.source=documentSceneSource({...this.header,blocks:this.blocks});this.pendingSignature='';}catch{this.source='';this.closed=true;}}
     // Preview a completed HTML field while its JavaScript is still being generated.
     // The internal marker is never accepted on public document input.
     if(!this.closed&&this.begin>=0){
@@ -8150,9 +8916,24 @@ class DocumentPreview {
           const block={type:'figure',title:fields.title??this.title,html:fields.html,css:decoder.inString&&decoder.currentField==='css'?'':fields.css??'',js:''};
           for(const key of ['state','bindings'])if(fields[key])try{block[key]=JSON.parse(fields[key]);}catch{}
           const signature=JSON.stringify(block);
-          if(signature!==this.pendingSignature){const source=documentSceneSource({...this.header,blocks:[...this.blocks,block]}),lines=source.split('\n').filter(Boolean).map(s=>JSON.parse(s));const figures=lines.filter(e=>e.op==='node.put'&&e.type==='GenerativeFigure');figures.at(-1).props.preview=true;this.source=lines.map(e=>JSON.stringify(e)).join('\n')+'\n';this.pendingSignature=signature;}
+          if(signature!==this.pendingSignature){const source=documentSceneSource({...this.header,blocks:[...this.blocks,block]},{partialArticle:true}),lines=source.split('\n').filter(Boolean).map(s=>JSON.parse(s));const figures=lines.filter(e=>e.op==='node.put'&&e.type==='GenerativeFigure');figures.at(-1).props.preview=true;this.source=lines.map(e=>JSON.stringify(e)).join('\n')+'\n';this.pendingSignature=signature;}
         }catch{}
       }
+    }
+    if(this.closed&&raw.trimEnd().endsWith('}')){
+      try{
+        const full=JSON.parse(raw);
+        // A complete JSON document is authoritative, irrespective of field
+        // ordering. Some models emit controls/derive/title after blocks; the
+        // streaming prefix may have stopped at a forward binding. Revalidate
+        // the final object rather than staying stuck on the earlier header.
+        const blocks=full.blocks.map(previewDocumentBlock),waiting=blocks.some((block,i)=>block!==full.blocks[i]);
+        if(waiting)validateDocumentSpec(full);
+        const safeBlocks=full.layout==='article'?blocks.filter((block,i)=>block===full.blocks[i]||full.blocks[i]?.numeric===undefined):blocks;
+        const next=documentSceneSource({...full,blocks:safeBlocks});
+        this.source=next;this.stableSource=next;this.waitingQuestions=waiting;this.pendingSignature='';
+        this.title=full.title??this.title;
+      }catch{/* Retain the last validated prefix until the host returns diagnostics. */}
     }
     return this.source;
   }
@@ -8162,7 +8943,7 @@ function sourceFromArguments(fields,documentPreview){
   if(fields.source)return fields.source;
   if(fields.document!==undefined||fields.spec){
     const specText=fields.document??fields.spec;
-    if(!fields.kind){const source=documentPreview.update(specText);if(documentPreview.array)return source;}
+    if(!fields.kind){const source=documentPreview.update(specText);if(documentPreview.array||source&&!specText.trimEnd().endsWith('}'))return source;}
     // Avoid reparsing a large unfinished JSON/code string for every token.
     if(!specText.trimEnd().endsWith('}'))return '';
     try{
@@ -8171,9 +8952,10 @@ function sourceFromArguments(fields,documentPreview){
       if(!Array.isArray(spec.blocks))return storySceneSource(spec);
       const blocks=spec.blocks.map(previewDocumentBlock);
       documentPreview.waitingQuestions=blocks.some((block,index)=>block!==spec.blocks[index]);
-      return documentSceneSource({...spec,blocks});
+      const safeBlocks=spec.layout==='article'?blocks.filter((block,i)=>block===spec.blocks[i]||spec.blocks[i]?.numeric===undefined):blocks;
+      return documentSceneSource({...spec,blocks:safeBlocks});
     }catch{}
-    return '';
+    return fields.kind?'':documentPreview.source;
   }
   if(fields.preset){try{return makePresetSource(fields.preset);}catch{}}
   if(fields.query&&fields.templateId){try{return buildTemplateScene({templateId:fields.templateId,parameters:fields.parameters?JSON.parse(fields.parameters):{}}).source;}catch{}}
@@ -8244,13 +9026,46 @@ function installControlPresentation(root){
   return {refresh,dispose(){if(disposed)return;disposed=true;observer.disconnect();win.cancelAnimationFrame(pending);root.removeEventListener('input',change,true);root.removeEventListener('change',change,true);root.removeEventListener('click',click,true);win.removeEventListener('vie:statechange',schedule);inputs.clear();}};
 }
 
-  /** Topic-neutral learning data. Never execute authored JavaScript on the Host. */
+  function validateNumericExercise(input) {
+  const fail=msg=>{throw Error('VIE_LEARNING_INVALID: numeric.'+msg)};
+  const object=(v,keys,label)=>{if(!v||typeof v!=='object'||Array.isArray(v)||Object.getPrototypeOf(v)!==Object.prototype)fail(label+' must be an object');if(Object.keys(v).some(k=>!keys.includes(k)))fail(label+' has unknown fields')};
+  const str=(v,label,max,required=true)=>{if(typeof v!=='string'||v.length>max||(required&&!v.trim())||/[\x00-\x08\x0b\x0e-\x1f]/.test(v))fail(label+' must be bounded text');return v.trim()};
+  const number=(v,label,min)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||Math.abs(v)>1e15)fail(label+' must be finite and in range');return Object.is(v,-0)?0:v};
+  object(input,['question','fields','explanation'],'exercise');
+  if(!Array.isArray(input.fields)||!input.fields.length||input.fields.length>6)fail('fields must contain 1–6 entries');
+  const fields=input.fields.map((field,i)=>{
+    const key='fields['+i+']';
+    object(field,['label','answer','unit','tolerance'],key);
+    return {label:str(field.label,key+'.label',100),answer:number(field.answer,key+'.answer',-1e15),...(field.unit===undefined?{}:{unit:str(field.unit,key+'.unit',24,false)}),tolerance:field.tolerance===undefined?0:number(field.tolerance,key+'.tolerance',0)};
+  });
+  if(new Set(fields.map(f=>f.label)).size!==fields.length)fail('fields must have distinct labels');
+  return {question:str(input.question,'question',2000),fields,...(input.explanation===undefined?{}:{explanation:str(input.explanation,'explanation',2000,false)})}
+}
+function parseNumericAnswer(raw) {
+  if(typeof raw!=='string'||raw.length>80)return null;
+  const s=raw.normalize('NFKC').trim().replace(/[\u2212\ufe63]/g,'-');
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s))return null;
+  const value=Number(s);
+  if(!Number.isFinite(value)||Math.abs(value)>1e15||value===0&&/[1-9]/.test(s.split(/[eE]/)[0]))return null;
+  return Object.is(value,-0)?0:value;
+}
+function gradeNumericExercise(spec,raw) {
+  const values=Array.isArray(raw)&&raw.length===spec.fields.length?raw.map(parseNumericAnswer):[];
+  if(values.length!==spec.fields.length||values.some(v=>v===null))return null;
+  return spec.fields.map((field,i)=>{
+    const difference=Math.abs(values[i]-field.answer);
+    const epsilon=field.tolerance===0?0:Math.min(field.tolerance*1e-9,4*Number.EPSILON*Math.max(Math.abs(values[i]),Math.abs(field.answer),field.tolerance));
+    return {value:values[i],correct:difference<=field.tolerance+epsilon};
+  })
+}
+
+/** Topic-neutral learning data. Never execute authored JavaScript on the Host. */
 function validateLearningDefinition(input,withRoot=false){
  const fail=message=>{throw Error('VIE_LEARNING_INVALID: '+message);};
  const object=(v,path,keys)=>{if(!v||typeof v!=='object'||Array.isArray(v))fail(path+' must be an object');for(const k of Object.keys(v))if(!keys.includes(k))fail(path+'.'+k+' is unknown');};
  const text=(v,path,max=1000)=>{if(typeof v!=='string'||v.length>max)fail(path+' must be text (max '+max+')');return v;};
  const requiredText=(v,path,max=1000)=>{const s=text(v,path,max);if(!s.trim())fail(path+' must not be blank');return s;};
- object(input,'learning',['type','title','key','legend','note','stages','quiz','questions','baseHtml','baseMobileHtml','readouts',...(withRoot?['root']:[])]);
+ object(input,'learning',['type','title','key','legend','note','stages','quiz','questions','numeric','baseHtml','baseMobileHtml','readouts',...(withRoot?['root']:[])]);
  const out={title:requiredText(input.title??'交互演示','title',100),key:input.key??'learning'};
  if(typeof out.key!=='string'||!/^[a-zA-Z][\w-]{0,30}$/.test(out.key)||['__proto__','constructor','prototype'].includes(out.key))fail('key is invalid');
  for(const k of ['legend','note'])if(input[k]!==undefined)out[k]=text(input[k],k);
@@ -8290,7 +9105,11 @@ function validateLearningDefinition(input,withRoot=false){
   if(!Array.isArray(input.questions)||input.questions.length<1||input.questions.length>32)fail('questions needs 1–32 entries');
   out.questions=input.questions.map((q,i)=>{object(q,'questions['+i+']',['title','question','options','correct','explanation']);const {title,explanation,...quiz}=q;let clean;try{clean=validateLearningDefinition({quiz}).quiz;}catch(e){fail('questions['+i+']: '+e.message);}return {...clean,...(title!==undefined?{title:requiredText(title,'questions['+i+'].title',100)}:{}),...(explanation!==undefined?{explanation:text(explanation,'questions['+i+'].explanation',2000)}:{})};});
  }
- if(!out.stages.length&&!out.quiz&&!out.questions)fail('stages, quiz or questions is required');
+ if(input.numeric!==undefined){
+  if(input.quiz!==undefined||input.questions!==undefined||stages.length)fail('numeric cannot be mixed with quiz, questions or stages');
+  out.numeric=validateNumericExercise(input.numeric);
+ }
+ if(!out.stages.length&&!out.quiz&&!out.questions&&!out.numeric)fail('stages, quiz, questions or numeric is required');
  if(new TextEncoder().encode(JSON.stringify(out)).length>40000)fail('learning data exceeds 40KB');
  return out;
 }
@@ -8317,10 +9136,21 @@ function validateLearningCalls(js){
 function isLearningQuestionGroup(blocks){return Array.isArray(blocks)&&blocks.length>1&&blocks.every(b=>b&&b.type==='learning'&&b.quiz&&Object.keys(b).every(k=>['type','title','key','quiz'].includes(k)));}
 
   /** Runs inside the opaque figure. Topic-neutral stages and local understanding checks. */
+/** Plain, trusted DOM only; common scalar subscript labels such as T_AB and |T|max. */
+function learningReadoutLabel(node,label){
+  const match=/^([A-Za-z\u0370-\u03ff][A-Za-z\u0370-\u03ff0-9]{0,7}|\|[A-Za-z\u0370-\u03ff][A-Za-z\u0370-\u03ff0-9]{0,7}\|)(?:_([A-Za-z0-9]{1,12})|(max|min|avg|rms))$/u.exec(label);
+  if(!match){node.textContent=label;return;}
+  const sub=node.ownerDocument.createElement('sub');sub.textContent=match[2]??match[3];node.replaceChildren(node.ownerDocument.createTextNode(match[1]),sub);
+}
+function learningReadoutValue(value){
+  return value!==undefined&&value!==null&&!(typeof value==='string'&&(!value.trim()||/^(?:—|–|-|未计算|未知|N\/A)$/i.test(value.trim())));
+}
+
 function mountLearning(options){
   options={...validateLearningDefinition(options,true),root:options.root};
   const root=typeof options.root==='string'?document.querySelector(options.root):options.root;
   if(!root)throw Error('Learning root not found');
+  if(options.numeric)return mountNumericExercise(root,options);
   if(options.questions)return mountQuestionSet(root,options);
   const stages=options.stages??[],quiz=options.quiz,key=options.key??'learning';
   if(!/^[a-zA-Z][\w-]{0,30}$/.test(key)||!Array.isArray(stages)||stages.length>8||(!stages.length&&!quiz))throw Error('Invalid learning configuration');
@@ -8333,12 +9163,17 @@ function mountLearning(options){
   const commit=()=>VIE.setState({...VIE.state,[key]:{stage:stageIndex,answer}});
   let panel,tabs,description,caption,readouts;
   if(stages.length){
+    card.classList.add('vie-learn--stages');
+    const stageStyle=el('style');stageStyle.textContent="/* Compact stages only; numeric questions, generic charts and SDK controls are unchanged. */\n.vie-learn.vie-learn--stages{gap:8px}\n.vie-learn--stages .vie-learn-panel{min-width:0;max-width:100%}\n[data-vie-runtime] #vie-root .vie-learn--stages .vie-learn-tabs,.vie-learn--stages .vie-learn-tabs{\n display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:5px;\n padding:0 0 8px;border:0;border-bottom:1px solid var(--vie-stroke,#ddd);border-radius:0;background:transparent;margin:0;\n}\n[data-vie-runtime] #vie-root .vie-learn--stages .vie-learn-tabs button,.vie-learn--stages .vie-learn-tabs button{\n flex:0 1 auto;max-width:100%;min-height:32px;padding:4px 10px;border:1px solid transparent;border-radius:7px;\n background:transparent;box-shadow:none;font:500 13px/1.45 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;color:var(--vie-muted,#555);white-space:normal;overflow-wrap:anywhere;\n}\n[data-vie-runtime] #vie-root .vie-learn--stages .vie-learn-tabs button[aria-selected=true],.vie-learn--stages .vie-learn-tabs button[aria-selected=true]{\n background:color-mix(in srgb,var(--vie-primary,#333) 8%,transparent);color:var(--vie-ink,#222);font-weight:650;border-color:color-mix(in srgb,var(--vie-primary,#333) 15%,var(--vie-stroke,#ddd));box-shadow:none;\n}\n.vie-learn--stages .vie-learn-tabs button:focus-visible{outline:2px solid var(--vie-primary,#333);outline-offset:2px}\n.vie-learn--stages .vie-learn-description{padding:0;margin:0;background:transparent;border:0;border-radius:0;line-height:1.65;overflow-wrap:anywhere}\n.vie-learn--stages .vie-learn-description strong{color:var(--vie-ink,#222);font-weight:650;font-size:14px}\n.vie-learn--stages .vie-learn-description p{margin:.2em 0 0;font-size:14px;color:var(--vie-ink,#222)}\n.vie-learn--stages .vie-learn-readouts{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 17px;min-width:0;margin:4px 0 0;padding:0}\n.vie-learn--stages .vie-learn-readouts>div{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px;max-width:100%;min-width:0;border:0;background:transparent;padding:0}\n.vie-learn--stages .vie-learn-readouts dt{color:var(--vie-muted,#555);font-size:13px}\n.vie-learn--stages .vie-learn-readouts dt sub{font-size:.73em;line-height:0}\n.vie-learn--stages .vie-learn-readouts dd{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin:0;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--vie-ink,#222);overflow-wrap:anywhere}\n.vie-learn--stages .vie-learn-readouts dd small{font-size:12px;font-weight:400;color:var(--vie-muted,#555)}\n.vie-learn--stages [hidden]{display:none!important}\n@media(max-width:440px){.vie-learn--stages .vie-learn-tabs button,[data-vie-runtime] #vie-root .vie-learn--stages .vie-learn-tabs button{min-height:36px;padding:5px 7px;font-size:12px}}\n@media(forced-colors:active){.vie-learn--stages .vie-learn-tabs button[aria-selected=true]{border-color:Highlight;color:Highlight;forced-color-adjust:auto}}\n";card.append(stageStyle);
     panel=el('div','vie-learn-panel');panel.id='vie-learning-panel-'+key;panel.setAttribute('role','tabpanel');panel.tabIndex=0;
     tabs=el('div','vie-learn-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',options.title??'学习阶段');
     stages.forEach((stage,i)=>{const b=el('button','',stage.label??String(i+1));b.type='button';b.id='vie-learning-tab-'+key+'-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls',panel.id);b.onclick=()=>{stageIndex=i;draw();commit();};tabs.append(b);});
     tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?stages.length-1:(stageIndex+(e.key==='ArrowRight'?1:stages.length-1))%stages.length;tabs.children[next].click();tabs.children[next].focus();};
     description=el('div','vie-learn-description');description.setAttribute('aria-live','polite');caption=el('p');description.append(el('strong'),caption);card.append(panel,tabs,description);
-    if(options.readouts?.length)readouts=VIE.ui.readouts({root:card,items:options.readouts.map(item=>({...item,value:'—'}))});
+    if(options.readouts?.length){
+      const element=el('dl','vie-sdk-readouts vie-learn-readouts'),rows=new Map();element.setAttribute('aria-label','当前读数');element.hidden=true;
+      options.readouts.forEach(item=>{const wrap=el('div'),label=el('dt'),dd=el('dd'),number=el('span','vie-learn-value'),unit=el('small','vie-learn-unit',item.unit??'');learningReadoutLabel(label,item.label);unit.hidden=!item.unit;wrap.hidden=true;dd.append(number,unit);wrap.append(label,dd);element.append(wrap);rows.set(item.id,{wrap,number});});card.append(element);readouts={element,rows};
+    }
   }
   if(options.note)card.append(el('small','vie-learn-note',options.note));
   let choices,feedback;
@@ -8360,13 +9195,13 @@ function mountLearning(options){
           target.style.visibility='visible';
         }
       }
-      for(const item of options.readouts??[])readouts.set(item.id,{value:stage.values?.[item.id]??'—'});
-      panel.setAttribute('aria-labelledby',tabs.children[stageIndex].id);[...tabs.children].forEach((b,i)=>{b.setAttribute('aria-selected',String(i===stageIndex));b.tabIndex=i===stageIndex?0:-1;});description.firstChild.textContent=stage.title??stage.label??'';caption.textContent=stage.caption??'';}
+      if(readouts){let available=0;for(const item of options.readouts??[]){const value=stage.values?.[item.id],row=readouts.rows.get(item.id),visible=learningReadoutValue(value);row.wrap.hidden=!visible;row.number.textContent=visible?String(value):'';if(visible)available++;}readouts.element.hidden=!available;}
+      panel.setAttribute('aria-labelledby',tabs.children[stageIndex].id);[...tabs.children].forEach((b,i)=>{b.setAttribute('aria-selected',String(i===stageIndex));b.tabIndex=i===stageIndex?0:-1;});description.firstChild.textContent=stage.title??stage.label??'';caption.textContent=stage.caption??'';caption.hidden=!caption.textContent;description.firstChild.hidden=!description.firstChild.textContent;description.hidden=caption.hidden&&description.firstChild.hidden;}
     if(choices){[...choices.querySelectorAll('input')].forEach((input,i)=>{input.checked=i===answer;});feedback.hidden=answer<0;feedback.dataset.correct=String(answer===quiz.correct);feedback.textContent=answer<0?'':(answer===quiz.correct?'回答正确。':'再想一想。')+(quiz.options[answer].feedback??'');}
   }
   const restore=()=>{saved();draw();};window.addEventListener('vie:statechange',restore);root.replaceChildren(card);draw();
   let width=root.clientWidth;const resize=new ResizeObserver(()=>{if(root.clientWidth!==width){width=root.clientWidth;draw();}});resize.observe(root);
-  return {dispose(){resize.disconnect();window.removeEventListener('vie:statechange',restore);readouts?.dispose();root.replaceChildren();}};
+  return {dispose(){resize.disconnect();window.removeEventListener('vie:statechange',restore);root.replaceChildren();}};
 }
 
 /** Shared, local-only exercise runner. Answers and score survive remounting. */
@@ -8387,6 +9222,86 @@ function mountQuestionSet(root,options){
   const foot=el('div','vie-question-foot'),next=el('button','vie-question-next',index===qs.length-1?'查看结果 →':'下一题 →');next.type='button';next.disabled=!locked;next.onclick=()=>{if(answers[index]<0)return;if(index===qs.length-1)done=true;else index++;draw();save();root.querySelector('h3')?.focus();};heading.tabIndex=-1;foot.append(next);card.append(foot);root.replaceChildren(card);
  }
  const onState=()=>{const before=JSON.stringify([index,answers,done]);restore();if(JSON.stringify([index,answers,done])!==before)draw();};window.addEventListener('vie:statechange',onState);restore();draw();return {dispose(){window.removeEventListener('vie:statechange',onState);root.replaceChildren();}};
+}
+
+
+let numericFeedbackSequence=0; /** Local numeric practice, explicit check and a sign control for mobile keyboards. */
+function mountNumericExercise(root,options) {
+  const spec=validateNumericExercise(options.numeric),doc=root.ownerDocument,abort=new AbortController(),key=options.key??'learning';
+  const serialized=JSON.stringify(spec);let hash=2166136261;for(let i=0;i<serialized.length;i++)hash=Math.imul(hash^serialized.charCodeAt(i),16777619);
+  const revision=serialized.length+':'+(hash>>>0).toString(16);
+  const el=(tag,className,text)=>{const node=doc.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node};
+  const on=(n,event,fn)=>n.addEventListener(event,fn,{signal:abort.signal});
+  root.replaceChildren();
+  const style=el('style');style.textContent=".vie-numeric-exercise{display:grid;gap:12px;width:100%;min-width:0;margin:0}.vie-numeric-question{margin:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}.vie-numeric-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:end;min-width:0}.vie-numeric-field{display:grid;gap:4px;min-width:0;font-weight:550}.vie-numeric-label{overflow-wrap:anywhere;white-space:normal}.vie-numeric-input{font:inherit;font-variant-numeric:tabular-nums;box-sizing:border-box;display:block;min-width:0;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--vie-stroke,#ccc);border-radius:9px;background:var(--vie-bg,#fff);color:var(--vie-ink,#222)}.vie-numeric-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.vie-numeric-sign,.vie-numeric-reset,.vie-numeric-check{font:inherit;min-width:44px;min-height:44px}.vie-numeric-sign:focus-visible,.vie-numeric-input:focus-visible{outline:2px solid var(--vie-primary);outline-offset:2px}.vie-numeric-result,.vie-numeric-summary,.vie-numeric-explanation{overflow-wrap:anywhere;margin:0}.vie-numeric-result{grid-column:1/-1;font-size:13px}.vie-numeric-explanation{padding:12px;border-radius:10px;background:var(--vie-layer,#f7f7f7)}.vie-numeric-summary{font-size:13px;color:var(--vie-muted,#626874)}.vie-numeric-summary:empty{display:none}.vie-numeric-input[aria-invalid=true]{border-color:var(--vie-warning,#b94836)}.vie-numeric-exercise [hidden]{display:none!important}";
+  const form=el('form','vie-numeric-exercise'),question=el('p','vie-numeric-question',spec.question);
+  form.append(question);
+  const feedbackPrefix="vie-numeric-feedback-"+(++numericFeedbackSequence); const fields=spec.fields.map((f,index)=>{
+    const row=el('div','vie-numeric-row'),label=el('label','vie-numeric-field'),name=el('span','vie-numeric-label',f.label+(f.unit?'（'+f.unit+'）':'')),input=el('input','vie-numeric-input');
+    input.type='text'; input.inputMode='decimal'; input.autocomplete='off';input.spellcheck=false;input.maxLength=80;
+    input.setAttribute('aria-label',f.label+(f.unit?' ('+f.unit+')':''));
+    label.append(name,input);
+    const sign=el('button','vie-numeric-sign','±');sign.type='button';sign.setAttribute('aria-label','切换'+f.label+'的正负号');
+    const result=el('p','vie-numeric-result');result.id=feedbackPrefix+'-'+index;result.hidden=true;
+    row.append(label,sign,result);form.append(row);
+    return {input,sign,result,field:f};
+  });
+  const actions=el('div','vie-numeric-actions'),submit=el('button','vie-numeric-check primary','检查答案'),reset=el('button','vie-numeric-reset','清空'),summary=el('p','vie-numeric-summary'),explanation=el('p','vie-numeric-explanation');
+  submit.type='button';reset.type='button';summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');explanation.hidden=true;
+  actions.append(submit,reset);form.append(actions,summary,explanation);root.append(style,form);
+  let checked=false,localSequence=0;
+  const values=()=>fields.map(f=>f.input.value);
+  const clearFeedback=()=>{
+    fields.forEach(({result,input})=>{result.hidden=true;result.textContent='';input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')});
+    explanation.hidden=true;explanation.textContent='';
+    submit.disabled=values().some(v=>parseNumericAnswer(v)===null);
+    summary.textContent=submit.disabled?'请填写所有有效数值。':'';
+  };
+  const commit=()=>VIE.setState({...VIE.state,[key]:{numericRevision:revision,numericSequence:++localSequence,values:values(),checked}});
+  const invalidate=()=>{checked=false;clearFeedback();commit()};
+  const reveal=()=>{
+    const graded=gradeNumericExercise(spec,values());
+    if(!graded){checked=false;clearFeedback();return;}
+    checked=true;
+    const n=graded.reduce((sum,item)=>sum+Number(item.correct),0);
+    fields.forEach(({result,input,field},i)=>{
+      const item=graded[i];
+      result.hidden=false;input.setAttribute('aria-describedby',result.id);
+      result.textContent=item.correct?'正确':'不正确，参考值：'+field.answer+(field.unit?' '+field.unit:'');
+      if(item.correct)input.removeAttribute('aria-invalid');else input.setAttribute('aria-invalid','true');
+    });
+    summary.textContent='答对 '+n+' / '+graded.length+' 项'+(n===graded.length?'，全部正确。':'。');
+    if(spec.explanation){explanation.hidden=false;explanation.textContent=spec.explanation}
+  };
+  const restore=()=>{
+    const saved=VIE.state[key],valid=saved?.numericRevision===revision&&Array.isArray(saved.values)&&saved.values.length===fields.length&&saved.values.every(v=>typeof v==='string'&&v.length<=80);
+    // The parent echoes state asynchronously; never overwrite a newer local edit
+    // with a late initial or older reply. Outer reset reloads the iframe entirely.
+    const incoming=valid&&Number.isSafeInteger(saved.numericSequence)&&saved.numericSequence>=0?saved.numericSequence:0;
+    if(localSequence>0&&(!valid||incoming<localSequence))return;
+    localSequence=Math.max(localSequence,incoming);
+    const next=valid?saved.values:fields.map(()=>''),nextChecked=valid&&saved.checked===true&&!!gradeNumericExercise(spec,next);
+    if(JSON.stringify(values())===JSON.stringify(next)&&checked===nextChecked)return;
+    fields.forEach((f,i)=>{f.input.value=next[i]});checked=Boolean(nextChecked);clearFeedback();if(checked)reveal();
+  };
+  for(const item of fields){
+    on(item.input,'input',invalidate);
+    on(item.sign,'click',()=>{
+      const s=item.input.value.trim().normalize('NFKC').replace(/^[\u2212\ufe63]/,'-');
+      item.input.value=s.startsWith('-')?s.slice(1):'-'+s.replace(/^\+/,'');
+      invalidate();item.input.focus();
+    });
+  }
+  // The generated iframe deliberately lacks allow-forms. Check locally on
+  // click/Enter, without requesting a sandbox permission or navigation.
+  const check=()=>{if(gradeNumericExercise(spec,values())){reveal();commit()}else{checked=false;clearFeedback()}};
+  on(submit,'click',check);
+  for(const item of fields)on(item.input,'keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!submit.disabled)check()}});
+  on(form,'submit',e=>{e.preventDefault();check()});
+  on(reset,'click',()=>{fields.forEach(f=>{f.input.value=''});invalidate();fields[0].input.focus()});
+  window.addEventListener('vie:statechange',restore,{signal:abort.signal});
+  clearFeedback();restore();
+  return {dispose(){abort.abort();root.replaceChildren()}};
 }
 
   /** Topic-independent drawing helpers. Runs only inside the figure sandbox. */
@@ -8558,13 +9473,53 @@ function createSVGCoordinateMap(options={},width=520,height=280){
     return drawing;
   };
   api.canvas=function(options={}) {
-    const root=rootOf(options.root),canvas=document.createElement('canvas');canvas.className='vie-sdk-canvas';canvas.setAttribute('aria-label',options.title??'交互画布');canvas.setAttribute('role','img');canvas.style.width='100%';canvas.style.height=number(options.height,280)+'px';root.append(canvas);
-    const ctx=canvas.getContext('2d');if(!ctx)throw Error('VIE.canvas: 2D canvas unavailable');let scheduled=0,disposed=false,drawn=false;
-    const draw=()=>{scheduled=0;if(disposed||!api.visible&&drawn)return;const width=Math.max(1,canvas.getBoundingClientRect().width),height=Math.max(1,canvas.getBoundingClientRect().height),dpr=Math.min(2,Math.max(1,devicePixelRatio||1));canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);try{options.draw?.({ctx,width,height,state:api.state,theme:api.theme});drawn=true;}catch(e){api.reportError(e);}};
-    const redraw=()=>{if(!scheduled&&!disposed&&(api.visible||!drawn))scheduled=requestAnimationFrame(draw);};
-    const observer=new ResizeObserver(redraw);observer.observe(canvas);
-    const stops=[api.onState(redraw,{immediate:false}),api.onTheme(redraw,{immediate:false}),listen('vie:visibilitychange',redraw)];
-    const dispose=ownDispose(()=>{disposed=true;if(scheduled)cancelAnimationFrame(scheduled);observer.disconnect();stops.forEach(s=>s());canvas.remove();});redraw();
+    const root=rootOf(options.root),reuse=root.localName==='canvas'&&typeof root.getContext==='function',canvas=reuse?root:document.createElement('canvas');
+    // Authors may select an existing HTMLCanvasElement or a wrapper. A
+    // nested canvas is fallback content of the outer canvas: it never paints
+    // on ordinary Chromium, even after draw() runs. Reuse the author canvas.
+    const original=reuse?{hasClass:canvas.classList.contains('vie-sdk-canvas'),role:canvas.getAttribute('role'),label:canvas.getAttribute('aria-label'),width:canvas.getAttribute('width'),height:canvas.getAttribute('height'),cssWidth:canvas.style.width,cssHeight:canvas.style.height}:null;
+    if(reuse){
+      canvas.classList.add('vie-sdk-canvas');
+      if(options.title!==undefined||!canvas.hasAttribute('aria-label'))canvas.setAttribute('aria-label',options.title??'交互画布');
+      if(!canvas.hasAttribute('role'))canvas.setAttribute('role','img');
+      const rect=canvas.getBoundingClientRect();
+      // An author stylesheet can size the canvas responsively; do not replace
+      // those dimensions. Give an otherwise intrinsic-size canvas a stable
+      // CSS box so high-DPR backing dimensions cannot trigger a resize loop.
+      if(!canvas.style.width&&(rect.width<=0||Math.abs(rect.width-canvas.width)<1))canvas.style.width='100%';
+      if(options.height!==undefined)canvas.style.height=number(options.height)+'px';
+      else if(!canvas.style.height&&(rect.height<=0||Math.abs(rect.height-canvas.height)<1))canvas.style.height=(rect.height>0?rect.height:280)+'px';
+    }else{
+      canvas.className='vie-sdk-canvas';canvas.setAttribute('aria-label',options.title??'交互画布');canvas.setAttribute('role','img');
+      canvas.style.width='100%';
+      // An empty wrapper with a positive content height has already been sized
+      // by the author (fixed, min-height, or responsive CSS). Respect that
+      // sizing instead of drawing 280px into a larger, empty fixed-height box.
+      // Explicit SDK height wins; unsized or compound wrappers retain 280px.
+      let wrapperHeight=0;
+      if(options.height===undefined&&root.childElementCount===0&&!String(root.textContent??'').trim()&&root.clientHeight>0){
+        const style=getComputedStyle(root);
+        wrapperHeight=Math.max(0,root.clientHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
+      }
+      if(wrapperHeight>0&&wrapperHeight<=10000){
+        canvas.style.height='100%';root.append(canvas);
+        // A definite authored CSS height resolves percentage height naturally
+        // and remains responsive. Min-height-only wrappers may not; use their
+        // measured content height without changing the wrapper or scaling pixels.
+        if(Math.abs(canvas.getBoundingClientRect().height-wrapperHeight)>1)canvas.style.height=wrapperHeight+'px';
+      }else{canvas.style.height=number(options.height,280)+'px';root.append(canvas);}
+    }
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error('VIE.canvas: 2D canvas unavailable');let scheduled=0,disposed=false,drawn=false,forceDirty=false;
+    const draw=()=>{scheduled=0;const force=forceDirty;forceDirty=false;if(disposed||(!api.visible&&drawn&&!force))return;const rect=canvas.getBoundingClientRect();if(rect.width<=0||rect.height<=0){forceDirty=force;return;}const width=rect.width,height=rect.height,dpr=Math.min(2,Math.max(1,devicePixelRatio||1));canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);try{options.draw?.({ctx,width,height,state:api.state,theme:api.theme});drawn=true;}catch(e){api.reportError(e);}};
+    const redraw=(force=false)=>{if(force===true)forceDirty=true;if(!scheduled&&!disposed&&(api.visible||!drawn||forceDirty))scheduled=requestAnimationFrame(draw);};
+    const observer=new ResizeObserver(()=>redraw(true));observer.observe(canvas);
+    const stops=[api.onState(()=>redraw(true),{immediate:false}),api.onTheme(()=>redraw(true),{immediate:false}),listen('vie:visibilitychange',()=>redraw())];
+    const dispose=ownDispose(()=>{disposed=true;if(scheduled)cancelAnimationFrame(scheduled);observer.disconnect();stops.forEach(s=>s());
+      if(!reuse){canvas.remove();return;}
+      if(!original.hasClass)canvas.classList.remove('vie-sdk-canvas');
+      for(const [attr,value]of [['role',original.role],['aria-label',original.label],['width',original.width],['height',original.height]])if(value===null)canvas.removeAttribute(attr);else canvas.setAttribute(attr,value);
+      canvas.style.width=original.cssWidth;canvas.style.height=original.cssHeight;
+    });redraw();
     return {canvas,ctx,redraw,dispose};
   };
   api.animate=function(options={}) {
@@ -8642,6 +9597,89 @@ function installFigureUI(api){
  const itemsOf=(items,max)=>{if(!Array.isArray(items)||!items.length||items.length>max)throw Error('VIE.ui: invalid item count');const ids=new Set();for(const item of items){if(!item||typeof item.id!=='string'||!item.id||item.id.length>80||ids.has(item.id))throw Error('VIE.ui: item IDs must be unique');ids.add(item.id);}return items;};
  const text=value=>String(value??'').slice(0,160);
  api.ui={
+  panel({root,controls,items,commit,note}){
+   const element=document.createElement('div'),slots=[],updates=[];
+   element.className='vie-live-panel';rootOf(root).append(element);
+   const add=(parent,tag,caption,cls)=>{
+    const el=document.createElement(tag);if(cls)el.className=cls;
+    if(caption!==undefined)el.textContent=text(caption);parent.append(el);return el;
+   };
+   const source=controls.find(c=>c.key===commit?.value),selector=controls.find(c=>c.key===commit?.by);
+   const defaults=()=>Object.fromEntries(controls.map(c=>[c.key,c.value]));
+   const initial=()=>selector?.options.map(()=>commit.initial??null)??[];
+   let state=defaults(),applied=initial(),seq=0;
+   const selected=()=>selector.options.findIndex(o=>o.value===state[selector.key]);
+   const format=item=>{
+    const n=Number((state[item.key]+(item.offset??0)).toPrecision(13));
+    if(!item.format)return String(n);
+    const [base,width]=item.format.split(':');
+    return (n<0?'-':'')+(base==='hex'?'0x':'0b')+Math.abs(n).toString(base==='hex'?16:2).toUpperCase().padStart(Number(width)||1,'0');
+   };
+   const cards=add(element,'dl',undefined,'vie-sdk-readouts');
+   for(const item of items){
+    const row=add(cards,'div');add(row,'dt',item.label);
+    const line=add(row,'dd'),output=add(line,'span',undefined,'vie-sdk-readout-value');
+    if(item.unit)add(line,'small',' '+item.unit);
+    updates.push(()=>{output.textContent=format(item)});
+   }
+   if(selector){
+    const targets=add(element,'div',undefined,'vie-live-targets');
+    targets.setAttribute('aria-live','polite');
+    for(const opt of selector.options){
+      const slot=add(targets,'div');add(slot,'span',opt.label);
+      slots.push(add(slot,'strong'));
+    }
+   }
+   const render=()=>{
+    for(const update of updates)update();
+    slots.forEach((slot,i)=>{
+     slot.parentNode.dataset.selected=String(i===selected());
+     slot.textContent=applied[i]==null?'—':String(applied[i])+(source.unit?' '+source.unit:'');
+    });
+   };
+   const save=()=>{render();api.setState({...api.state,panel:{seq:++seq,values:{...state},applied:[...applied]}})};
+   for(const c of controls){
+    const box=add(element,'div',undefined,'vie-live-input');
+    const heading=add(box,'div'),title=add(heading,'span',c.label);
+    const options=c.options??(c.kind==='toggle'?[{value:0,label:'关'},{value:1,label:'开'}]:null);
+    if(options){
+     const group=add(box,'div',undefined,'vie-live-options');group.setAttribute('role','group');group.setAttribute('aria-label',title.textContent);
+     for(const option of options){
+      const button=add(group,'button',option.label);button.type='button';
+      button.onclick=()=>{state[c.key]=option.value;save()};
+      updates.push(()=>button.setAttribute('aria-pressed',String(state[c.key]===option.value)));
+     }
+    }else{
+     const number=c.kind==='number';
+     const input=add(box,'input');input.type=number?'number':'range';input.setAttribute('aria-label',title.textContent);
+     for(const attr of ['min','max','step'])input[attr]=String(c[attr]);
+     const output=add(heading,'output');
+     updates.push(()=>{input.value=String(state[c.key]);output.textContent=String(state[c.key])+(c.unit?' '+c.unit:'')});
+     input.addEventListener(number?'change':'input',()=>{
+      if(!input.value||!input.validity.valid||!Number.isFinite(input.valueAsNumber)){render();return}
+      state[c.key]=input.valueAsNumber;save();
+     });
+    }
+   }
+   const actions=add(element,'div',undefined,'vie-live-options');
+   if(commit){
+    const apply=add(actions,'button',commit.label);apply.type='button';apply.dataset.vieButton='primary';
+    apply.onclick=()=>{applied[selected()]=state[commit.value];save()};
+   }
+   const reset=add(actions,'button','复位');reset.type='button';
+   reset.onclick=()=>{state=defaults();applied=initial();save()};
+   if(note)add(element,'small',note);
+   const valid=(c,v)=>Number.isFinite(v)&&v>=c.min&&v<=c.max&&(!c.options||c.options.some(o=>o.value===v))&&Math.abs((v-c.min)/c.step-Math.round((v-c.min)/c.step))<1e-6;
+   const restore=()=>{
+    const prior=api.state.panel;
+    if(!prior||!Number.isSafeInteger(prior.seq)||prior.seq<=seq||!controls.every(c=>valid(c,prior.values?.[c.key]))||
+       !Array.isArray(prior.applied)||prior.applied.length!==slots.length||!prior.applied.every(v=>v===null||valid(source,v)))return;
+    seq=prior.seq;state={...prior.values};applied=[...prior.applied];render();
+   };
+   render();restore();
+   const stop=api.onState(restore,{immediate:false});
+   return {element,dispose:api.onDispose(()=>{stop();element.remove()})};
+  },
   toolbar(options={}){
    const items=itemsOf(options.items,16),root=rootOf(options.root),element=document.createElement('div'),buttons=new Map();let disposed=false;
    element.className='vie-sdk-toolbar';element.setAttribute('role','group');element.setAttribute('aria-label',text(options.label??'图形操作'));
@@ -8882,7 +9920,7 @@ function loadFigureThree(){
  return VIE_THREE_PENDING;
 }
 
-const FIGURE_CONTROL_CSS="/* Warm instrument surfaces, graphite in dark mode. The active blue is shared\n   across SDK and native controls, without changing semantic graph series tones. */\n.vie-shell,[data-vie-runtime]{\n  --vie-control-radius:10px;--vie-control-height:38px;--vie-control-compact:32px;--vie-control-gap:8px;\n  --vie-control-ink:#212522;--vie-control-muted:#56615c;--vie-control-primary:#275dc6;--vie-control-on-primary:#fff;\n  --vie-control-stroke:#d6dbd2;--vie-control-layer:#f2f3ef;--vie-control-surface:#fcfdfb;--vie-control-tint:#eaf0fd;\n  --vie-control-track:#889489;--vie-control-focus:#275dc6;--vie-control-thumb:#fff;\n  --vie-control-shadow:0 1px 2px #17233122;\n}\n/* Both selectors are needed: the renderer supplies [data-theme] directly on\n   the sandbox document, while Harness owns the surrounding theme. */\n:where([data-theme=dark],.dark) .vie-shell,.vie-shell[data-theme=dark],html[data-theme=dark] #vie-root{\n  --vie-control-ink:#eff3ee;--vie-control-muted:#b3bdb5;--vie-control-primary:#93b8ff;--vie-control-on-primary:#152740;\n  --vie-control-stroke:#424943;--vie-control-layer:#292e2b;--vie-control-surface:#222724;--vie-control-tint:#29384e;\n  --vie-control-track:#667368;--vie-control-focus:#93b8ff;--vie-control-thumb:#232925;\n  --vie-control-shadow:0 1px 3px #0005;\n}\n.vie-shell :where(button),[data-vie-runtime] :where(button){box-sizing:border-box;font:inherit;min-height:var(--vie-control-height);border-radius:var(--vie-control-radius);padding:7px 12px;cursor:pointer;touch-action:manipulation}\n.vie-shell :is(button.vie-button,button.vie-pill,button.vie-context-button,button.vie-can-tab,button.vie-scene-button),.vie-shell :is(.vie-visual-zoom,.vie-case-tabs,.vie-animation-controls,.vie-flow-footer,.vie-flow-roots,.vie-general-chart>header)>button,[data-vie-runtime] button{appearance:none;font:500 12px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-bg,#fff);color:var(--vie-control-ink,var(--vie-ink));padding:7px 12px;box-shadow:none;transition:background-color .12s,border-color .12s}\n.vie-shell :where(button):disabled,[data-vie-runtime] :where(button):disabled{cursor:default;opacity:.45}\n.vie-shell button:hover:not(:disabled),[data-vie-runtime] button:hover:not(:disabled){background:var(--vie-control-layer)}\n.vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-shell :is(.vie-pill,.vie-button,.vie-context-button,.vie-flow-footer button,.vie-case-tabs button,.vie-scene-button):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next),.vie-sdk-transport button:first-child,[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next){background:var(--vie-control-primary);border-color:var(--vie-control-primary);color:var(--vie-control-on-primary)}\n.vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next):hover:not(:disabled),.vie-sdk-transport button:first-child:hover:not(:disabled),[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next):hover:not(:disabled){background:color-mix(in srgb,var(--vie-control-primary) 88%,var(--vie-control-on-primary));border-color:transparent}\n[data-vie-runtime] button[data-vie-button=ghost]{background:transparent;border-color:transparent;color:var(--vie-muted,#7d8794)}\n[data-vie-runtime] button[data-vie-button=ghost]:hover:not(:disabled){background:var(--vie-control-layer);color:var(--vie-ink)}\n.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:var(--vie-control-compact);font-size:12px;border-radius:var(--vie-control-radius);padding:5px 9px;color:var(--vie-muted);border-color:transparent;background:transparent}\n.vie-shell .vie-figure-actions button:hover,.vie-shell .vie-context-row button:hover{color:var(--vie-ink);background:var(--vie-control-layer)}\n.vie-shell .vie-context-row{gap:4px;margin:0}\n.vie-shell .vie-context-row button:first-child:not(:only-of-type){color:var(--vie-ink);background:var(--vie-control-layer)}\n@media(pointer:coarse){.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:44px}}\n.vie-shell .vie-segmented,.vie-shell .vie-flow-modes,[data-vie-runtime] .vie-learn-tabs{padding:3px;gap:3px;border:1px solid var(--vie-control-stroke);border-radius:11px;background:var(--vie-control-layer)}\n.vie-shell .vie-segmented button,.vie-shell .vie-flow-modes button,[data-vie-runtime] .vie-learn-tabs button{min-height:var(--vie-control-compact);padding:5px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--vie-control-muted,var(--vie-muted));font:500 12px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;box-shadow:none}\n.vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{background:var(--vie-control-surface);color:var(--vie-control-primary);border-color:color-mix(in srgb,var(--vie-control-primary) 32%,var(--vie-control-stroke));box-shadow:var(--vie-control-shadow);font-weight:650}\n.vie-shell .vie-case-tabs button[aria-selected=true],.vie-shell button.vie-can-tab.active,.vie-shell button.vie-pill.selected,[data-vie-runtime] .vie-sdk-toolbar button[aria-pressed=true]{background:var(--vie-control-tint);border-color:var(--vie-control-primary);color:var(--vie-control-primary);font-weight:650}\n.vie-shell :is(select,input[type=number]),[data-vie-runtime] :is(select,input[type=number]){box-sizing:border-box;max-width:100%;min-width:0;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-control-surface);color:var(--vie-control-ink);font:500 13px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;padding:7px 10px;font-variant-numeric:tabular-nums}\n.vie-shell input[type=number],[data-vie-runtime] input[type=number]{appearance:textfield;-moz-appearance:textfield}\n.vie-shell input[type=number]::-webkit-inner-spin-button,.vie-shell input[type=number]::-webkit-outer-spin-button,[data-vie-runtime] input[type=number]::-webkit-inner-spin-button,[data-vie-runtime] input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}\n.vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;width:100%;max-width:min(100%,240px);height:24px;min-height:24px;padding:0;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;accent-color:var(--vie-control-primary)}\n.vie-shell input[type=range]::-webkit-slider-runnable-track,[data-vie-runtime] input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--vie-control-primary) var(--vie-range-fill,0%),var(--vie-control-track) var(--vie-range-fill,0%))}\n.vie-shell input[type=range]::-moz-range-track,[data-vie-runtime] input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--vie-control-track)}\n.vie-shell input[type=range]::-moz-range-progress,[data-vie-runtime] input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--vie-control-primary)}\n.vie-shell input[type=range]::-webkit-slider-thumb,[data-vie-runtime] input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-6px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}\n.vie-shell input[type=range]::-moz-range-thumb,[data-vie-runtime] input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}\n.vie-shell :is(input[type=range],input[type=number],select):disabled,[data-vie-runtime] :is(input[type=range],input[type=number],select):disabled{opacity:.45;cursor:default}\n.vie-shell :is(input[type=checkbox],input[type=radio]),[data-vie-runtime] :is(input[type=checkbox],input[type=radio]){accent-color:var(--vie-control-primary)}\n.vie-shell input[type=checkbox][role=switch],[data-vie-runtime] input[type=checkbox][role=switch]{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;width:34px;height:20px;min-width:34px;min-height:20px;padding:0;margin:0;border:0;border-radius:999px;background:var(--vie-control-track);cursor:pointer;vertical-align:middle}\n.vie-shell input[type=checkbox][role=switch]::before,[data-vie-runtime] input[type=checkbox][role=switch]::before{content:\"\";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--vie-control-thumb);box-shadow:0 1px 3px #10182820;transition:transform .14s}\n.vie-shell input[type=checkbox][role=switch]:checked,[data-vie-runtime] input[type=checkbox][role=switch]:checked{background:var(--vie-control-primary)}\n.vie-shell input[type=checkbox][role=switch]:checked::before,[data-vie-runtime] input[type=checkbox][role=switch]:checked::before{transform:translateX(14px);background:var(--vie-control-on-primary)}\n.vie-shell input[type=checkbox][role=switch]:disabled,[data-vie-runtime] input[type=checkbox][role=switch]:disabled{opacity:.45;cursor:default}\n.vie-sdk-viewport{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border-radius:10px}\n.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-sdk-viewport .vie-sdk-svg[data-vie-compact=true] text{paint-order:stroke fill;stroke:var(--vie-bg);stroke-width:2px;stroke-linejoin:round}\n[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child){border-color:transparent;background:var(--vie-control-layer)}\n[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child):hover{border-color:var(--vie-control-stroke)}\n@media(max-width:420px){[data-vie-runtime]{padding:10px}}\n.vie-sdk-viewport[data-vie-pannable=true]::after{content:'左右滑动查看完整图形';display:block;position:sticky;left:0;width:100%;font-size:12px;color:var(--vie-muted,#718096);padding:4px 0;text-align:center}\n.vie-sdk-transport{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-top:12px}\n.vie-sdk-transport[data-vie-clock]{padding-top:10px;border-top:1px solid var(--vie-control-stroke)}\n.vie-sdk-transport input[type=range]{flex:1 1 140px;min-width:80px;max-width:100%}\n.vie-shell .vie-animation-controls>input[type=range]{max-width:100%}\n.vie-sdk-canvas{display:block;max-width:100%}\n.vie-sdk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-block:10px}\n.vie-sdk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:8px;margin:12px 0 4px}\n.vie-sdk-readouts>div{min-width:0;border:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent);border-radius:11px;padding:9px clamp(8px,2vw,13px);background:var(--vie-control-layer)}\n.vie-sdk-readouts dt{font-size:12px;line-height:1.35;color:var(--vie-control-muted);overflow-wrap:anywhere}\n.vie-sdk-readouts dd{margin:3px 0 0;color:var(--vie-control-ink);font-size:clamp(17px,3.8vw,22px);line-height:1.22;font-variant-numeric:tabular-nums;font-weight:665;letter-spacing:-.022em;overflow-wrap:anywhere}\n[data-vie-runtime] .vie-question-option{min-height:44px;padding:10px 12px;border-radius:var(--vie-control-radius);font-size:14px;text-align:left}\n[data-vie-runtime] .vie-question-option:disabled{opacity:1}\n[data-vie-runtime] .vie-question-option.is-correct{border-color:var(--vie-secondary);background:color-mix(in srgb,var(--vie-secondary) 12%,var(--vie-bg))}\n[data-vie-runtime] .vie-question-option.is-wrong{border-color:var(--vie-warning);background:color-mix(in srgb,var(--vie-warning) 12%,var(--vie-bg))}\n[data-vie-runtime] .vie-question-progress{accent-color:var(--vie-control-primary)}\n.vie-sdk-3d{position:relative;width:100%;max-width:100%;overflow:hidden;border-radius:12px;background:var(--vie-layer,#f4f6fa)}.vie-sdk-3d canvas{display:block;width:100%;height:100%;max-width:100%}\n@media(pointer:coarse){.vie-shell,[data-vie-runtime]{--vie-control-height:44px;--vie-control-compact:44px}}\n\n.vie-assessment {\n  box-sizing: border-box;\n  min-width: 0;\n  padding: clamp(12px, 3vw, 20px);\n  border: 1px solid var(--vie-control-stroke);\n  border-radius: 14px;\n  color: var(--vie-ink);\n  background: var(--vie-bg);\n  overflow-wrap: anywhere;\n}\n.vie-assessment :is(header, .vie-assessment-actions) {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: var(--vie-control-gap);\n}\n.vie-assessment header { justify-content: space-between; }\n.vie-assessment h3 { margin: 0; font-size: 16px; }\n.vie-assessment header span { color: var(--vie-muted); font-size: 13px; }\n.vie-assessment progress { display: block; width: 100%; height: 5px; margin: 12px 0 16px; accent-color: var(--vie-control-primary); }\n.vie-assessment fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }\n.vie-assessment legend { max-width: 100%; padding: 0 0 8px; font-weight: 600; }\n.vie-assessment-choice {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  margin: 5px 0;\n  padding: 6px 10px;\n  border: 1px solid transparent;\n  border-radius: var(--vie-control-radius);\n  cursor: pointer;\n}\n.vie-assessment-choice:has(input:checked), .vie-assessment-choice:hover {\n  background: var(--vie-control-layer);\n  border-color: var(--vie-control-stroke);\n}\n.vie-assessment-choice input { flex: none; margin: 0; }\n.vie-assessment-actions { margin-top: 14px; }\n.vie-assessment > button { margin-top: 12px; }\n.vie-assessment-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 12px 0 0; }\n.vie-assessment-metrics div { padding: 8px 4px; border-radius: var(--vie-control-radius); background: var(--vie-control-layer); text-align: center; }\n.vie-assessment-metrics dt { color: var(--vie-muted); font-size: 12px; }\n.vie-assessment-metrics dd { margin: 0; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }\n.vie-assessment-score { margin: 10px 0; }\n.vie-assessment-review { margin: 10px 0; padding: 0; list-style: none; }\n.vie-assessment-review li { border-top: 1px solid var(--vie-control-stroke); }\n.vie-assessment-review summary { cursor: pointer; padding: 9px 0; }\n.vie-assessment-review summary strong { margin-inline-start: 12px; }\n.vie-assessment-review details p { margin: 4px 0 8px; }\n.vie-assessment-draft { display: grid; gap: 6px; margin-top: 12px; }\n.vie-assessment-draft textarea { box-sizing: border-box; width: 100%; resize: vertical; font: inherit; color: inherit; background: var(--vie-bg); }\n@media(max-width:440px){.vie-sdk-transport{gap:6px}.vie-sdk-transport button{flex:1}.vie-sdk-transport input[type=range]{flex-basis:100%}}\n@media(prefers-reduced-motion:reduce){.vie-shell input[role=switch]::before,[data-vie-runtime] input[role=switch]::before{transition:none}}\n\n/* Parameter tracks stay compact; playback timelines keep their own flex layout. */\n.vie-shell .vie-control{width:100%;max-width:340px;align-self:center}\n.vie-shell .vie-parameter-panel,.vie-shell .vie-general-chart-controls{container:vie-parameters / inline-size;width:100%;min-width:0;margin:3px auto 0}\n.vie-shell .vie-parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;align-items:start;gap:16px 24px;width:100%;max-width:704px;margin-inline:auto}\n.vie-shell .vie-parameter-grid[data-count=\"1\"]{grid-template-columns:minmax(0,340px)}\n.vie-shell .vie-parameter-fields{display:grid;grid-template-columns:minmax(0,240px) 72px;align-items:center;gap:8px;width:100%;min-width:0}\n.vie-shell .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,240px) 72px auto}\n.vie-shell .vie-parameter-fields input[type=range]{max-width:240px;min-width:0}\n.vie-shell .vie-parameter-fields .vie-parameter-number{width:72px;min-width:0;text-align:right;padding-inline:8px}\n.vie-shell .vie-parameter-unit{font-size:12px;line-height:1.2;color:var(--vie-control-muted);max-width:48px;overflow-wrap:anywhere}\n.vie-shell .vie-parameter-more{margin:12px auto 0;max-width:704px}\n.vie-shell .vie-parameter-more summary{width:max-content;max-width:100%;cursor:pointer;color:var(--vie-muted);font-size:12px;padding:6px 0}\n.vie-shell .vie-parameter-more[open]>.vie-parameter-grid{margin-top:10px}\n@container vie-parameters (max-width:600px){.vie-shell .vie-parameter-grid{grid-template-columns:minmax(0,340px);gap:14px}}\n@media(pointer:coarse){.vie-shell .vie-parameter-fields input[type=range]{height:44px;min-height:44px}}\n.vie-mobile-gallery{width:100%;max-width:100%;min-width:0;padding:16px;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}\n.vie-mobile-gallery>header{margin-bottom:16px}.vie-mobile-gallery>header h3{margin:0 0 8px}.vie-mobile-gallery>header p{font-size:13px;color:var(--dsw-alias-text-secondary,#777980)}\n.vie-mobile-gallery select{max-width:100%;min-height:44px;border:1px solid var(--dsw-alias-border-l2,#e7e7e9);border-radius:10px;padding:8px;background:var(--dsw-alias-background-primary,#fff);color:inherit;font:inherit}\n\n/* Guide local controls toward the graph; do not style the Harness composer. */\n.vie-shell :is(.vie-parameter-panel,.vie-general-chart-controls) .vie-control-label{font-weight:650;color:var(--vie-control-ink);line-height:1.35}\n.vie-shell .vie-parameter-panel:not(:only-child){padding-block:11px 8px;border-top:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent)}\n.vie-shell .vie-parameter-fields .vie-parameter-number{font-weight:630;font-size:15px}\n.vie-shell :is(.vie-parameter-fields,.vie-general-chart-controls) input[type=number]:focus-visible,[data-vie-runtime] input[type=number]:focus-visible{border-color:var(--vie-control-primary)}\n.vie-shell :is(.vie-segmented,.vie-flow-modes) button:hover:not(:disabled):not([aria-pressed=true]),[data-vie-runtime] .vie-learn-tabs button:hover:not(:disabled):not([aria-selected=true]){color:var(--vie-control-ink);background:color-mix(in srgb,var(--vie-control-ink) 8%,transparent)}\n.vie-shell :is(.vie-figure-actions,.vie-context-row) button:active:not(:disabled),[data-vie-runtime] button:active:not(:disabled){outline-offset:1px}\n.vie-shell :is(.vie-figure-actions,.vie-context-row) button:focus-visible,[data-vie-runtime] .vie-sdk-transport button:focus-visible{z-index:1}\n.vie-shell .vie-parameter-more summary:focus-visible,.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-sdk-readouts>div[data-vie-tone=primary]{background:var(--vie-control-tint);border-color:color-mix(in srgb,var(--vie-control-primary) 12%,var(--vie-control-stroke))}\n.vie-sdk-readouts>div[data-vie-tone=primary] dd{color:var(--vie-control-primary)}\n.vie-sdk-readouts dd :is(small,.vie-sdk-unit){display:inline-block;margin-inline-start:.25em;font-size:.63em;font-weight:550;letter-spacing:0;color:var(--vie-control-muted)}\n@media(pointer:coarse){[data-vie-runtime] .vie-sdk-transport input[type=range]{height:44px;min-height:44px}}\n@media(forced-colors:active){\n  .vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:auto;accent-color:Highlight}\n  .vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline-color:Highlight}\n  .vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{border-color:Highlight;box-shadow:none}\n}\n";
+const FIGURE_CONTROL_CSS="/* Controls inherit the same neutral surface and type tokens as the host/sandbox.\n   The active blue remains distinct from graph series and semantic colors. */\n.vie-shell,[data-vie-runtime]{\n  --vie-control-radius:10px;--vie-control-height:38px;--vie-control-compact:32px;--vie-control-gap:8px;\n  --vie-control-ink:var(--vie-ink,#222326);--vie-control-muted:var(--vie-muted,#626874);--vie-control-primary:#275dc6;--vie-control-on-primary:#fff;\n  --vie-control-stroke:color-mix(in srgb,var(--vie-stroke,#e7e7e9) 80%,var(--vie-ink,#222326));--vie-control-layer:var(--vie-layer,#f6f6f7);--vie-control-surface:var(--vie-bg,#fff);--vie-control-tint:color-mix(in srgb,var(--vie-control-primary) 10%,var(--vie-control-layer));\n  --vie-control-track:var(--vie-muted,#626874);--vie-control-focus:var(--vie-control-primary);--vie-control-thumb:var(--vie-bg,#fff);\n  --vie-control-shadow:0 1px 2px #00000018;\n}\n/* Use the dark accent and its contrasting label; neutral colors are inherited\n   from the actual theme, including in opaque figure frames. */\n:where([data-theme=dark],.dark) .vie-shell,.vie-shell[data-theme=dark],html[data-theme=dark] #vie-root{\n  --vie-control-primary:#93b8ff;--vie-control-on-primary:#152740;\n  --vie-control-shadow:0 1px 3px #0005;\n}\n.vie-shell :where(button),[data-vie-runtime] :where(button){box-sizing:border-box;font:inherit;min-height:var(--vie-control-height);border-radius:var(--vie-control-radius);padding:7px 12px;cursor:pointer;touch-action:manipulation}\n.vie-shell :is(button.vie-button,button.vie-pill,button.vie-context-button,button.vie-can-tab,button.vie-scene-button),.vie-shell :is(.vie-visual-zoom,.vie-case-tabs,.vie-animation-controls,.vie-flow-footer,.vie-flow-roots,.vie-general-chart>header)>button,[data-vie-runtime] button{appearance:none;font:500 12px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-bg,#fff);color:var(--vie-control-ink,var(--vie-ink));padding:7px 12px;box-shadow:none;transition:background-color .12s,border-color .12s}\n.vie-shell :where(button):disabled,[data-vie-runtime] :where(button):disabled{cursor:default;opacity:.45}\n.vie-shell button:hover:not(:disabled),[data-vie-runtime] button:hover:not(:disabled){background:var(--vie-control-layer)}\n.vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-shell :is(.vie-pill,.vie-button,.vie-context-button,.vie-flow-footer button,.vie-case-tabs button,.vie-scene-button):focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next),.vie-sdk-transport button:first-child,[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next){background:var(--vie-control-primary);border-color:var(--vie-control-primary);color:var(--vie-control-on-primary)}\n.vie-shell :is([data-vie-play],.vie-scene-button.is-primary,.vie-flow-footer button.vie-flow-next):hover:not(:disabled),.vie-sdk-transport button:first-child:hover:not(:disabled),[data-vie-runtime] :is(button.primary,button[data-vie-button=primary],button.vie-question-next):hover:not(:disabled){background:color-mix(in srgb,var(--vie-control-primary) 88%,var(--vie-control-on-primary));border-color:transparent}\n[data-vie-runtime] button[data-vie-button=ghost]{background:transparent;border-color:transparent;color:var(--vie-muted,#7d8794)}\n[data-vie-runtime] button[data-vie-button=ghost]:hover:not(:disabled){background:var(--vie-control-layer);color:var(--vie-ink)}\n.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:var(--vie-control-compact);font-size:12px;border-radius:var(--vie-control-radius);padding:5px 9px;color:var(--vie-muted);border-color:transparent;background:transparent}\n.vie-shell .vie-figure-actions button:hover,.vie-shell .vie-context-row button:hover{color:var(--vie-ink);background:var(--vie-control-layer)}\n.vie-shell .vie-context-row{gap:4px;margin:0}\n.vie-shell .vie-context-row button:first-child:not(:only-of-type){color:var(--vie-ink);background:var(--vie-control-layer)}\n@media(pointer:coarse){.vie-shell .vie-figure-actions button,.vie-shell .vie-context-row button{min-height:44px}}\n.vie-shell .vie-segmented,.vie-shell .vie-flow-modes,[data-vie-runtime] .vie-learn-tabs{padding:3px;gap:3px;border:1px solid var(--vie-control-stroke);border-radius:11px;background:var(--vie-control-layer)}\n.vie-shell .vie-segmented button,.vie-shell .vie-flow-modes button,[data-vie-runtime] .vie-learn-tabs button{min-height:var(--vie-control-compact);padding:5px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--vie-control-muted,var(--vie-muted));font:500 12px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;box-shadow:none}\n.vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{background:var(--vie-control-surface);color:var(--vie-control-primary);border-color:color-mix(in srgb,var(--vie-control-primary) 32%,var(--vie-control-stroke));box-shadow:var(--vie-control-shadow);font-weight:650}\n.vie-shell .vie-case-tabs button[aria-selected=true],.vie-shell button.vie-can-tab.active,.vie-shell button.vie-pill.selected,[data-vie-runtime] .vie-sdk-toolbar button[aria-pressed=true]{background:var(--vie-control-tint);border-color:var(--vie-control-primary);color:var(--vie-control-primary);font-weight:650}\n.vie-shell :is(select,input[type=number]),[data-vie-runtime] :is(select,input[type=number]){box-sizing:border-box;max-width:100%;min-width:0;min-height:var(--vie-control-height);border:1px solid var(--vie-control-stroke);border-radius:var(--vie-control-radius);background:var(--vie-control-surface);color:var(--vie-control-ink);font:500 13px/1.5 system-ui,-apple-system,\"Segoe UI\",\"Microsoft YaHei\",sans-serif;padding:7px 10px;font-variant-numeric:tabular-nums}\n.vie-shell input[type=number],[data-vie-runtime] input[type=number]{appearance:textfield;-moz-appearance:textfield}\n.vie-shell input[type=number]::-webkit-inner-spin-button,.vie-shell input[type=number]::-webkit-outer-spin-button,[data-vie-runtime] input[type=number]::-webkit-inner-spin-button,[data-vie-runtime] input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}\n.vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:none;-webkit-appearance:none;box-sizing:border-box;display:block;width:100%;max-width:min(100%,240px);height:24px;min-height:24px;padding:0;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;accent-color:var(--vie-control-primary)}\n.vie-shell input[type=range]::-webkit-slider-runnable-track,[data-vie-runtime] input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--vie-control-primary) var(--vie-range-fill,0%),var(--vie-control-track) var(--vie-range-fill,0%))}\n.vie-shell input[type=range]::-moz-range-track,[data-vie-runtime] input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:var(--vie-control-track)}\n.vie-shell input[type=range]::-moz-range-progress,[data-vie-runtime] input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--vie-control-primary)}\n.vie-shell input[type=range]::-webkit-slider-thumb,[data-vie-runtime] input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:-6px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}\n.vie-shell input[type=range]::-moz-range-thumb,[data-vie-runtime] input[type=range]::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid var(--vie-control-thumb);background:var(--vie-control-primary);box-shadow:0 0 0 1px var(--vie-control-primary),var(--vie-control-shadow)}\n.vie-shell :is(input[type=range],input[type=number],select):disabled,[data-vie-runtime] :is(input[type=range],input[type=number],select):disabled{opacity:.45;cursor:default}\n.vie-shell :is(input[type=checkbox],input[type=radio]),[data-vie-runtime] :is(input[type=checkbox],input[type=radio]){accent-color:var(--vie-control-primary)}\n.vie-shell input[type=checkbox][role=switch],[data-vie-runtime] input[type=checkbox][role=switch]{appearance:none;-webkit-appearance:none;position:relative;display:inline-block;width:34px;height:20px;min-width:34px;min-height:20px;padding:0;margin:0;border:0;border-radius:999px;background:var(--vie-control-track);cursor:pointer;vertical-align:middle}\n.vie-shell input[type=checkbox][role=switch]::before,[data-vie-runtime] input[type=checkbox][role=switch]::before{content:\"\";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--vie-control-thumb);box-shadow:0 1px 3px #10182820;transition:transform .14s}\n.vie-shell input[type=checkbox][role=switch]:checked,[data-vie-runtime] input[type=checkbox][role=switch]:checked{background:var(--vie-control-primary)}\n.vie-shell input[type=checkbox][role=switch]:checked::before,[data-vie-runtime] input[type=checkbox][role=switch]:checked::before{transform:translateX(14px);background:var(--vie-control-on-primary)}\n.vie-shell input[type=checkbox][role=switch]:disabled,[data-vie-runtime] input[type=checkbox][role=switch]:disabled{opacity:.45;cursor:default}\n.vie-sdk-viewport{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border-radius:10px}\n.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-sdk-viewport .vie-sdk-svg[data-vie-compact=true] text{paint-order:stroke fill;stroke:var(--vie-bg);stroke-width:2px;stroke-linejoin:round}\n[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child){border-color:transparent;background:var(--vie-control-layer)}\n[data-vie-runtime] .vie-sdk-transport[data-vie-clock] button:not(:first-child):hover{border-color:var(--vie-control-stroke)}\n@media(max-width:420px){[data-vie-runtime]{padding:10px}}\n.vie-sdk-viewport[data-vie-pannable=true]::after{content:'左右滑动查看完整图形';display:block;position:sticky;left:0;width:100%;font-size:12px;color:var(--vie-muted,#718096);padding:4px 0;text-align:center}\n.vie-sdk-transport{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-top:12px}\n.vie-sdk-transport[data-vie-clock]{padding-top:10px;border-top:1px solid var(--vie-control-stroke)}\n.vie-sdk-transport input[type=range]{flex:1 1 140px;min-width:80px;max-width:100%}\n.vie-shell .vie-animation-controls>input[type=range]{max-width:100%}\n.vie-sdk-canvas{display:block;max-width:100%}\n.vie-sdk-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vie-control-gap);margin-block:10px}\n.vie-sdk-readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:8px;margin:12px 0 4px}\n.vie-sdk-readouts>div{min-width:0;border:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent);border-radius:11px;padding:9px clamp(8px,2vw,13px);background:var(--vie-control-layer)}\n.vie-sdk-readouts dt{font-size:12px;line-height:1.35;color:var(--vie-control-muted);overflow-wrap:anywhere}\n.vie-sdk-readouts dd{margin:3px 0 0;color:var(--vie-control-ink);font-size:clamp(17px,3.8vw,22px);line-height:1.22;font-variant-numeric:tabular-nums;font-weight:665;letter-spacing:-.022em;overflow-wrap:anywhere}\n[data-vie-runtime] .vie-question-option{min-height:44px;padding:10px 12px;border-radius:var(--vie-control-radius);font-size:14px;text-align:left}\n[data-vie-runtime] .vie-question-option:disabled{opacity:1}\n[data-vie-runtime] .vie-question-option.is-correct{border-color:var(--vie-secondary);background:color-mix(in srgb,var(--vie-secondary) 12%,var(--vie-bg))}\n[data-vie-runtime] .vie-question-option.is-wrong{border-color:var(--vie-warning);background:color-mix(in srgb,var(--vie-warning) 12%,var(--vie-bg))}\n[data-vie-runtime] .vie-question-progress{accent-color:var(--vie-control-primary)}\n.vie-sdk-3d{position:relative;width:100%;max-width:100%;overflow:hidden;border-radius:12px;background:var(--vie-layer,#f4f6fa)}.vie-sdk-3d canvas{display:block;width:100%;height:100%;max-width:100%}\n@media(pointer:coarse){.vie-shell,[data-vie-runtime]{--vie-control-height:44px;--vie-control-compact:44px}}\n.vie-live-panel{display:grid;gap:12px;min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}\n.vie-live-panel .vie-sdk-readouts{margin:0}\n.vie-live-panel .vie-sdk-readout-value{white-space:normal;overflow-wrap:anywhere;letter-spacing:0}\n.vie-live-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:6px}\n.vie-live-targets>div{display:grid;padding:8px 10px;border-radius:12px;border:1px solid var(--vie-control-stroke);font-size:13px}\n.vie-live-targets>div[data-selected=true]{border-color:var(--vie-primary,#3478df);background:color-mix(in srgb,var(--vie-primary,#3478df) 8%,transparent)}\n.vie-live-input>div:first-child{display:flex;justify-content:space-between;gap:8px}\n.vie-live-input output{font-weight:600}\n.vie-live-options{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}\n.vie-live-panel .vie-live-options button{min-height:36px;flex:1 1 auto;max-width:100%;white-space:normal;border-radius:24px;padding-inline:13px}\n.vie-live-panel .vie-live-options button[aria-pressed=true],.vie-live-panel .vie-live-options button[data-vie-button=primary]{background:var(--vie-ink,#233247);color:var(--vie-bg,#fff)}\n.vie-live-panel small{font-size:12px;color:var(--vie-muted,#64748b)}\n@media(pointer:coarse),(max-width:480px){.vie-live-panel .vie-live-options button,.vie-live-panel input{min-height:44px}}\n\n.vie-assessment {\n  box-sizing: border-box;\n  min-width: 0;\n  padding: clamp(12px, 3vw, 20px);\n  border: 1px solid var(--vie-control-stroke);\n  border-radius: 14px;\n  color: var(--vie-ink);\n  background: var(--vie-bg);\n  overflow-wrap: anywhere;\n}\n.vie-assessment :is(header, .vie-assessment-actions) {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: var(--vie-control-gap);\n}\n.vie-assessment header { justify-content: space-between; }\n.vie-assessment h3 { margin: 0; font-size: 16px; }\n.vie-assessment header span { color: var(--vie-muted); font-size: 13px; }\n.vie-assessment progress { display: block; width: 100%; height: 5px; margin: 12px 0 16px; accent-color: var(--vie-control-primary); }\n.vie-assessment fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }\n.vie-assessment legend { max-width: 100%; padding: 0 0 8px; font-weight: 600; }\n.vie-assessment-choice {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  margin: 5px 0;\n  padding: 6px 10px;\n  border: 1px solid transparent;\n  border-radius: var(--vie-control-radius);\n  cursor: pointer;\n}\n.vie-assessment-choice:has(input:checked), .vie-assessment-choice:hover {\n  background: var(--vie-control-layer);\n  border-color: var(--vie-control-stroke);\n}\n.vie-assessment-choice input { flex: none; margin: 0; }\n.vie-assessment-actions { margin-top: 14px; }\n.vie-assessment > button { margin-top: 12px; }\n.vie-assessment-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; margin: 12px 0 0; }\n.vie-assessment-metrics div { padding: 8px 4px; border-radius: var(--vie-control-radius); background: var(--vie-control-layer); text-align: center; }\n.vie-assessment-metrics dt { color: var(--vie-muted); font-size: 12px; }\n.vie-assessment-metrics dd { margin: 0; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }\n.vie-assessment-score { margin: 10px 0; }\n.vie-assessment-review { margin: 10px 0; padding: 0; list-style: none; }\n.vie-assessment-review li { border-top: 1px solid var(--vie-control-stroke); }\n.vie-assessment-review summary { cursor: pointer; padding: 9px 0; }\n.vie-assessment-review summary strong { margin-inline-start: 12px; }\n.vie-assessment-review details p { margin: 4px 0 8px; }\n.vie-assessment-draft { display: grid; gap: 6px; margin-top: 12px; }\n.vie-assessment-draft textarea { box-sizing: border-box; width: 100%; resize: vertical; font: inherit; color: inherit; background: var(--vie-bg); }\n@media(max-width:440px){.vie-sdk-transport{gap:6px}.vie-sdk-transport button{flex:1}.vie-sdk-transport input[type=range]{flex-basis:100%}}\n@media(prefers-reduced-motion:reduce){.vie-shell input[role=switch]::before,[data-vie-runtime] input[role=switch]::before{transition:none}}\n\n/* Parameter tracks stay compact; playback timelines keep their own flex layout. */\n.vie-shell .vie-control{width:100%;max-width:340px;align-self:center}\n.vie-shell .vie-parameter-panel,.vie-shell .vie-general-chart-controls{container:vie-parameters / inline-size;width:100%;min-width:0;margin:3px auto 0}\n.vie-shell .vie-parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,340px));justify-content:center;align-items:start;gap:16px 24px;width:100%;max-width:704px;margin-inline:auto}\n.vie-shell .vie-parameter-grid[data-count=\"1\"]{grid-template-columns:minmax(0,340px)}\n.vie-shell .vie-parameter-fields{display:grid;grid-template-columns:minmax(0,240px) 72px;align-items:center;gap:8px;width:100%;min-width:0}\n.vie-shell .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,240px) 72px auto}\n.vie-shell .vie-parameter-fields input[type=range]{max-width:240px;min-width:0}\n.vie-shell .vie-parameter-fields .vie-parameter-number{width:72px;min-width:0;text-align:right;padding-inline:8px}\n.vie-shell .vie-parameter-unit{font-size:12px;line-height:1.2;color:var(--vie-control-muted);max-width:48px;overflow-wrap:anywhere}\n.vie-shell .vie-parameter-more{margin:12px auto 0;max-width:704px}\n.vie-shell .vie-parameter-more summary{width:max-content;max-width:100%;cursor:pointer;color:var(--vie-muted);font-size:12px;padding:6px 0}\n.vie-shell .vie-parameter-more[open]>.vie-parameter-grid{margin-top:10px}\n@container vie-parameters (max-width:600px){.vie-shell .vie-parameter-grid{grid-template-columns:minmax(0,340px);gap:14px}}\n@media(pointer:coarse){.vie-shell .vie-parameter-fields input[type=range]{height:44px;min-height:44px}}\n/* Gallery owns a vertical viewport even when a slot wrapper has auto height.\n   Regular scrolling stays native; canvas/graph local gestures remain intact. */\n.vie-mobile-gallery{flex:1 1 auto;width:100%;max-width:100%;height:100%;max-height:var(--vie-gallery-viewport-height,100%);min-height:0;min-width:0;padding:16px;overflow:auto;overscroll-behavior:contain auto;box-sizing:border-box;scrollbar-gutter:stable}\n.vie-mobile-gallery:focus-visible{outline:2px solid var(--vie-control-focus,#275dc6);outline-offset:-2px}\n.vie-mobile-gallery>header{margin-bottom:16px}.vie-mobile-gallery>header h3{margin:0 0 8px}.vie-mobile-gallery>header p{font-size:13px;color:var(--dsw-alias-text-secondary,#777980)}\n.vie-mobile-gallery select{max-width:100%;min-height:44px;border:1px solid var(--dsw-alias-border-l2,#e7e7e9);border-radius:10px;padding:8px;background:var(--dsw-alias-background-primary,#fff);color:inherit;font:inherit}\n\n/* Guide local controls toward the graph; do not style the Harness composer. */\n.vie-shell :is(.vie-parameter-panel,.vie-general-chart-controls) .vie-control-label{font-weight:650;color:var(--vie-control-ink);line-height:1.35}\n.vie-shell .vie-parameter-panel:not(:only-child){padding-block:11px 8px;border-top:1px solid color-mix(in srgb,var(--vie-control-stroke) 80%,transparent)}\n.vie-shell .vie-parameter-fields .vie-parameter-number{font-weight:630;font-size:15px}\n.vie-shell :is(.vie-parameter-fields,.vie-general-chart-controls) input[type=number]:focus-visible,[data-vie-runtime] input[type=number]:focus-visible{border-color:var(--vie-control-primary)}\n.vie-shell :is(.vie-segmented,.vie-flow-modes) button:hover:not(:disabled):not([aria-pressed=true]),[data-vie-runtime] .vie-learn-tabs button:hover:not(:disabled):not([aria-selected=true]){color:var(--vie-control-ink);background:color-mix(in srgb,var(--vie-control-ink) 8%,transparent)}\n.vie-shell :is(.vie-figure-actions,.vie-context-row) button:active:not(:disabled),[data-vie-runtime] button:active:not(:disabled){outline-offset:1px}\n.vie-shell :is(.vie-figure-actions,.vie-context-row) button:focus-visible,[data-vie-runtime] .vie-sdk-transport button:focus-visible{z-index:1}\n.vie-shell .vie-parameter-more summary:focus-visible,.vie-sdk-viewport:focus-visible{outline:2px solid var(--vie-control-focus);outline-offset:2px}\n.vie-sdk-readouts>div[data-vie-tone=primary]{background:var(--vie-control-tint);border-color:color-mix(in srgb,var(--vie-control-primary) 12%,var(--vie-control-stroke))}\n.vie-sdk-readouts>div[data-vie-tone=primary] dd{color:var(--vie-control-primary)}\n.vie-sdk-readouts dd :is(small,.vie-sdk-unit){display:inline-block;margin-inline-start:.25em;font-size:.63em;font-weight:550;letter-spacing:0;color:var(--vie-control-muted)}\n@media(pointer:coarse){[data-vie-runtime] .vie-sdk-transport input[type=range]{height:44px;min-height:44px}}\n@media(forced-colors:active){\n  .vie-shell input[type=range],[data-vie-runtime] input[type=range]{appearance:auto;accent-color:Highlight}\n  .vie-shell :is(button,input,select):focus-visible,[data-vie-runtime] :is(button,input,select):focus-visible{outline-color:Highlight}\n  .vie-shell .vie-segmented button[aria-pressed=true],.vie-shell .vie-flow-modes button[aria-pressed=true],[data-vie-runtime] .vie-learn-tabs button[aria-selected=true]{border-color:Highlight;box-shadow:none}\n}\n\n/* Shared parameters are a first-class reading card, not a bare separator.\n   The single-control layout uses the same content width as the figure.\n   Keep comparisons with multiple parameters on the existing responsive grid. */\n.vie-shell .vie-body .vie-parameter-panel,.vie-shell .vie-general-chart-controls.vie-parameter-panel {box-sizing:border-box;width:100%;min-width:0;max-width:100%;margin:0;padding:12px 14px;border:1px solid var(--vie-stroke);border-radius:18px;background:var(--vie-bg);box-shadow:none;}\n.vie-shell.vie-shell--reading .vie-body--article > .vie-parameter-panel {padding:12px 14px;border:1px solid var(--vie-stroke);border-radius:18px;background:var(--vie-bg);}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] {grid-template-columns:minmax(0,1fr);max-width:100%;gap:8px;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] > .vie-control {max-width:none;justify-self:stretch;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-parameter-fields {grid-template-columns:minmax(0,1fr) 72px;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-parameter-fields.has-unit {grid-template-columns:minmax(0,1fr) 72px auto;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] input[type=range] {width:100%;max-width:none;}\n.vie-shell .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-parameter-number {min-width:0;width:72px;max-width:100%;}\n.vie-shell.vie-shell--reading .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-reading-slider .vie-parameter-fields {grid-template-columns:minmax(0,1fr) 64px;}\n.vie-shell.vie-shell--reading .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-reading-slider .vie-parameter-fields.has-unit {grid-template-columns:minmax(0,1fr) 64px auto;}\n.vie-shell.vie-shell--reading .vie-parameter-panel .vie-parameter-grid[data-count=\"1\"] .vie-reading-slider .vie-parameter-number {width:64px;}\n@media(max-width:420px){.vie-shell .vie-body .vie-parameter-panel,.vie-shell.vie-shell--reading .vie-body--article > .vie-parameter-panel,.vie-shell .vie-general-chart-controls.vie-parameter-panel {padding:10px;}}\n\n\n/* Chart-local parameters share the document's capsule and responsive slider\n   without reserving an extra reset header above the chart. */\n.vie-shell .vie-general-chart-controls.vie-parameter-panel{display:flex;flex-direction:column;gap:6px;margin:8px 0 0;}\n.vie-shell .vie-general-chart-controls .vie-reading-slider{--vie-control-primary:var(--vie-muted);--vie-control-track:var(--vie-stroke);--vie-control-thumb:var(--vie-bg);}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-control-label{font-size:14px;font-weight:630}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-parameter-fields{grid-template-columns:minmax(0,1fr) 64px}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,1fr) 64px auto}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-parameter-fields input[type=range]{width:100%;max-width:none}\n.vie-shell .vie-general-chart-controls .vie-reading-slider .vie-parameter-fields .vie-parameter-number{width:64px;max-width:100%;min-width:0}\n.vie-shell .vie-general-chart-controls .vie-reading-ticks{grid-column:1;grid-row:2;display:flex;justify-content:space-between;gap:6px;min-width:0;font-size:12px;color:var(--vie-muted);font-variant-numeric:tabular-nums}\n.vie-shell .vie-general-chart-controls .vie-reading-ticks span{min-width:0;overflow-wrap:anywhere}\n.vie-shell .vie-chart-parameter-actions{display:flex;justify-content:flex-end;min-width:0}\n.vie-shell .vie-chart-parameter-actions[hidden]{display:none}\n.vie-shell .vie-chart-parameter-actions button{display:grid;place-items:center;border-color:transparent;background:transparent;color:var(--vie-muted);min-height:28px;min-width:28px;padding:4px;font-size:12px;}\n.vie-shell .vie-chart-parameter-actions button svg{width:16px;height:16px;}\n.vie-shell .vie-chart-parameter-actions button:hover{color:var(--vie-ink);background:var(--vie-control-layer);}\n@media(pointer:coarse){.vie-shell .vie-chart-parameter-actions button{min-height:44px;min-width:44px;}}\n\n/* Choice density follows the control's actual available width, not the topic. */\n.vie-shell .vie-choice{container:vie-choice / inline-size;width:100%;min-width:0}\n.vie-shell .vie-choice-select{display:block;width:100%;max-width:100%;cursor:pointer;color-scheme:light}\n:where([data-theme=dark],.dark) .vie-shell .vie-choice-select,.vie-shell[data-theme=dark] .vie-choice-select{color-scheme:dark}\n.vie-shell .vie-choice[data-vie-segments=true]>.vie-choice-select{display:none}\n.vie-shell .vie-choice>.vie-segmented button{min-width:0;max-width:100%;overflow-wrap:anywhere}\n.vie-shell .vie-control:has(>.vie-choice[data-vie-segments=false]) .vie-control-label :is(b,output){display:none}\n@container vie-choice (max-width:240px){\n .vie-shell .vie-choice[data-vie-segments=true][data-count=\"3\"]>.vie-segmented{display:none}\n .vie-shell .vie-choice[data-vie-segments=true][data-count=\"3\"]>.vie-choice-select{display:block}\n}\n@container vie-choice (max-width:165px){\n .vie-shell .vie-choice[data-vie-segments=true]>.vie-segmented{display:none}\n .vie-shell .vie-choice[data-vie-segments=true]>.vie-choice-select{display:block}\n}\n@media(pointer:coarse){.vie-shell .vie-choice-select,.vie-shell .vie-choice>.vie-segmented button{min-height:44px}}\n";
 function buildFigureDocument(raw,{channel,state,theme}){
   const spec=validateFigureDefinition(raw,true),safeScript=x=>x.replace(/<\/script/gi,'<\\/script');
   const settings=JSON.stringify({channel,title:spec.title,state:validateFigureState(state??spec.state),theme,staticSvg:!spec.js.trim()&&!spec.preview,preview:!!spec.preview,previewHtml:spec.preview?spec.html:undefined,previewCss:spec.preview?spec.css:undefined}).replace(/</g,'\\u003c');
@@ -8962,6 +10000,98 @@ function mountGeneratedFigure(frame,raw,options={}){
     state=validateFigureState(options.currentState?.()??spec.state);load();
   },update(value){const clean=validateFigureState(value);if(JSON.stringify(state)===JSON.stringify(clean))return;state=clean;send('state',state);},showStaticPreview(){if(disposed)return;fallbackMode=true;load();},reset(){fallbackMode=false;state=validateFigureState(spec.state);options.onChange?.(state);load();},dispose(){if(disposed)return;disposed=true;loadGeneration++;if(stateTimer)win.clearTimeout(stateTimer);stateTimer=0;pendingState=null;win.removeEventListener('message',onMessage);frame.removeEventListener('load',onTheme);observer.disconnect();intersection?.disconnect();media.removeEventListener('change',onTheme);colorMedia.removeEventListener('change',onTheme);frame.ownerDocument.removeEventListener('visibilitychange',visibility);frame.srcdoc='';}};
 }
+
+/** Article Markdown subset. All content is escaped React text / whitelisted MathML. */
+function studyArticleId(id){return id==='study-article-scene'||id==='study-document-scene';}
+function readingArticleId(id){return id==='article-scene'||studyArticleId(id);}
+function studyMath(h,source,display,key){
+  const commands={times:'×',cdot:'·',Delta:'Δ',delta:'δ',theta:'θ',alpha:'α',beta:'β',pi:'π',sum:'∑',int:'∫',approx:'≈',le:'≤',ge:'≥',ne:'≠',pm:'±',to:'→',rightarrow:'→',Rightarrow:'⇒',infty:'∞',partial:'∂',sigma:'σ',omega:'ω',mu:'μ',rho:'ρ',left:'',right:'',',':' ',';':' ','!':''};
+  const raw=String(source).trim();if(raw.length>400)return raw;
+  const symbols={phi:'φ',varphi:'φ',Omega:'Ω',Phi:'Φ',lambda:'λ',gamma:'γ',tau:'τ',epsilon:'ϵ',eta:'η',nu:'ν',psi:'ψ',kappa:'κ',varepsilon:'ε',xi:'ξ',zeta:'ζ'};
+  const tokens=raw.match(/\\(?:text|mathrm|operatorname)\{[^\\{}]*\}|\\[A-Za-z]+|\\.|[{}_^]|[0-9]+(?:\.[0-9]+)?|[A-Za-z]|[^\s]/gu)||[];let i=0;
+  const el=(t,a,...children)=>h(t,a,...children);
+  function atom(depth){
+    if(depth>12||i>=tokens.length)throw Error();
+    const t=tokens[i++];
+    if(/^\\(?:text|mathrm|operatorname)\{/.test(t))return el('mtext',null,t.slice(t.indexOf('{')+1,-1));
+    if(t.startsWith('\\')&&Object.hasOwn(symbols,t.slice(1)))return el('mi',null,symbols[t.slice(1)]);
+    if(/^\\(?:sin|cos|tan|arcsin|arccos|arctan|ln|log|exp|max|min|lim)$/.test(t))return el('mi',{mathvariant:'normal'},t.slice(1));
+    if(t==='\\circ')return el('mo',null,'°');
+    if(t==='\\quad'||t==='\\qquad')return el('mspace',{width:t==='\\quad'?'1em':'2em'});
+    if(t==='{'){const content=row(depth+1);if(tokens[i++]!=='}')throw Error();return content;}
+    if(t==='\\frac'||t==='\\dfrac'||t==='\\tfrac')return el('mfrac',null,atom(depth+1),atom(depth+1));
+    if(t==='\\sqrt')return el('msqrt',null,atom(depth+1));
+    if(t==='\\boxed')return atom(depth+1);
+    if(t==='\\mathrm'&&tokens[i]==='{')return el('mstyle',{mathvariant:'normal'},atom(depth+1));
+    if(t.startsWith('\\')){if(!Object.hasOwn(commands,t.slice(1)))throw Error();return el('mo',null,commands[t.slice(1)]);}
+    if('}^_'.includes(t))throw Error();
+    return el(/^\d/.test(t)?'mn':/^[A-Za-zπΔα-ω]$/u.test(t)?'mi':/^\p{L}$/u.test(t)?'mtext':'mo',null,t);
+  }
+  function row(depth){const children=[];while(i<tokens.length&&tokens[i]!=='}'){let base=atom(depth),sub,sup;while(tokens[i]==='_'||tokens[i]==='^'){const op=tokens[i++];if(op==='_'){if(sub)throw Error();sub=atom(depth+1);}else{if(sup)throw Error();sup=atom(depth+1);}}if(sub&&sup)base=el('msubsup',null,base,sub,sup);else if(sub||sup)base=el(sub?'msub':'msup',null,base,sub||sup);children.push(base);}return el('mrow',null,...children);}
+  let tree;try{tree=row(0);if(i!==tokens.length)throw Error();}catch{return h('code',{key},raw);}
+  return h('math',{key,display:display?'block':'inline','aria-label':raw},tree);
+}
+function studyInline(h,text){
+  // Preserve literal code and allow emphasized prose around an inline formula.
+  return articleInlineTokens(String(text)).flatMap(({kind,text},i)=>{
+    if(kind==='code')return h('code',{key:i},text);
+    // Single-dollar math needs paired, unescaped delimiters and a math signal.
+    // Keep currency, ambiguous prose and unsupported/unsafe notation verbatim.
+    const parts=[];let end=0;
+    const pattern=/(?<!\\)\\\([^\n]*?(?<!\\)\\\)|(?<![\\$])\$(?![$\s])([^$\r\n]{1,400}?)(?<![\\\s])\$(?![$\dA-Za-z_])/g;
+    for(const match of text.matchAll(pattern)){
+      if(match.index>end)parts.push(text.slice(end,match.index));
+      const raw=match[1],key='m'+i+'-'+parts.length;
+      if(raw===undefined)parts.push(studyMath(h,match[0].slice(2,-2),false,key));
+      else {
+        // Complete simple inequalities are a separate, finite mathematical form:
+        // one comparison between number/single-letter operands, never a tag.
+        const relation=/^(?:[A-Za-zα-ωΑ-Ω]|\d+(?:\.\d+)?)\s*[<>]\s*(?:[A-Za-zα-ωΑ-Ω]|\d+(?:\.\d+)?)$/u.test(raw);
+        const mathLike=/^[A-Za-zα-ωΑ-Ω]$/u.test(raw)||/\\[A-Za-z]+|[_^=+*/]/.test(raw);
+        const math=relation||(mathLike&&VIEHostProsePolicy.safe(raw))?studyMath(h,raw,false,key):null;
+        parts.push(math?.type==='math'?math:match[0]);
+      }
+      end=match.index+match[0].length;
+    }
+    if(end<text.length)parts.push(text.slice(end));
+    return kind==='strong'?h('strong',{key:i},...parts):parts;
+  });
+}
+function renderStudyArticle(h,input){
+  const lines=String(input).split(/\r?\n/),out=[],plain=[];
+  const flush=()=>{if(!plain.length)return;for(const b of articleBodyBlocks(plain.splice(0).join('\n'))){const key='b'+out.length;out.push(b.kind==='paragraph'?h('p',{key},...studyInline(h,b.text)):h(b.kind,{key,...b.kind==='ol'?{start:b.start}:{}},...b.items.map((v,j)=>h('li',{key:j},...studyInline(h,v)))));}};
+  const cells=line=>line.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim());
+  for(let i=0;i<lines.length;i++){const line=lines[i],s=line.trim();
+    const title=/^(#{2,3})\s+(.+)$/.exec(s);if(title){flush();out.push(h(title[1].length===2?'h2':'h3',{key:'h'+i},...studyInline(h,title[2])));continue;}
+    const length=s.startsWith('$$')?2:s.startsWith('\\[')?2:0,close=s.startsWith('$$')?'$$':'\\]';
+    if(length){let j=i,value=s.slice(length),found=value.endsWith(close);while(!found&&j+1<lines.length&&j-i<8){value+='\n'+lines[++j].trim();found=value.endsWith(close);}if(found){flush();out.push(h('div',{key:'eq'+i,className:'vie-study-equation'},studyMath(h,value.slice(0,-close.length),true,'math')));i=j;continue;}}
+    if(s.startsWith('|')&&s.endsWith('|')&&i+1<lines.length){const head=cells(s),div=cells(lines[i+1]);if(head.length>=2&&head.length<=8&&head.length===div.length&&div.every(c=>/^:?-{3,}:?$/.test(c))){
+      const rows=[];let j=i+2;for(;j<lines.length&&rows.length<32;j++){const ln=lines[j].trim();if(!ln.startsWith('|')||!ln.endsWith('|'))break;const data=cells(ln);if(data.length!==head.length)break;rows.push(data);}
+      if(rows.length){flush();out.push(h('div',{key:'table'+i,className:'vie-study-table'},h('table',null,h('thead',null,h('tr',null,...head.map((c,k)=>h('th',{key:k,scope:'col'},...studyInline(h,c))))),h('tbody',null,...rows.map((r,k)=>h('tr',{key:k},...r.map((c,n)=>h('td',{key:n},...studyInline(h,c)))))))));i=j-1;continue;}
+    }}
+    plain.push(line);
+  }flush();return out;
+}
+
+const VIEHostProseCandidate=(()=>{
+function create(React,host){
+ if(!host?.MarkdownText||typeof host.MarkdownDelegateProvider!=='function')return null;
+ const h=React.createElement;const labels=Object.freeze({code:Object.freeze({copyLabel:'复制',copiedLabel:'已复制'}),footnotes:'脚注'});
+ class Boundary extends React.Component{
+  constructor(p){super(p);this.state={failed:false}}
+  static getDerivedStateFromError(){return {failed:true}}
+  render(){return this.state.failed?this.props.fallback:this.props.children;}
+ }
+ return function NativeArticleText({text,title='',fallback,nodeId}){
+   if(VIEHostProsePolicy.sourceFor(title,text)===null)return fallback;
+   // No inherited Chat file/menu/fence capabilities. No link callback or source identity.
+   // Every link/image syntax is denied before parsing; the nested owner is empty.
+   const source=VIEHostProsePolicy.sourceFor(title,text);
+   return h(Boundary,{fallback},h('section',{className:'vie-host-prose','data-vie-article-prose':nodeId,style:{background:'transparent',border:0,padding:0,minWidth:0,maxWidth:'100%'}},h(host.MarkdownDelegateProvider,null,h(host.MarkdownText,{text:source,labels,variant:'body',streaming:false,omitHtml:true,textInteractionSource:false}))));
+ };
+}
+return Object.freeze({create});
+})();
 
 /** Local, bounded UI recovery. Never changes the Harness journal. */
 function createCheckpointRepository(storage){
@@ -9047,6 +10177,18 @@ function createAssessmentRepository(storage) {
       notify();
       return saved ? true : 'memory';
     },
+    // Explicit user-initiated deletion of one structured assessment key only.
+    // If a persistent record cannot be removed, leave the visible record intact.
+    clear(key) {
+      const storageKey = prefix + key;
+      if (storage) {
+        try { storage.removeItem(storageKey); }
+        catch { return false; }
+      }
+      cache.set(storageKey, { raw: storage ? null : undefined, record: EMPTY_ASSESSMENT_RECORD });
+      notify();
+      return storage ? true : 'memory';
+    },
     onStorage(event) {
       if (event.storageArea !== storage) return;
       if (event.key === null) cache.clear();
@@ -9115,7 +10257,7 @@ function createAssessmentView(React, repository) {
       h('div', { key, 'data-vie-outcome': key }, h('dt', null, label), h('dd', null, grade[key])));
     const rows = grade.results.map(({ question, answer, outcome, index }) =>
       h('li', { key: index },
-        h('details', null,
+        h('details', sheet.questions.length === 1 ? { open: true } : null,
           h('summary', null, h('span', null, '第 ' + (index + 1) + ' 题'), h('strong', null, outcomes[outcome])),
           h('p', null, question.question),
           h('p', null, '你的答案 ' + choice(answer) + '. ' + question.options[answer].label),
@@ -9143,6 +10285,8 @@ function createAssessmentView(React, repository) {
     const [confirming, setConfirming] = React.useState(false);
     const [history, setHistory] = React.useState(false);
     const [memoryOnly, setMemoryOnly] = React.useState(false);
+    const [clearing, setClearing] = React.useState(false);
+    const [clearStatus, setClearStatus] = React.useState('');
     const heading = React.useRef(null);
     const card = React.useRef(null);
     const moveFocus = React.useRef(false);
@@ -9177,7 +10321,10 @@ function createAssessmentView(React, repository) {
 
     function update(change) {
       const status = repository.update(key, change);
-      if (status) setMemoryOnly(status === 'memory');
+      if (status) {
+        setMemoryOnly(status === 'memory');
+        setClearStatus('');
+      }
     }
     function edit(change) {
       update(current => {
@@ -9202,6 +10349,18 @@ function createAssessmentView(React, repository) {
     function restart() {
       moveFocus.current = true;
       update(current => ({ ...current, draft: newAssessmentDraft(config.questions, version) }));
+    }
+    function clearLocalRecord() {
+      const status = repository.clear(key);
+      setClearing(false);
+      if (!status) {
+        setClearStatus('无法清除本地记录，请稍后重试。');
+        return;
+      }
+      setConfirming(false);
+      setHistory(false);
+      setMemoryOnly(false);
+      setClearStatus('本题组的本地草稿与答卷记录已清除。');
     }
     function showHistory(open) {
       moveFocus.current = true;
@@ -9242,24 +10401,53 @@ function createAssessmentView(React, repository) {
             }) }),
             h('span', null, choice(optionIndex) + '. ' + option.label)))),
         h('div', { className: 'vie-assessment-actions' },
-          button('上一题', () => go(index - 1), { disabled: index === 0 }),
-          index + 1 < answers.length ? button('下一题', () => go(index + 1), { primary: true })
-            : button('查看答题情况', () => confirm(true), { primary: true })));
+          answers.length === 1
+            ? button('提交答案', submit, { primary: true, disabled: answered !== 1 })
+            : button('上一题', () => go(index - 1), { disabled: index === 0 }),
+          answers.length === 1 ? null
+            : index + 1 < answers.length ? button('下一题', () => go(index + 1), { primary: true })
+              : button('查看答题情况', () => confirm(true), { primary: true })));
     }
     return h('section', { ref: card, className: 'vie-assessment', 'data-vie-assessment': true },
       body,
       !history && !confirming && past.length && config.answers === undefined
         ? button('查看历史答卷', () => showHistory(true)) : null,
+      config.answers === undefined && (record.draft || record.attempts.length > 0) && !confirming
+        ? h('details', null, h('summary', null, '管理本地答题记录'),
+          clearing ? h(React.Fragment, null,
+            h('p', null, '将清除本题组的本地草稿和答卷，无法撤销；不会删除聊天内容或其他练习。'),
+            h('div', { className: 'vie-assessment-actions' },
+              button('取消', () => setClearing(false)),
+              button('确认清除', clearLocalRecord)))
+          : button('清除本题组记录', () => { setClearStatus(''); setClearing(true); }))
+        : null,
+      clearStatus ? h('p', { role: 'status' }, clearStatus) : null,
       memoryOnly ? h('p', { role: 'status' }, '浏览器无法保存，本次答卷保留在当前页面。') : null);
   };
 }
 
+/** Prefer a compact segmented group only when choices are short and few. */
+function choiceUsesSegments(options){const widths=options.map(o=>Array.from(o.label,c=>c.codePointAt(0)>127?2:1).reduce((a,b)=>a+b,0));return options.length<=3&&widths.every(w=>w<=12)&&widths.reduce((a,b)=>a+b,0)<=24;}
+function chartChoiceMarkup(c,value,esc){
+  const compact=choiceUsesSegments(c.options),label=esc(c.label),key=esc(c.key);
+  const buttons=compact?'<div class="vie-segmented" role="group" aria-label="'+label+'">'+c.options.map(o=>'<button type="button" data-chart-key="'+key+'" value="'+o.value+'" aria-pressed="'+(o.value===value)+'">'+esc(o.label)+'</button>').join('')+'</div>':'';
+  return '<div class="vie-choice" data-vie-segments="'+compact+'" data-count="'+c.options.length+'">'+buttons+'<select class="vie-choice-select" aria-label="'+label+'" data-chart-key="'+key+'">'+c.options.map(o=>'<option value="'+o.value+'"'+(o.value===value?' selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select></div>';
+}
 function chartControlMarkup(c,value){
   const esc=x=>String(x).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const input=c.kind==='select'?'<div class="vie-segmented" role="group" aria-label="'+esc(c.label)+'">'+c.options.map(o=>'<button type="button" data-chart-key="'+c.key+'" value="'+o.value+'" aria-pressed="'+(o.value===value)+'">'+esc(o.label)+'</button>').join('')+'</div>':'<input type="'+(c.kind==='toggle'?'checkbox':c.kind==='number'?'number':'range')+'" '+(c.kind==='toggle'?'role="switch" '+(value===1?'checked':''):'min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+value+'"')+' aria-label="'+esc(c.label)+'" data-chart-key="'+c.key+'">';
+  const input=c.kind==='select'?chartChoiceMarkup(c,value,esc):'<input type="'+(c.kind==='toggle'?'checkbox':c.kind==='number'?'number':'range')+'" '+(c.kind==='toggle'?'role="switch" '+(value===1?'checked':''):'min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+value+'"')+' aria-label="'+esc(c.label)+'" data-chart-key="'+c.key+'">';
   const slider=!c.kind||c.kind==='slider';
-  const fields=slider?'<div class="vie-parameter-fields'+(c.unit?' has-unit':'')+'">'+input+'<input type="number" class="vie-parameter-number" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+value+'" aria-label="'+esc(c.label)+' 数值" data-chart-number="'+c.key+'">'+(c.unit?'<span class="vie-parameter-unit">'+esc(c.unit)+'</span>':'')+'</div>':input;
-  return '<div class="vie-control"><span class="vie-control-label"><span>'+esc(c.label)+'</span><output data-chart-value="'+c.key+'"'+(slider?' hidden':'')+'></output></span>'+fields+'</div>';
+  const mid=Number((c.min+(c.max-c.min)/2).toPrecision(10));
+  const ticks=slider?'<div class="vie-reading-ticks" aria-hidden="true">'+[c.min,mid,c.max].map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>':'';
+  const fields=slider?'<div class="vie-parameter-fields'+(c.unit?' has-unit':'')+'">'+input+'<input type="number" class="vie-parameter-number" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+value+'" aria-label="'+esc(c.label)+' 数值" data-chart-number="'+c.key+'">'+(c.unit?'<span class="vie-parameter-unit">'+esc(c.unit)+'</span>':'')+ticks+'</div>':input;
+  return '<div class="vie-control'+(slider?' vie-reading-slider':'')+'"><span class="vie-control-label"><span>'+esc(c.label)+'</span><output data-chart-value="'+c.key+'"'+(slider?' hidden':'')+'></output></span>'+fields+'</div>';
+}
+/** Local chart parameters use the same reading-card shell as document controls.
+ * The existing data-chart-* events keep chart state and calculations unchanged. */
+function chartHasLocalChanges(controls,values){return controls.some(c=>values[c.key]!==c.value);}
+function chartParameterPanelMarkup(controls,values){
+  if(!controls.length)return '';
+  return '<section class="vie-general-chart-controls vie-parameter-panel" role="group" aria-label="参数"><div class="vie-parameter-grid" data-count="'+controls.length+'">'+controls.map(c=>chartControlMarkup(c,values[c.key])).join('')+'</div><div class="vie-chart-parameter-actions"'+(chartHasLocalChanges(controls,values)?'':' hidden')+'><button class="vie-context-button" type="button" data-chart-reset aria-label="复位参数" title="恢复初始参数"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 6.5M3 5v6h6"/></svg></button></div></section>';
 }
 /** Choose human-scale ticks without snapping or widening the actual domain. */
 function chartTickValues(min,max,count){
@@ -9285,37 +10473,106 @@ function chartTickLabel(value,step){
   const digits=Math.max(1,Math.min(15,power-stepPower+2));
   return power>=5||power<-3?Number(value.toPrecision(digits)).toExponential():String(Number(value.toPrecision(digits)));
 }
+/** Visual presentation only: measure the actual plot container, not the window.
+ * Dense/specialized plots retain their conservative legacy layout. */
+function chartVisualProfile(width,spec){
+  const rows=spec.series??[],points=rows.reduce((n,r)=>n+(r.points?.length??0),0);
+  const dense=rows.length>2||(spec.regions?.length??0)>0||points>16;
+  const sparse=!dense&&rows.length===1&&['stem','scatter'].includes(rows[0].mark)&&points>0&&points<=8;
+  const W=Math.max(dense?300:280,Math.min(760,Math.round(Number(width)||640)));
+  const compact=W<420,wide=W>=560&&!dense;
+  const H=dense?320:wide?Math.min(430,Math.max(320,Math.round(W*.56))):compact?260:320;
+  const labelSize=wide?20:compact?13:16;
+  return {W,H,L:dense?58:compact?50:60,R:compact&&!dense?18:22,
+    T:sparse?labelSize+14:18,B:compact&&!dense?49:53,
+    xTicks:W<300?3:W<420?4:W<560?5:6,yTicks:compact&&!dense?4:5,
+    tickSize:wide?14:12,axisSize:wide?15:12,labelSize,
+    primaryStroke:wide?(sparse?4:3.5):2.8,secondaryStroke:wide?2.5:2,
+    markerRadius:wide&&sparse?4.8:3.6,sparse,dense,kind:wide?'wide':compact?'compact':'regular'};
+}
+/** Direct labels for real sparse stem/scatter values, only if ALL visible
+ * labels fit. Preserve the original markers/tooltips when space is tight.
+ * This never changes samples, domains, geometry or coordinates. */
+function chartSparseValueLabels(markers,profile,area,baselinePx,mark,format,measure){
+  if(!profile.sparse||!markers.length||markers.length>8)return [];
+  const f=profile.labelSize,r=profile.markerRadius+2,pad=3;
+  const left=area.left+2,right=area.right-2,top=Math.max(2,area.top-f-9),bottom=area.bottom-2;
+  const overlap=(a,b)=>a.left<b.right+pad&&a.right+pad>b.left&&a.top<b.bottom+pad&&a.bottom+pad>b.top;
+  const visible=markers.map((m,index)=>({...m,index,cx:Number(m.cx),cy:Number(m.cy)}))
+    .filter(m=>Number.isFinite(m.x)&&Number.isFinite(m.y)&&Number.isFinite(m.cx)&&Number.isFinite(m.cy)&&m.cx>=area.left&&m.cx<=area.right&&m.cy>=area.top&&m.cy<=area.bottom);
+  if(!visible.length)return [];
+  const obstacles=visible.flatMap(m=>{
+    const point={left:m.cx-r,right:m.cx+r,top:m.cy-r,bottom:m.cy+r};
+    if(mark!=='stem'||!Number.isFinite(baselinePx))return [point];
+    const y0=Math.max(area.top,Math.min(baselinePx,m.cy)),y1=Math.min(area.bottom,Math.max(baselinePx,m.cy)),half=profile.primaryStroke/2+1;
+    return y1>y0?[point,{left:m.cx-half,right:m.cx+half,top:y0,bottom:y1}]:[point];
+  });
+  const result=[];
+  for(const m of visible){
+    const text=format(m.y),estimated=measure?.(text,f),tw=Math.max(f*.7,Number.isFinite(estimated)?estimated: [...text].length*f*.83)+2;
+    if(tw>right-left)return [];
+    const center=Math.max(left+tw/2,Math.min(right-tw/2,m.cx));
+    const dist=r+pad+4;
+    const above=[center,m.cy-dist,'middle'],below=[center,m.cy+dist+f,'middle'];
+    const onRight=[m.cx+dist,m.cy+f*.35,'start'],onLeft=[m.cx-dist,m.cy+f*.35,'end'];
+    const candidates=mark==='stem'&&m.cy>baselinePx?[below,onRight,onLeft,above]:[above,onRight,onLeft,below];
+    let found;
+    for(const [x,y,anchor]of candidates){
+      const bx=anchor==='start'?x:anchor==='end'?x-tw:x-tw/2,rect={left:bx,right:bx+tw,top:y-f*.95,bottom:y+f*.23};
+      if(rect.left<left||rect.right>right||rect.top<top||rect.bottom>bottom||obstacles.some(o=>overlap(o,rect))||result.some(l=>overlap(l.rect,rect)))continue;
+      found={x,y,anchor,text,value:m.y,rect};break;
+    }
+    if(!found)return [];
+    result.push(found);
+  }
+  return result;
+}
 function mountChart(root,input,options={}){
   const spec=validateChartSpec(input),esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const colors={primary:'var(--vie-primary,#4d82d6)',secondary:'var(--vie-secondary,#149f91)',accent:'var(--vie-accent,#d58b16)',muted:'var(--vie-muted,#8c91a4)',warning:'var(--vie-warning,#cf6854)'};
   const lineStyle=index=>index?['7 4','3 4','10 4 2 4'][((index-1)%3)]:undefined;
+  const legendMark=(s,i)=>s.mark==='scatter'?'width:8px;height:8px;border-radius:50%;background:'+colors[s.tone]:s.mark==='stem'?'width:7px;height:12px;border-radius:0;border-left:2px solid '+colors[s.tone]:'width:17px;height:0;vertical-align:middle;border-radius:0;border-top:2px '+(lineStyle(i)?'dashed':'solid')+' '+colors[s.tone];
   const legend=spec.series.length+spec.regions.length>1||spec.series[0].label!==spec.title
-    ?'<div class="vie-general-chart-legend" aria-label="图例">'+spec.series.map((s,i)=>'<span><i aria-hidden="true" style="width:17px;height:0;vertical-align:middle;border-radius:0;border-top:2px '+(lineStyle(i)?'dashed':'solid')+' '+colors[s.tone]+'"></i>'+esc(s.label)+'</span>').join('')+spec.regions.map(r=>'<span><i aria-hidden="true" style="border-radius:3px;background:'+colors[r.tone]+';opacity:.45"></i>'+esc(r.label)+'</span>').join('')+'</div>'
+    ?'<div class="vie-general-chart-legend" aria-label="图例">'+spec.series.map((s,i)=>'<span><i aria-hidden="true" style="'+legendMark(s,i)+'"></i>'+esc(s.label)+'</span>').join('')+spec.regions.map(r=>'<span><i aria-hidden="true" style="border-radius:3px;background:'+colors[r.tone]+';opacity:.45"></i>'+esc(r.label)+'</span>').join('')+'</div>'
     :'';
   let values;try{values=validateChartState(spec,options.initialState);}catch{values=validateChartState(spec);}
   const visibleControls=spec.controls.filter(c=>!c.bind);
   const scope='chart-'+Math.random().toString(36).slice(2),clip=scope+'-clip';
-  root.innerHTML=`<section class="vie-general-chart"><header><h3>${esc(spec.title)}</h3>${visibleControls.length?'<button type="button" data-chart-reset>复位</button>':''}</header><div data-chart-plot></div>${legend}${visibleControls.length?'<div class="vie-general-chart-controls" role="group" aria-label="参数"><div class="vie-parameter-grid" data-count="'+visibleControls.length+'">'+visibleControls.map(c=>chartControlMarkup(c,values[c.key])).join('')+'</div></div>':''}${spec.note?`<p class="vie-general-chart-note">${esc(spec.note)}</p>`:''}<p data-chart-error role="status"></p></section>`;
+  root.innerHTML=`<section class="vie-general-chart"><header><h3>${esc(spec.title)}</h3></header><div data-chart-plot></div>${legend}${chartParameterPanelMarkup(visibleControls,values)}${spec.note?`<p class="vie-general-chart-note">${esc(spec.note)}</p>`:''}<p data-chart-error role="status"></p></section>`;
   const concise=n=>n!==0&&(Math.abs(n)>=1e5||Math.abs(n)<1e-3)?n.toExponential(2):Number(n.toPrecision(4)).toString();
+  let measureCtx;try{measureCtx=root.ownerDocument.createElement('canvas').getContext('2d');}catch{}
+  const labelWidth=(text,size)=>{if(!measureCtx)return NaN;measureCtx.font='650 '+size+'px system-ui';return measureCtx.measureText(text).width;};
   let scheduled=0,disposed=false;const schedule=()=>{if(!scheduled&&!disposed)scheduled=root.ownerDocument.defaultView.requestAnimationFrame(()=>{scheduled=0;draw();});};
   function draw(){
-    const W=Math.max(300,Math.min(760,root.clientWidth||640)),H=320,L=58,R=22,T=18,B=53,w=W-L-R,h=H-T-B;
-    const sx=x=>L+(x-spec.x.min)/(spec.x.max-spec.x.min)*w,sy=y=>T+h-(y-spec.y.min)/(spec.y.max-spec.y.min)*h;
-    let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(spec.title)}"><title>${esc(spec.title)}</title><defs><clipPath id="${clip}"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath></defs>`;
-    const xTicks=chartTickValues(spec.x.min,spec.x.max,W<420?4:W<560?5:6),yTicks=chartTickValues(spec.y.min,spec.y.max,5);
+    const profile=chartVisualProfile(root.querySelector('[data-chart-plot]').clientWidth||root.clientWidth||640,spec);
+    const {W,H,L,R,T,B}=profile,w=W-L-R,h=H-T-B;
+    const sx=x=>L+chartAxisFraction(spec.x,x)*w,sy=y=>T+h-(y-spec.y.min)/(spec.y.max-spec.y.min)*h;
+    let svg=`<svg viewBox="0 0 ${W} ${H}" data-chart-profile="${profile.kind}" role="img" aria-label="${esc(spec.title)}"><title>${esc(spec.title)}</title><defs><clipPath id="${clip}"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath></defs>`;
+    const xTicks=spec.x.scale==='log'?{ticks:chartLogTicks(spec.x,profile.xTicks)}:chartTickValues(spec.x.min,spec.x.max,profile.xTicks),yTicks=chartTickValues(spec.y.min,spec.y.max,profile.yTicks);
     const labels=[],grid=[];
-    const tickStyle='font-size:12px;font-variant-numeric:tabular-nums';
+    const tickStyle='font-size:'+profile.tickSize+'px;font-variant-numeric:tabular-nums';
     const tickLine=(d,zero)=>`<path d="${d}" class="vie-general-chart-grid"${zero?' data-chart-zero="true" style="stroke:var(--vie-muted,#718096);stroke-width:1.05;opacity:.55"':' style="opacity:.58"'}/>`;
-    for(const tick of xTicks.ticks){const x=sx(tick).toFixed(2);if(tick!==spec.x.min)grid.push(tickLine(`M${x} ${T}V${T+h}`,tick===0));labels.push(`<text x="${x}" y="${T+h+20}" style="${tickStyle}" text-anchor="middle">${chartTickLabel(tick,xTicks.step)}</text>`);}
+    for(const tick of xTicks.ticks){const x=sx(tick).toFixed(2);if(tick!==spec.x.min)grid.push(tickLine(`M${x} ${T}V${T+h}`,tick===0));labels.push(`<text x="${x}" y="${T+h+20}" style="${tickStyle}" text-anchor="middle">${spec.x.scale==='log'?chartLogTickLabel(tick,xTicks.ticks):chartTickLabel(tick,xTicks.step)}</text>`);}
     for(const tick of yTicks.ticks){const y=sy(tick).toFixed(2);if(tick!==spec.y.min)grid.push(tickLine(`M${L} ${y}H${L+w}`,tick===0));labels.push(`<text x="${L-8}" y="${Number(y)+4}" style="${tickStyle}" text-anchor="end">${chartTickLabel(tick,yTicks.step)}</text>`);}
     svg+=`<g aria-hidden="true">${grid.join('')}${labels.join('')}</g>`;
     svg+=`<g clip-path="url(#${clip})">`;
     for(const r of spec.regions)svg+=`<polygon points="${r.points.map(([x,y])=>sx(x)+','+sy(y)).join(' ')}" fill="${colors[r.tone]}" fill-opacity=".13"/>`;
-    let gaps=0,limited=false;
-    for(const [index,s] of spec.series.entries()){let path='',open=false;const ps=sampleChartSeries(s,spec,values);limited ||= !!ps.limited;
-      for(const [x,y]of ps){const a=sx(x),b=sy(y);if(y===null||!Number.isFinite(b)||Math.abs(a)>1e7||Math.abs(b)>1e7){open=false;gaps++;continue;}path+=(open?'L':'M')+a.toFixed(2)+' '+b.toFixed(2);open=true;}
-      const dash=lineStyle(index);
-      svg+=`<path d="${path}" stroke="${colors[s.tone]}" stroke-width="${index?2:2.8}" stroke-linecap="round" stroke-linejoin="round"${dash?' stroke-dasharray="'+dash+'"':''} fill="none"><title>${esc(s.label)}</title></path>`;
+    let gaps=0,limited=false,numericLimited=false;
+    const cursors=[],directLabels=[];
+    for(const [index,s] of spec.series.entries()){
+      // Sample the selected abscissa on the actual curve. Never interpolate
+      // across a break or snap to a neighbouring sample on a steep curve.
+      const focus=s.cursor===undefined?undefined:values[s.cursor];
+      const tracked=Number.isFinite(focus)&&focus>=spec.x.min&&focus<=spec.x.max;
+      const series=tracked?{...s,keyPoints:[...(s.keyPoints??[]),focus]}:s;
+      const {path,markers,samples:ps,gaps:missing,limited:bounded,numericLimited:overflow}=chartSeriesGeometry(series,spec,values,sx,sy);
+      limited ||= bounded;numericLimited ||= overflow;gaps+=missing;
+      const mark=s.mark??'line',dash=mark==='line'||mark==='step'?lineStyle(index):undefined;
+      if(path)svg+=`<path data-chart-mark="${mark}" d="${path}" stroke="${colors[s.tone]}" stroke-width="${index?profile.secondaryStroke:profile.primaryStroke}" stroke-linecap="round" stroke-linejoin="round"${dash?' stroke-dasharray="'+dash+'"':''} fill="none"><title>${esc(s.label)}</title></path>`;
+      for(const point of markers)svg+=`<circle data-chart-point="${mark}" cx="${point.cx}" cy="${point.cy}" r="${profile.markerRadius}" fill="${colors[s.tone]}"><title>${esc(s.label)} · x ${concise(point.x)} · y ${concise(point.y)}</title></circle>`;
+      if(profile.sparse)for(const l of chartSparseValueLabels(markers,profile,{left:L,right:L+w,top:T,bottom:T+h},sy(s.baseline??0),mark,v=>String(v).length<=10?String(v):'≈'+concise(v),labelWidth)){
+        directLabels.push(`<text data-chart-value-label="true" x="${l.x.toFixed(2)}" y="${l.y.toFixed(2)}" text-anchor="${l.anchor}" style="font-size:${profile.labelSize}px;font-weight:650;fill:${colors[s.tone]};font-variant-numeric:tabular-nums;paint-order:stroke fill;stroke:var(--vie-bg,#fff);stroke-width:2px;stroke-linejoin:round" pointer-events="none">${esc(l.text)}</text>`);
+      }
       // Key-point markers represent actual sampled values only: never fill a gap
       // or infer extrema that the underlying series does not contain.
       if(s.keyPoints?.length)for(const x of s.keyPoints.slice(0,W<420?3:6)){
@@ -9323,15 +10580,24 @@ function mountChart(root,input,options={}){
         if(!hit||!Number.isFinite(hit[1])||hit[1]<spec.y.min||hit[1]>spec.y.max)continue;
         svg+=`<circle data-chart-key-point="true" cx="${sx(x).toFixed(2)}" cy="${sy(hit[1]).toFixed(2)}" r="3.6" fill="var(--vie-bg,#fff)" stroke="${colors[s.tone]}" stroke-width="1.8"><title>${esc(s.label)} · x ${concise(x)} · y ${concise(hit[1])}</title></circle>`;
       }
+      if(tracked){
+        const y=ps.find(point=>point[0]===focus)?.[1];
+        if(!Number.isFinite(y)||y<spec.y.min||y>spec.y.max)continue;
+        const cx=sx(focus).toFixed(2),cy=sy(y).toFixed(2),color=colors[s.tone];
+        const label=esc(s.label)+' · x '+concise(focus)+' · y '+concise(y);
+        cursors.push(`<g data-chart-cursor="${s.cursor}"><path d="M${L} ${cy}H${cx}V${T+h}" stroke="${color}" stroke-width="1.3" stroke-dasharray="4 4" opacity=".75" fill="none"/><circle cx="${cx}" cy="${cy}" r="5.5" fill="${color}" stroke="var(--vie-bg,#fff)" stroke-width="2"><title>${label}</title></circle></g>`);
+      }
     }
-    svg+=`</g><path d="M${L} ${T}V${T+h}H${L+w}" class="vie-general-chart-axis"/><text x="${L+w/2}" y="${H-8}" style="font-size:12px;font-weight:600;fill:var(--vie-ink,#273447)" text-anchor="middle">${esc(spec.x.label)}</text><text x="16" y="${T+h/2}" style="font-size:12px;font-weight:600;fill:var(--vie-ink,#273447)" text-anchor="middle" transform="rotate(-90 16 ${T+h/2})">${esc(spec.y.label)}</text></svg>`;
+    svg+=`</g><path d="M${L} ${T}V${T+h}H${L+w}" class="vie-general-chart-axis"/><text x="${L+w/2}" y="${H-8}" style="font-size:${profile.axisSize}px;font-weight:600;fill:var(--vie-ink,#273447)" text-anchor="middle">${esc(spec.x.label)}</text><text x="16" y="${T+h/2}" style="font-size:${profile.axisSize}px;font-weight:600;fill:var(--vie-ink,#273447)" text-anchor="middle" transform="rotate(-90 16 ${T+h/2})">${esc(spec.y.label)}</text>${cursors.join('')}${directLabels.join('')}</svg>`;
+    // Draw over the axes and outside the plot clip so endpoint dots stay whole.
     root.querySelector('[data-chart-plot]').innerHTML=svg;
-    for(const c of visibleControls){root.querySelector(`[data-chart-value="${c.key}"]`).textContent=c.kind==='toggle'?(values[c.key]===1?'开':'关'):c.kind==='select'?(c.options.find(o=>o.value===values[c.key])?.label??concise(values[c.key])):concise(values[c.key])+(c.unit?' '+c.unit:'');for(const el of root.querySelectorAll(`[data-chart-key="${c.key}"],[data-chart-number="${c.key}"]`)){if(el.tagName==='BUTTON')el.setAttribute('aria-pressed',String(Number(el.value)===values[c.key]));else if(el.type==='checkbox')el.checked=values[c.key]===1;else if(el!==root.ownerDocument.activeElement)el.value=values[c.key];updateRangePresentation(el);}}
-    root.querySelector('[data-chart-error]').textContent=limited?'采样分辨率已达上限，请缩小横轴范围查看细节。':gaps?'定义域之外的部分未绘制。':'';
+    for(const c of visibleControls){root.querySelector(`[data-chart-value="${c.key}"]`).textContent=c.kind==='toggle'?(values[c.key]===1?'开':'关'):c.kind==='select'?(c.options.find(o=>o.value===values[c.key])?.label??concise(values[c.key])):concise(values[c.key])+(c.unit?' '+c.unit:'');for(const el of root.querySelectorAll(`[data-chart-key="${c.key}"],[data-chart-number="${c.key}"]`)){if(el.tagName==='BUTTON')el.setAttribute('aria-pressed',String(Number(el.value)===values[c.key]));else if(el.type==='checkbox')el.checked=values[c.key]===1;else if(el.tagName==='SELECT')el.value=String(values[c.key]);else if(el!==root.ownerDocument.activeElement)el.value=values[c.key];updateRangePresentation(el);}}
+    const resetActions=root.querySelector('.vie-chart-parameter-actions');if(resetActions)resetActions.hidden=!chartHasLocalChanges(visibleControls,values);
+    root.querySelector('[data-chart-error]').textContent=numericLimited?'部分表达式超出数值安全上限而未绘制；请核对稳定写法或实际量程。':limited?'采样分辨率已达上限，请缩小横轴范围查看细节。':gaps?'定义域之外的部分未绘制。':'';
   }
   const commit=(key,value)=>{try{const next=validateChartState(spec,{...values,[key]:value});options.onChange?.({...next});values=next;schedule();}catch(error){root.querySelector('[data-chart-error]').textContent=error.message;}};
-  const inputEvent=e=>{const target=e.target,key=target.dataset.chartKey;if(!key||target.tagName==='BUTTON'||target.type==='number')return;commit(key,target.type==='checkbox'?(target.checked?1:0):Number(target.value));};
-  const numberEvent=e=>{const el=e.target,key=el.dataset.chartNumber??el.dataset.chartKey;if(el.type!=='number'||!key)return;if(el.value!==''&&el.validity.valid)commit(key,Number(el.value));else el.value=values[key];};
+  const inputEvent=e=>{const target=e.target,key=target.dataset.chartKey;if(!key||target.tagName==='BUTTON'||target.tagName==='SELECT'||target.type==='number')return;commit(key,target.type==='checkbox'?(target.checked?1:0):Number(target.value));};
+  const numberEvent=e=>{const el=e.target,key=el.dataset.chartNumber??el.dataset.chartKey;if(el.tagName==='SELECT'&&key&&e.type==='change'){commit(key,Number(el.value));return;}if(el.type!=='number'||!key)return;if(el.value!==''&&el.validity.valid)commit(key,Number(el.value));else el.value=values[key];};
   const numberKey=e=>{const el=e.target,key=el.dataset.chartNumber??el.dataset.chartKey;if(el.type!=='number'||!key)return;if(e.key==='Enter'){e.preventDefault();numberEvent(e);el.blur();}else if(e.key==='Escape'){e.preventDefault();el.value=values[key];el.blur();}};
   const click=e=>{const choice=e.target.closest('button[data-chart-key]');if(choice){commit(choice.dataset.chartKey,Number(choice.value));return;}if(!e.target.closest('[data-chart-reset]'))return;const next=validateChartState(spec,{...values,...Object.fromEntries(visibleControls.map(c=>[c.key,c.value]))});options.onChange?.({...next});values=next;draw();};
   root.addEventListener('input',inputEvent);root.addEventListener('change',numberEvent);root.addEventListener('focusout',numberEvent);root.addEventListener('keydown',numberKey);root.addEventListener('click',click);const resize=new ResizeObserver(schedule);resize.observe(root);draw();
@@ -9339,9 +10605,52 @@ function mountChart(root,input,options={}){
 
 }
 
+
+/** Mounted native probe. A single local state is persisted by SceneStore; never execute model JS. */
+function mountScienceMap(root,config,options={}){
+ const d=config,esc=scienceMapEsc,axes=d.axes,controls=['x','y'].map(key=>({key,label:axes[key].label,kind:'slider',unit:axes[key].unit,min:axes[key].min,max:axes[key].max,step:axes[key].step,value:d.initial[key==='x'?0:1]})),W=SCIENCE_MAP_VIEW.W,H=SCIENCE_MAP_VIEW.H;
+ let state=scienceMapState(d,options.initialState),disposed=false,pointer=null,pendingTap=null,layout=SCIENCE_MAP_VIEW,drawWidth=0;
+ const boundaryLegend=(d.boundaries??[]).map(l=>'<span>'+esc(l.name)+'</span>').join('');
+ const legends=(d.legend??[]).map(([name,color])=>'<span><i style="background:'+scienceMapColor(color)+'"></i>'+esc(name)+'</span>').join('');
+ const presets=(d.presets??[]).map(([label],i)=>'<button type="button" class="vie-button" data-science-preset="'+i+'" aria-pressed="false">'+esc(label)+'</button>').join('');
+ const mobilePresets=(d.presets??[]).map(([label],i)=>'<option value="'+i+'">'+esc(label)+'</option>').join('');
+ root.innerHTML='<div class="vie-science-map">'+(d.subtitle?'<p class="vie-science-subtitle">'+esc(d.subtitle)+'</p>':'')+'<div class="vie-science-grid"><div class="vie-science-left"><div class="vie-science-svg-wrap"><svg data-science-plot viewBox="0 0 '+W+' '+H+'" role="img" tabindex="0" aria-label="'+esc(d.title)+'：方向键可移动探针"></svg></div><section class="vie-general-chart-controls vie-parameter-panel vie-science-controls" role="group" aria-label="坐标参数"><div class="vie-parameter-grid" data-count="2">'+controls.map(c=>chartControlMarkup(c,state[c.key])).join('')+'</div></section>'+(presets?'<div class="vie-science-presets" role="group" aria-label="快速定位">'+presets+'</div><label class="vie-science-mobile-preset">快速定位 <select data-science-select aria-label="预设"><option value="">选择预设</option>'+mobilePresets+'</select></label>':'')+(legends?'<div class="vie-science-legend" aria-label="图例">'+legends+'</div>':'')+(boundaryLegend?'<div class="vie-science-small-boundaries" aria-label="边界线标注">'+boundaryLegend+'</div>':'')+'<p class="vie-science-hint">拖动探针或滑块，放大可查看细节；边界无唯一解时不推测比例。</p></div><aside class="vie-science-side"><section class="vie-science-status vie-science-card" aria-live="polite"></section>'+(d.lookup?'<section class="vie-science-lookup vie-science-card"></section>':'')+'</aside></div></div>';
+ for(const el of root.querySelectorAll('[data-chart-number],[data-chart-key]'))el.step='any';
+ const svg=root.querySelector('[data-science-plot]'),status=root.querySelector('.vie-science-status'),lookupCard=root.querySelector('.vie-science-lookup'),clamp=(v,a)=>Math.min(a.max,Math.max(a.min,v)),snap=(v,a)=>clamp(Number((a.min+Math.round((v-a.min)/a.step)*a.step).toPrecision(13)),a);
+ const color=name=>scienceMapColor(d.colors?.[name],'#4d82d6'),ratio=m=>Math.max(0,Math.min(100,m.frac*100));
+ const ratios=mix=>mix.map(m=>'<div class="vie-science-ratio"><span title="'+esc(m.name)+'">'+esc(m.name)+'</span><i><b style="width:'+ratio(m).toFixed(4)+'%;background:'+color(m.name)+'"></b></i><output>'+ratio(m).toFixed(1)+'%</output></div>').join('');
+ const fine=t=>t?'<p class="vie-science-fine">'+esc(t)+'</p>':'';
+ const title=(label,value)=>'<div class="vie-science-eyebrow">'+esc(label)+'</div><h4>'+esc(value)+'</h4>';
+ function draw(){
+   if(disposed)return;
+   const width=svg.clientWidth||svg.parentElement.clientWidth||760,{geometry,probe,layout:nextLayout}=scienceMapGeometry(d,state,false,width);layout=nextLayout;drawWidth=Math.round(width);svg.setAttribute('viewBox','0 0 '+layout.W+' '+layout.H);svg.dataset.scienceSmall=String(layout.W<420);svg.innerHTML=geometry;
+   const ratioRows=probe.mix?.length?ratios(probe.mix):'';
+   const section=probe.section?'水平截线：'+scienceMapFormat(probe.section[0],axes.x)+' — '+scienceMapFormat(probe.section[1],axes.x)+' '+axes.x.unit:'';
+   status.innerHTML=title('当前状态',probe.name)+ratioRows+fine(section)+(probe.section&&probe.mix?.length===2?fine('左侧分量比例 = (右端 − 当前值) / (右端 − 左端)'):'')+fine(probe.note);
+   if(lookupCard){const v=scienceMapLookup(d,state.x);lookupCard.innerHTML=title(d.lookup.title,v?.name??'暂无数据')+(v?.mix?.length?'<div class="vie-science-stack">'+v.mix.map(m=>'<i style="width:'+ratio(m).toFixed(4)+'%;background:'+color(m.name)+'"></i>').join('')+'</div>'+ratios(v.mix):'')+fine(v?.note??(v?'':'该区无声明数据。'));}
+   for(const c of controls){for(const el of root.querySelectorAll('[data-chart-key="'+c.key+'"],[data-chart-number="'+c.key+'"]')){if(el.type==='range'||el!==root.ownerDocument.activeElement)el.value=String(state[c.key]);updateRangePresentation(el);}const o=root.querySelector('[data-chart-value="'+c.key+'"]');if(o)o.textContent=scienceMapFormat(state[c.key],axes[c.key])+' '+c.unit;}
+   let selected='';for(const btn of root.querySelectorAll('[data-science-preset]')){const p=d.presets[Number(btn.dataset.sciencePreset)],active=Math.abs(p[1]-state.x)<1e-8&&Math.abs(p[2]-state.y)<1e-8;btn.setAttribute('aria-pressed',String(active));if(active)selected=btn.dataset.sciencePreset;}const select=root.querySelector('[data-science-select]');if(select)select.value=selected;
+ }
+ function commit(next,quantize=false){
+   if(disposed)return;const requested={x:quantize===true||quantize==='x'?snap(next.x,axes.x):next.x,y:quantize===true||quantize==='y'?snap(next.y,axes.y):next.y};let target;try{target=validateScienceMapState(d,requested);}catch{return;}
+   if(target.x===state.x&&target.y===state.y)return;state=target;draw();options.onChange?.({...state});
+ }
+ const input=e=>{const el=e.target,k=el.dataset.chartKey??el.dataset.chartNumber;if((k==='x'||k==='y')&&el.value!==''&&Number.isFinite(Number(el.value)))commit({...state,[k]:Number(el.value)},el.type==='number'?false:k);};
+ const numberChange=e=>{const el=e.target,k=el.dataset.chartNumber;if(el.hasAttribute('data-science-select')&&el.value!==''){const p=d.presets[Number(el.value)];if(p)commit({x:p[1],y:p[2]},false);return;}if(k==='x'||k==='y'){input(e);el.value=String(state[k]);}};
+ const click=e=>{const btn=e.target.closest('[data-science-preset]');if(btn){const p=d.presets[Number(btn.dataset.sciencePreset)];if(p)commit({x:p[1],y:p[2]},false);}};
+ const updatePoint=e=>{const matrix=svg.getScreenCTM();if(!matrix)return;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(matrix.inverse()),{L,R,T,B}=layout;commit({x:axes.x.min+(q.x-L)/(R-L)*(axes.x.max-axes.x.min),y:axes.y.min+(B-q.y)/(B-T)*(axes.y.max-axes.y.min)},true);};
+ const down=e=>{if(e.button!==0&&e.pointerType!=='touch')return;if(e.pointerType==='touch'&&!e.target.closest('[data-science-probe]')){pendingTap={id:e.pointerId,x:e.clientX,y:e.clientY};return;}pointer=e.pointerId;e.preventDefault();try{svg.setPointerCapture(pointer);}catch{}updatePoint(e);};
+ const move=e=>{if(pendingTap?.id===e.pointerId&&Math.hypot(e.clientX-pendingTap.x,e.clientY-pendingTap.y)>8)pendingTap=null;if(e.pointerId===pointer){e.preventDefault();updatePoint(e);}};
+ const stop=e=>{if(pendingTap?.id===e.pointerId){if(e.type==='pointerup')updatePoint(e);pendingTap=null;}if(e.pointerId===pointer)pointer=null;};
+ const key=e=>{const target=e.target,k=target.dataset?.chartKey;if(target.type==='range'&&(k==='x'||k==='y')){const a=axes[k],delta=['ArrowRight','ArrowUp'].includes(e.key)?1:['ArrowLeft','ArrowDown'].includes(e.key)?-1:0;if(delta||e.key==='Home'||e.key==='End'){e.preventDefault();commit({...state,[k]:e.key==='Home'?a.min:e.key==='End'?a.max:clamp(state[k]+delta*a.step,a)},false);return;}}if(target===svg&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();commit({x:state.x+(e.key==='ArrowRight'?axes.x.step:e.key==='ArrowLeft'?-axes.x.step:0),y:state.y+(e.key==='ArrowUp'?axes.y.step:e.key==='ArrowDown'?-axes.y.step:0)},e.key==='ArrowLeft'||e.key==='ArrowRight'?'x':'y');}else if(target.dataset.chartNumber&&e.key==='Enter')numberChange(e);};
+ root.addEventListener('input',input);root.addEventListener('change',numberChange);root.addEventListener('click',click);root.addEventListener('keydown',key);svg.addEventListener('pointerdown',down);svg.addEventListener('pointermove',move);svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);svg.addEventListener('lostpointercapture',stop);
+ draw();const win=root.ownerDocument.defaultView;let observer=win.ResizeObserver?new win.ResizeObserver(()=>{if(!disposed&&Math.abs((svg.clientWidth||0)-drawWidth)>1)draw();}):null;observer?.observe(svg.parentElement);
+ return {update(next){const incoming=scienceMapState(d,next);if(incoming.x!==state.x||incoming.y!==state.y){state=incoming;draw();}},dispose(){disposed=true;pointer=null;pendingTap=null;observer?.disconnect();root.removeEventListener('input',input);root.removeEventListener('change',numberChange);root.removeEventListener('click',click);root.removeEventListener('keydown',key);svg.removeEventListener('pointerdown',down);svg.removeEventListener('pointermove',move);svg.removeEventListener('pointerup',stop);svg.removeEventListener('pointercancel',stop);svg.removeEventListener('lostpointercapture',stop);root.replaceChildren();}};
+}
+
 /** Composer mode picker using the Harness model selector's sizing and theme tokens. */
 function createVIEModeView(React,ReactDOM){
-  const items=[{id:'auto',label:'自动'},{id:'on',label:'本聊天启用'},{id:'study',label:'学习模式'},{id:'off',label:'关闭'}];
+  const items=[{id:'auto',label:'自动'},{id:'on',label:'标准模式'},{id:'study',label:'学习模式'},{id:'off',label:'关闭'}];
   return function VIEModeControl({useProjection,locked,flip}){
     const view=useProjection('dsh-vie:mode'),[busy,setBusy]=React.useState(false),[error,setError]=React.useState(''),[open,setOpen]=React.useState(false),[position,setPosition]=React.useState(null);
     const trigger=React.useRef(null),menu=React.useRef(null),alive=React.useRef(true),id=React.useId(),disabled=!!locked||busy||!!view?.pending;
@@ -9371,6 +10680,9 @@ function createVIEModeView(React,ReactDOM){
       if(next>=0){event.preventDefault();buttons[next].focus({preventScroll:true});}
     }
     if(!view)return null;
+    // Historical projections may still carry the retired success toast.
+    // Keep all preparing/drawing/errors and the actual runtime ready protocol.
+    const status=typeof view.status==='string'&&view.status.trim()==='主图已就绪'?'':view.status;
     const popup=open?React.createElement('div',{id,ref:menu,className:'vie-mode-menu',role:'menu','aria-label':'本聊天可视化模式',onKeyDown:keys,style:position?{position:'fixed',...position}:undefined},items.map(item=>React.createElement('button',{key:item.id,type:'button',role:'menuitemradio','aria-checked':view.mode===item.id,tabIndex:-1,onClick:()=>choose(item.id)},[
       React.createElement('span',{key:'label'},item.label),React.createElement('span',{key:'check','aria-hidden':true},view.mode===item.id?'✓':'')
     ]))):null;
@@ -9379,7 +10691,7 @@ function createVIEModeView(React,ReactDOM){
         React.createElement('span',{key:'label',className:'vie-mode-label'},'VIE · '+(items.find(x=>x.id===view.mode)?.label??'自动')),
         React.createElement('svg',{key:'chevron',className:'vie-mode-chevron',width:16,height:16,viewBox:'0 0 16 16','aria-hidden':true},React.createElement('path',{d:'m4 6 4 4 4-4',fill:'none',stroke:'currentColor',strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round'}))
       ]),popup&&(ReactDOM?.createPortal?ReactDOM.createPortal(popup,trigger.current.ownerDocument.body):popup),
-      (error||view.status)&&React.createElement('span',{key:'error',role:'status'},error||view.status)
+      (error||status)&&React.createElement('span',{key:'error',role:'status'},error||status)
     ]);
   };
 }
@@ -9405,35 +10717,151 @@ function wrappedText(x,y,label,width,fontSize=13,maxLines=3,extra=''){
   const step=fontSize*1.23,top=y-(lines.length-1)*step/2;
   return `<text font-size="${fontSize}" text-anchor="middle" ${extra}>${lines.map((value,i)=>`<tspan x="${x}" y="${(top+i*step).toFixed(2)}">${esc(value)}</tspan>`).join('')}</text>`;
 }
-/** Rank by declared edges, never by the authoring array. SVG keeps full labels in accessible names. */
-function flowSVG(spec,selected,compact=false){
-  const graph=layoutFlow(spec),horizontal=spec.layout==='horizontal'||!compact&&spec.layout!=='vertical'&&graph.rows.length===spec.nodes.length&&spec.nodes.length<=4;
-  const columns=Math.max(...graph.rows.map(r=>r.length)),margin=compact?20:30,h=compact?78:60,gap=compact?50:54;
-  const nodeWidth=horizontal?(compact?118:142):columns===1?(compact?246:280):(compact?Math.max(84,Math.min(110,(320-margin*2-(columns-1)*12)/columns)):Math.max(154,Math.min(194,(680-margin*2-(columns-1)*24)/columns)));
-  const W=horizontal?Math.max(compact?320:680,graph.rows.length*(nodeWidth+26)+margin*2-26):Math.max(compact?320:680,columns*nodeWidth+(columns-1)*(compact?12:24)+margin*2);
-  const H=horizontal?Math.max(160,columns*(h+gap)+margin*2-gap):graph.rows.length*(h+gap)+margin*2-gap;
-  const locations=new Map(),tones=new Map();
-  graph.rows.forEach((row,r)=>row.forEach((id,i)=>{const w=horizontal?nodeWidth:row.length===1?(compact?246:280):Math.max(compact?84:154,Math.min(compact?144:194,(W-margin*2-(row.length-1)*(compact?12:24))/row.length));const x=horizontal?(W-graph.rows.length*w-(graph.rows.length-1)*26)/2+r*(w+26):(W-row.length*w-(row.length-1)*(compact?12:24))/2+i*(w+(compact?12:24));const y=horizontal?(H-row.length*h-(row.length-1)*gap)/2+i*(h+gap):margin+r*(h+gap);locations.set(id,{x,y,w,h});tones.set(id,row.length>1?['primary','secondary','accent'][i%3]:'muted');}));
-  const edges=spec.edges.map((edge,i)=>{
-    const a=locations.get(edge.from),b=locations.get(edge.to),ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
-    let path,lx,ly,lw=compact?72:116;
-    if(edge.from===edge.to){const x=a.x+a.w,reach=Math.max(8,Math.min(compact?42:68,W-x-6));path=`M${x} ${ay-14}C${x+reach} ${ay-52} ${x+reach} ${ay+52} ${x} ${ay+14}`;lx=x+reach*.5;ly=ay;lw=Math.min(lw,Math.max(28,reach));}
-    else if(graph.ranks[edge.to]<=graph.ranks[edge.from]){const rail=8+(i%3)*5;path=`M${a.x} ${ay}H${rail}V${by}H${b.x}`;lx=rail+Math.min(lw/2,32);ly=(ay+by)/2;lw=compact?60:86;}
-    else if(horizontal){const sx=a.x+a.w,ex=b.x,mx=(sx+ex)/2;path=`M${sx} ${ay}H${mx}V${by}H${ex}`;lx=mx;ly=(ay+by)/2-9;lw=compact?62:96;}
-    else{const sy=a.y+a.h,ey=b.y,middle=(sy+ey)/2;path=`M${ax} ${sy}V${middle}H${bx}V${ey}`;lx=ax===bx?ax+Math.min(lw/2+6,78):bx;ly=middle-8;}
-    const label=edge.label?`<g class="vie-flow-edge-label"><title>${esc(edge.label)}</title>${wrappedText(lx,ly,edge.label,lw,compact?11:11.5,2,'fill="var(--vie-muted,#788698)" stroke="var(--vie-bg,#fff)" stroke-width="3" paint-order="stroke" stroke-linejoin="round"')}</g>`:'';
-    return `<path data-vie-flow-edge="${i}" ${edge.from===edge.to?'data-vie-self-loop="true"':''} d="${path}" fill="none" stroke="var(--vie-flow-line,#bdc9dc)" stroke-width="1.5" stroke-linejoin="round" ${edge.kind==='line'?'':'marker-end="url(#vie-arrow-head)"'}><title>${esc(edge.label??'')}</title></path>${label}`;
-  }).join('');
-  const cards=spec.nodes.map(n=>{const r=locations.get(n.id),tone=n.role&&n.role!=='default'&&n.role!=='neutral'?roleTone[n.role]:tones.get(n.id),active=n.id===selected;return `<g data-vie-item="${esc(n.id)}" data-vie-flow-rank="${graph.ranks[n.id]}" tabindex="0" role="button" aria-pressed="${active}" aria-label="${esc(n.label)}" class="vie-svg-item${active?' is-active':''}"><title>${esc(n.label)}</title><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="11" fill="${bg(tone)}" stroke="${active?color(tone):'var(--vie-stroke,#dce2eb)'}" stroke-width="${active?2:1.2}"/>${wrappedText(r.x+r.w/2,r.y+r.h/2+4,n.label,r.w,compact?12:14,3,`font-weight="600" fill="${tone==='muted'?'var(--vie-ink,#35435a)':color(tone)}"`)}</g>`;}).join('');
-  return svgOpen(W,H,spec.title).replace('class="vie-visual-svg"',`class="vie-visual-svg vie-flow-svg ${compact?'vie-visual-mobile-svg':'vie-visual-desktop-svg'}" style="min-width:${W}px"`)+edges+cards+'</svg>';
+/** A colour is a label attribute only when stated, never a guess about status. */
+const flowHues={红:'#dc4444',绿:'#129856',黄:'#e1a600',蓝:'#327bdc',橙:'#e37526',紫:'#8852c7',red:'#dc4444',green:'#129856',yellow:'#e1a600',blue:'#327bdc',orange:'#e37526',purple:'#8852c7'};
+function flowHue(node,nodes){
+  if(node.role&&node.role!=='default')return null;
+  const match=node.label.trim().toLowerCase().match(/^(red\b|green\b|yellow\b|blue\b|orange\b|purple\b|[红绿黄蓝橙紫])(.)?/u);
+  if(!match)return null;
+  const [,name,suffix]=match;
+  // A shared noun distinguishes parallel colour names from unrelated words.
+  if(name.length===1&&suffix&&!/[色\s\d，：、:]/u.test(suffix)&&!nodes.some(n=>n!==node&&n.label[0]!==name&&flowHues[n.label[0]]&&n.label[1]===suffix))return null;
+  return flowHues[name];
 }
+const flowCharWidth=ch=>/\s/u.test(ch)?.35:/[il.,'|!]/u.test(ch)?.38:/[0-9a-z]/u.test(ch)?.66:/[A-Z]/u.test(ch)?.85:1.05;
+function flowLines(label,width,size){
+  const lines=[];let line='',used=0;
+  for(const ch of label??''){
+    const w=flowCharWidth(ch)*size;
+    if(line&&used+w>width){lines.push(line);line='';used=0;}
+    line+=ch;used+=w;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+function flowText(lines,x,y,size,attrs){
+  const top=y-(lines.length-1)*size*.65+size*.34;
+  return `<text font-size="${size}" text-anchor="middle" ${attrs}>${lines.map((s,i)=>`<tspan x="${x}" y="${(top+i*size*1.3).toFixed(2)}">${esc(s)}</tspan>`).join('')}</text>`;
+}
+/** Consecutive ranks share a gap. Non-adjacent edges get exterior lanes with
+ * their own label space, so an arrow never doubles back through a node. */
+function flowSVG(spec,selected,compact=false){
+  const {rows,ranks}=layoutFlow(spec),columns=Math.max(...rows.map(r=>r.length));
+  const links=spec.edges.map((e,i)=>({...e,i,fromRank:ranks[e.from],toRank:ranks[e.to]}));
+  const outside=links.filter(e=>e.toRank!==e.fromRank+1),inside=links.filter(e=>e.toRank===e.fromRank+1);
+  const font=compact?12:14,small=12,step=16,margin=compact?8:14;
+  const gaps=rows.slice(1).map((_,r)=>Math.max(34,...inside.filter(e=>e.fromRank===r).map(e=>Math.min(140,Math.ceil(Array.from(e.label??'').reduce((sum,ch)=>sum+flowCharWidth(ch)*small,0))+20))));
+  const gapTotal=gaps.reduce((a,b)=>a+b,0);
+  const horizontal=!compact&&spec.layout!=='vertical'&&columns===1&&
+    (spec.layout==='horizontal'||rows.length<=4&&gapTotal+rows.length*108<=620);
+  const railSpace=horizontal||!outside.length?0:20+12*(outside.length-1);
+  const W=horizontal?Math.max(640,rows.length*108+gapTotal+margin*2):Math.max(compact?256:640,columns*(compact?86:156)+railSpace+margin*2);
+  const content=W-railSpace-margin*2,locations=new Map(),tones=new Map();
+  const cardWidth=horizontal?Math.min(154,(content-gapTotal)/rows.length):0;
+  let x=(W-cardWidth*rows.length-gapTotal)/2;
+  rows.forEach((row,r)=>row.forEach((id,i)=>{
+    const space=content/row.length,w=horizontal?cardWidth:Math.min(space-(row.length>1?10:0),row.length===1?(compact?194:258):192);
+    const node=spec.nodes.find(n=>n.id===id),hue=flowHue(node,spec.nodes);
+    const lines=flowLines(node.label,w-(hue?36:16),font);
+    locations.set(id,{cx:horizontal?x+w/2:margin+space*(i+.5),w,lines,hue,height:Math.max(compact?46:54,Math.ceil(lines.length*font*1.3)+20)});
+    tones.set(id,row.length>1?['primary','secondary','accent'][i%3]:'muted');
+    if(horizontal)x+=w+(gaps[r]??0);
+  }));
+  let y=margin;
+  if(horizontal){
+    const h=Math.max(...Array.from(locations.values(),a=>a.height),...inside.map(e=>flowLines(e.label,gaps[e.fromRank]-12,small).length*step*2+16));
+    for(const a of locations.values()){a.y=y;a.h=h;}
+    y+=h;
+    for(const e of outside){
+      e.lines=flowLines(e.label,W-2*margin,small);e.rail=y+24;e.ly=e.rail+15;e.lx=W/2;
+      y=e.rail+e.lines.length*step+6;
+    }
+  }else{
+    for(const [r,row] of rows.entries()){
+      // Enter a multi-column destination from above, clear of all siblings.
+      for(const e of outside.filter(e=>e.toRank===r&&row.length>1)){e.entry=y+4;y+=18;}
+      const h=Math.max(...row.map(id=>locations.get(id).height));
+      for(const id of row){const a=locations.get(id);a.y=y;a.h=h;}
+      y+=h;
+      for(const e of outside.filter(e=>e.fromRank===r)){
+        const a=locations.get(e.from);
+        e.lines=flowLines(e.label,content-16,small);e.lx=margin+content/2;
+        e.rail=y+16;e.ly=e.rail+8+e.lines.length*step/2;
+        y=e.rail+e.lines.length*step+12;
+      }
+      if(r===rows.length-1)continue;
+      const lanes=[];
+      for(const e of inside.filter(e=>e.fromRank===r)){
+        const a=locations.get(e.from),b=locations.get(e.to);
+        const width=content/Math.max(row.length,rows[r+1].length);
+        e.lx=row.length>rows[r+1].length?a.cx:b.cx;
+        e.lines=flowLines(e.label,width-12,small);
+        let lane=lanes.find(l=>l.every(other=>Math.abs(other.lx-e.lx)>=width-1));
+        if(!lane){lane=[];lanes.push(lane);}
+        lane.push(e);
+      }
+      y+=12;
+      for(const lane of lanes){
+        const h=Math.max(12,...lane.map(e=>e.lines.length*step+4));
+        for(const e of lane)e.ly=y+h/2;
+        y+=h;
+      }
+      y+=14;
+    }
+  }
+  const H=y+margin,labels=[];
+  const edges=links.map(e=>{
+    const a=locations.get(e.from),b=locations.get(e.to),ay=a.y+a.h/2,by=b.y+b.h/2,outer=outside.indexOf(e);
+    let path,tx,ty,angle;
+    if(outer>=0){
+      if(horizontal){
+        tx=b.cx-(e.from===e.to?18:0);ty=b.y+b.h;angle=-90;
+        path=`M${a.cx+(e.from===e.to?18:0)} ${ty}V${e.rail}H${tx}V${ty}`;
+        e.ly+=(e.lines.length-1)*step/2;
+      }else{
+        const rail=W-margin-outer*12;
+        path=`M${a.cx+a.w*.25} ${a.y+a.h}V${e.rail}H${rail}`;
+        if(e.entry!==undefined){
+          tx=b.cx+b.w*.25;ty=b.y;angle=90;path+=`V${e.entry}H${tx}V${ty}`;
+        }else{
+          tx=b.cx+b.w/2;ty=by;angle=180;path+=`V${ty}H${tx}`;
+        }
+      }
+    }else if(horizontal){
+      const start=a.cx+a.w/2;tx=b.cx-b.w/2;ty=ay;angle=0;
+      e.lines=flowLines(e.label,tx-start-12,small);e.lx=(start+tx)/2;e.ly=ay-8-e.lines.length*step/2;
+      path=`M${start} ${ay}H${tx}`;
+    }else{
+      tx=b.cx;ty=b.y;angle=90;
+      const start=a.y+a.h,bend=rows[e.fromRank].length>rows[e.toRank].length?ty-11:start+10;
+      path=`M${a.cx} ${start}V${bend}H${tx}V${ty}`;
+    }
+    if(e.label)labels.push(`<g class="vie-flow-edge-label" data-vie-edge-label="${e.i}"><title>${esc(e.label)}</title>${flowText(e.lines,e.lx,e.ly,small,'fill="var(--vie-ink,#35435a)" stroke="var(--vie-bg,#fff)" stroke-width="5" paint-order="stroke" stroke-linejoin="round"')}</g>`);
+    // Inline arrowheads also work when another SVG with the same defs is hidden.
+    const arrow=e.kind==='line'?'':`<path class="vie-flow-arrow" d="M-9 -4L0 0L-9 4Z" transform="translate(${tx} ${ty}) rotate(${angle})" fill="currentColor"/>`;
+    return `<g color="var(--vie-muted,#788698)"><path data-vie-flow-edge="${e.i}" ${e.from===e.to?'data-vie-self-loop="true"':''} ${outer>=0?'data-vie-outer-edge="true"':''} d="${path}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><title>${esc(e.label??'')}</title></path>${arrow}</g>`;
+  }).join('');
+  const cards=spec.nodes.map(n=>{
+    const a=locations.get(n.id),active=n.id===selected;
+    const tone=n.role&&n.role!=='default'?roleTone[n.role]:tones.get(n.id);
+    const ink=a.hue??color(tone),tinted=tone!=='muted'||!!a.hue;
+    const fill=a.hue?`color-mix(in srgb,${ink} 10%,var(--vie-bg,#fff))`:bg(tone);
+    const stroke=active?ink:tinted?`color-mix(in srgb,${ink} 55%,var(--vie-bg,#fff))`:'var(--vie-stroke,#dce2eb)';
+    const dot=a.hue?`<circle cx="${a.cx-a.w/2+15}" cy="${a.y+a.h/2}" r="5" fill="${ink}"/>`:'';
+    return `<g data-vie-item="${esc(n.id)}" data-vie-flow-rank="${ranks[n.id]}" tabindex="0" role="button" aria-pressed="${active}" aria-label="${esc(n.label)}" class="vie-svg-item${active?' is-active':''}"><title>${esc(n.label)}</title><rect x="${a.cx-a.w/2}" y="${a.y}" width="${a.w}" height="${a.h}" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${active?2:1.2}"/>${dot}${flowText(a.lines,a.cx+(a.hue?8:0),a.y+a.h/2,font,'font-weight="600" fill="var(--vie-ink,#35435a)"')}</g>`;
+  }).join('');
+  const minWidth=columns>1||W>640?` style="min-width:${W}px"`:' style="min-width:0!important"';
+  return svgOpen(W,H,spec.title).replace('class="vie-visual-svg"',`class="vie-visual-svg vie-flow-svg ${compact?'vie-visual-mobile-svg':'vie-visual-desktop-svg'}"${minWidth}`)+edges+labels.join('')+cards+'</svg>';
+}
+
 function flowMarkup(spec,selected,input){
   const state=validateFlowState(spec,input),current=spec.nodes.find(n=>n.id===state.history.at(-1)),nodes=new Map(spec.nodes.map(n=>[n.id,n]));
-  const mode=`<div class="vie-flow-modes" role="group" aria-label="流程图阅读方式"><button type="button" data-vie-flow-action="overview" aria-pressed="${state.presentation==='overview'}">全景总览</button><button type="button" data-vie-flow-action="guided" aria-pressed="${state.presentation==='guided'}">逐步引导</button></div>`;
+  const navigable=state.presentation==='guided'||spec.presentation==='guided'||spec.nodes.some(n=>spec.edges.filter(e=>e.from===n.id).length>1);
+  const mode=!navigable?'':`<div class="vie-flow-modes" role="group" aria-label="流程图阅读方式"><button type="button" data-vie-flow-action="overview" aria-pressed="${state.presentation==='overview'}">全景总览</button><button type="button" data-vie-flow-action="guided" aria-pressed="${state.presentation==='guided'}">逐步引导</button></div>`;
   const head=`<header class="vie-flow-heading"><div><strong>${esc(spec.title)}</strong>${spec.subtitle?`<p>${esc(spec.subtitle)}</p>`:''}</div>${mode}</header>`;
   if(state.presentation==='overview'){
     const tree=wideFlowTree(spec);
-    const found=nodes.get(selected),info=found?`<aside class="vie-flow-detail" role="status"><strong>${esc(found.label)}</strong><span>${esc(found.detail??'已选中此节点；连线表示声明的关系。')}</span></aside>`:'<p class="vie-visual-hint">点击节点查看说明 · 并列分支按连线关系排列</p>';
+    const found=nodes.get(selected),info=found?`<aside class="vie-flow-detail" role="status"><strong>${esc(found.label)}</strong><span>${esc(found.detail??'已选中此节点；连线表示声明的关系。')}</span></aside>`:'<p class="vie-visual-hint">点击节点查看说明</p>';
     return `<section class="vie-visual-panel vie-flow-panel" data-vie-visual="Flow" data-vie-flow-presentation="overview">${head}<div class="vie-visual-content vie-flow-scroll" tabindex="0" aria-label="流程图；宽图可横向滚动查看">${tree?flowTreeMarkup(spec,selected,tree):flowSVG(spec,selected)+flowSVG(spec,selected,true)}</div>${info}</section>`;
   }
   const outgoing=spec.edges.filter(e=>e.from===current.id),choice=state.choice??(outgoing.length===1?outgoing[0].to:undefined),target=nodes.get(choice),finished=outgoing.length===0,limited=state.history.length>=64;
@@ -9627,6 +11055,7 @@ function sceneFollowUp(store,title,visualId,visualRevision){
         const values=validateChartState(p,store.local(node.id));
         const controls=p.controls.filter(c=>!Object.is(values[c.key],c.value));
         for(const c of controls)numericControl(c.bind??node.id+':'+c.key,c.label||c.key,c,values[c.key]);
+      }else if(node.type==='ScienceMap'){const value=validateScienceMapState(p,saved);for(const [key,i] of [['x',0],['y',1]])if(value[key]!==p.initial[i])local(key,p.axes[key].label,value[key],p.axes[key].unit);
       }else if(node.type==='Flow'){
         const {history,choice,presentation}=validateFlowState(p,saved);
         if(presentation!=='guided'||(history.length===1&&!choice))continue;
@@ -9696,6 +11125,44 @@ function sceneFollowUp(store,title,visualId,visualRevision){
   const caption=briefFollowUpLabel(title,60)||'当前图解';
   return '沿用上图「'+caption+'」：'+visible.join('；')+(visible.length<notes.size?'；其余参数未列出':'')+ref+'。';
 }
+/** Tiny article-only formatter; plain strings and React elements exclusively.
+ * The grammar intentionally supports no HTML, URLs, TeX or code execution. */
+function articleInlineTokens(text){
+  const out=[];let end=0;
+  for(const match of String(text).matchAll(/`([^`\r\n]+)`|\*\*([^*\r\n]+)\*\*/g)){
+    if(match.index>end)out.push({kind:'text',text:text.slice(end,match.index)});
+    out.push({kind:match[1]!==undefined?'code':'strong',text:match[1]??match[2]});
+    end=match.index+match[0].length;
+  }
+  if(end<text.length)out.push({kind:'text',text:text.slice(end)});
+  return out;
+}
+function articleBodyBlocks(text){
+  const blocks=[];let paragraph=[],list=null;
+  const flushParagraph=()=>{if(paragraph.length){blocks.push({kind:'paragraph',text:paragraph.join('\n')});paragraph=[];}};
+  const flushList=()=>{if(list){blocks.push(list);list=null;}};
+  for(const line of String(text).split(/\r?\n/)){
+    if(!line.trim()){flushParagraph();flushList();continue;}
+    const marker=/^\s*(?:([-*•])|(\d{1,3})[.)])\s+(.+)$/.exec(line);
+    if(marker){
+      flushParagraph();
+      const kind=marker[2]?'ol':'ul',start=marker[2]?Number(marker[2]):undefined;
+      if(!list||list.kind!==kind||kind==='ol'&&start!==list.start+list.items.length){flushList();list={kind,...kind==='ol'?{start}:{},items:[]};}
+      list.items.push(marker[3]);
+    }else{
+      flushList();paragraph.push(line);
+    }
+  }
+  flushParagraph();flushList();return blocks;
+}
+function renderArticleInline(h,text){
+  return articleInlineTokens(text).map((token,i)=>token.kind==='text'?token.text:h(token.kind,{key:i},token.text));
+}
+function renderArticleBody(h,text){
+  return articleBodyBlocks(text).map((block,i)=>block.kind==='paragraph'
+    ?h('p',{key:'p'+i},renderArticleInline(h,block.text))
+    :h(block.kind,{key:'list'+i,...block.kind==='ol'?{start:block.start}:{}},block.items.map((item,j)=>h('li',{key:j},renderArticleInline(h,item)))));
+}
 function sceneGenerationLabel(statuses){
   return Object.values(statuses).some(status=>status==='preview'||status==='ready')
     ?'图解预览 · 仍在生成…':'正在生成图解…';
@@ -9711,7 +11178,7 @@ class SceneStore {
   subscribe(listener){if(typeof listener!=='function')throw Error('Listener required');this.listeners.add(listener);return ()=>this.listeners.delete(listener);}
   getVersion(){return this.version;}
   snapshot(){return {...this.parser.snapshot(),revision:this.revision,storeError:this.lastError};}
-  context(){const summary=this.parser.interactionContext(),experiments={},figures={};for(const node of this.parser.scene.nodes.values()){if(node.type==='InteractiveScene')experiments[node.id]=experimentContext(node.props,this.localState[node.id]);if(node.type==='Chart')figures[node.id]={title:node.props.title,state:this.local(node.id)??validateChartState(node.props)};if(node.type==='GenerativeFigure')figures[node.id]={title:node.props.title,state:this.local(node.id)??node.props.state};}return {...summary,revision:this.revision,interactiveState:copyValue(this.localState),experiments,figures,figureErrors:{...this.figureErrors},figureStatuses:{...this.figureStatuses},figureMetrics:copyValue(this.figureMetrics),figureWarnings:copyValue(this.figureWarnings??{})};}
+  context(){const summary=this.parser.interactionContext(),experiments={},figures={};for(const node of this.parser.scene.nodes.values()){if(node.type==='InteractiveScene')experiments[node.id]=experimentContext(node.props,this.localState[node.id]);if(node.type==='Chart')figures[node.id]={title:node.props.title,state:this.local(node.id)??validateChartState(node.props)};if(node.type==='ScienceMap')figures[node.id]={title:node.props.title,state:validateScienceMapState(node.props,this.local(node.id))};if(node.type==='GenerativeFigure')figures[node.id]={title:node.props.title,state:this.local(node.id)??node.props.state};}return {...summary,revision:this.revision,interactiveState:copyValue(this.localState),experiments,figures,figureErrors:{...this.figureErrors},figureStatuses:{...this.figureStatuses},figureMetrics:copyValue(this.figureMetrics),figureWarnings:copyValue(this.figureWarnings??{})};}
   setSourceError(message){
     const next=String(message??'').slice(0,300);
     if(this.lastError===next)return;
@@ -9728,7 +11195,7 @@ class SceneStore {
     for(const [id,value] of Object.entries(this.localState)){
       const node=parser.scene.nodes.get(id),previous=this.parser.scene.nodes.get(id);
       if(!node||node.type!==previous?.type)continue;
-      try{if(node.type==='GenerativeFigure'&&JSON.stringify(previous.props)!==JSON.stringify(node.props))continue;next[id]=node.type==='GenerativeFigure'?validateFigureState(value):node.type==='Chart'?validateChartState(node.props,value):node.type==='InteractiveScene'?validateExperimentSnapshot(node.props,value):node.type==='Flow'?validateFlowState(node.props,value):copyValue(value);}catch{/* A replacement definition can invalidate old interactive inputs. */}
+      try{if(node.type==='GenerativeFigure'&&JSON.stringify(previous.props)!==JSON.stringify(node.props))continue;next[id]=node.type==='GenerativeFigure'?validateFigureState(value):node.type==='Chart'?validateChartState(node.props,value):node.type==='ScienceMap'?validateScienceMapState(node.props,value):node.type==='InteractiveScene'?validateExperimentSnapshot(node.props,value):node.type==='Flow'?validateFlowState(node.props,value):copyValue(value);}catch{/* A replacement definition can invalidate old interactive inputs. */}
     }
     return next;
   }
@@ -9747,7 +11214,10 @@ class SceneStore {
       this.localState=this.reconcileLocal(this.parser);
       this.source=source;this.lastError=null;this.revision++;this.emit();return true;
     }
-    const sameScene=this.parser.scene.id!==null&&getId(source)===this.parser.scene.id;
+    const incomingId=getId(source),priorId=this.parser.scene.id;
+    // A delayed layout field may identify the same streamed document as an
+    // article only when its header completes. Preserve compatible controls.
+    const sameScene=priorId!==null&&(incomingId===priorId||(priorId==='document-scene'||readingArticleId(priorId))&&readingArticleId(incomingId));
     const priorValues=sameScene?this.modifiedValues():{};
     const parser=parse(source);
     for(const [path,value] of Object.entries(priorValues)){
@@ -9759,8 +11229,9 @@ class SceneStore {
   local(nodeId){const node=this.parser.scene.nodes.get(nodeId),computed=this.parser.snapshot().values;if(node?.type==='GenerativeFigure'&&node.props.bindings)return validateFigureState({...node.props.state,...(this.localState[nodeId]??{}),...Object.fromEntries(Object.entries(node.props.bindings).map(([key,path])=>[key,Number.isFinite(computed[path])?computed[path]:null]))});if(node?.type==='Chart'&&(node.props.controls.some(c=>c.bind)||(node.props.inputs??[]).length))return validateChartState(node.props,{...(this.localState[nodeId]??{}),...Object.fromEntries([...node.props.controls.filter(c=>c.bind),...(node.props.inputs??[])].map(c=>[c.key,Object.hasOwn(computed,c.bind)?computed[c.bind]:NaN]))});return own(this.localState,nodeId)?copyValue(this.localState[nodeId]):null;}
   setLocal(nodeId,value){
     const node=this.parser.scene.nodes.get(nodeId);
-    if(!node||!['CanTimingLab','InteractiveLab','InteractiveScene','GenerativeFigure','Chart','Flow'].includes(node.type))throw Error('Unknown interactive node');
+    if(!node||!['CanTimingLab','InteractiveLab','InteractiveScene','GenerativeFigure','Chart','ScienceMap','Flow'].includes(node.type))throw Error('Unknown interactive node');
     if(node.type==='Flow'){const clean=validateFlowState(node.props,value);if(JSON.stringify(this.localState[nodeId])===JSON.stringify(clean))return;this.localState[nodeId]=copyValue(clean);this.revision++;this.emit();return;}
+    if(node.type==='ScienceMap'){const clean=validateScienceMapState(node.props,value);if(JSON.stringify(this.localState[nodeId])===JSON.stringify(clean))return;this.localState[nodeId]=copyValue(clean);this.revision++;this.emit();return;}
     if(node.type==='Chart'){const clean=validateChartState(node.props,value);for(const c of node.props.controls.filter(c=>c.bind)){for(const other of this.parser.scene.nodes.values())if(other.type==='Chart')for(const peer of other.props.controls.filter(x=>x.bind===c.bind))if(clean[c.key]<peer.min||clean[c.key]>peer.max)throw Error('Shared chart parameter out of range');}const sharedChanged=node.props.controls.some(c=>c.bind&&this.parser.scene.state[c.bind]!==clean[c.key]);for(const c of node.props.controls.filter(c=>c.bind))this.parser.set(c.bind,clean[c.key]);if(!sharedChanged&&JSON.stringify(this.localState[nodeId])===JSON.stringify(clean))return;this.localState[nodeId]=copyValue(clean);this.revision++;this.emit();return;}
     if(node.type==='GenerativeFigure'){const clean=validateFigureState(value);const writes=[];for(const [key,path]of Object.entries(node.props.bindings??{})){if(!path.startsWith('/shared/')||!Object.hasOwn(clean,key)||Object.is(clean[key],this.parser.scene.state[path]))continue;const constraint=sliderConstraints(this.parser.scene.nodes).get(path);if(!constraint)throw Error('Missing bound figure control');assertSliderValue(constraint,clean[key],'Figure shared parameter');writes.push([path,clean[key]]);}for(const [path,v]of writes)this.parser.set(path,v);if(!writes.length&&JSON.stringify(this.localState[nodeId])===JSON.stringify(clean))return;this.localState[nodeId]=copyValue(clean);this.revision++;this.emit();return;}
     if(node.type==='InteractiveScene'){const clean=validateExperimentSnapshot(node.props,value);if(JSON.stringify(this.localState[nodeId])===JSON.stringify(clean))return;this.localState[nodeId]=copyValue(clean);this.revision++;this.emit();return;}
@@ -9850,9 +11321,10 @@ class SceneStore {
     const labStates=Object.create(null);
     for(const [id,value] of Object.entries(checkpoint.interactiveState??{})){
       const node=parser.scene.nodes.get(id);
-      if(!node||!['CanTimingLab','InteractiveLab','InteractiveScene','GenerativeFigure','Chart','Flow'].includes(node.type))throw Error('Unknown interactive node');
+      if(!node||!['CanTimingLab','InteractiveLab','InteractiveScene','GenerativeFigure','Chart','ScienceMap','Flow'].includes(node.type))throw Error('Unknown interactive node');
       if(node.type==='Flow'){labStates[id]=validateFlowState(node.props,value);continue;}
       if(node.type==='Chart'){labStates[id]=validateChartState(node.props,value);continue;}
+      if(node.type==='ScienceMap'){labStates[id]=validateScienceMapState(node.props,value);continue;}
       if(node.type==='GenerativeFigure'){labStates[id]=validateFigureState(value);continue;}
       if(node.type==='InteractiveScene'){labStates[id]=validateExperimentSnapshot(node.props,value);continue;}
       if(!plain(value)||JSON.stringify(value).length>2048)throw Error('Invalid interactive state');
@@ -9892,10 +11364,16 @@ function createVIEAnswerDefinition(){
     const event=match.event,old=context.state??{items:[],calls:new Map(),anchor:null},state={...old,calls:new Map(old.calls)};
     if(event.type==='assistant/message'||event.type==='assistant/live-chunk')state.anchor=old.anchor??event.seq;
     function argumentsFor(callId,name,raw,append=false){
-      if(!VIE_TOOL_NAMES.has(name)&&!state.calls.has(callId))return;
+      if(!callId||!VIE_TOOL_NAMES.has(name)&&!state.calls.has(callId))return;
+      // Ignore argument echoes after finalization. A delayed start-placement
+      // draft must never replace a settled scene with an incomplete preview.
+      if(state.items.some(item=>!item.pending&&(item.callId===callId||item.latestCallId===callId)))return;
       const call=state.calls.get(callId)??{name,raw:'',decoder:new IncrementalToolArguments({fields:['source','spec','document','kind','preset','placement','query','templateId','parameters']}),preview:new DocumentPreview()};
-      call.raw=append?call.raw+(raw??''):raw??call.raw;
-      if(call.raw.length>1048576)return;
+      const piece=raw??'';
+      if(typeof piece!=='string'||piece.length>1048576||append&&(call.overflow||call.raw.length+piece.length>1048576)){
+        call.overflow=true;return;
+      }
+      call.overflow=false;call.raw=append?call.raw+piece:raw??call.raw;
       const fields=call.decoder.update(call.raw);state.calls.set(callId,call);while(state.calls.size>4)state.calls.delete(state.calls.keys().next().value);
       // New live calls belong to their own chronological surface. The turn-wide
       // aggregator remains available for explicit start and historical results.
@@ -10009,12 +11487,16 @@ function flowVIECall(event){
     const c=event.data.chunk;return {id:String(c.id??''),name:c.name,raw:c.argumentsDelta,append:true};
   }
   if(event.type==='assistant/message'){
-    const calls=(event.data.message?.content??[]).filter(b=>b.type==='tool-call'&&VIE_TOOL_NAMES.has(b.name));
-    // Each tool/call still gets its own node when parallel calls share a message.
-    const prose=(event.data.message?.content??[]).some(b=>b.type==='text'&&b.text?.trim());
-    // A settled message can contain prose followed by a tool call. In cold history
-    // the later tool/call event, not this message, is that graphic's anchor.
-    if(calls.length===1&&!prose){const c=calls[0];return {id:String(c.id),name:c.name,raw:c.arguments};}
+    const content=event.data.message?.content??[];
+    const calls=content.filter(b=>b.type==='tool-call'&&VIE_TOOL_NAMES.has(b.name));
+    // A host step renders public prose as one native reply. Where a single
+    // call precedes its first public text block, persist the message as its
+    // anchor so cold history agrees with the real streamed order. Prose first:
+    // defer to the following tool/call. Parallel calls keep individual nodes.
+    if(calls.length===1){
+      const c=calls[0],textIndex=content.findIndex(b=>b.type==='text'&&b.text?.trim());
+      if(textIndex<0||content.indexOf(c)<textIndex)return {id:String(c.id??''),name:c.name,raw:c.arguments};
+    }
   }
   return null;
 }
@@ -10026,15 +11508,25 @@ function createVIEFlowDefinition(){
       const meta=event.data.meta,latestCallId=String(event.data.message?.source?.callId??call.id);
       const revision=vieResultRevision(meta);
       if(s.item?.revision>revision)return s;
+      // Equal successful revisions are immutable. Replay/late transport must
+      // not replace their data, nor reinsert pre-repair source at the old slot.
+      if(meta.valid===true&&s.item?.source&&!s.item.pending&&s.item.revision===revision&&
+        meta.visualId&&s.item.visualId===meta.visualId&&typeof meta.source==='string'&&meta.source!==s.item.source)return s;
       if(effectiveVIEPlacement(meta)!=='flow'){s.item=null;return s;}
       const valid=meta.valid===true&&event.data.message?.isError!==true&&typeof meta.source==='string'&&new TextEncoder().encode(meta.source).length<=LIMITS.bytes;
       if(!valid&&s.item?.source&&!s.item.pending){s.item={...s.item,latestCallId,repairError:String(meta.error??'修订失败').slice(0,500)};return s;}
       s.item={callId:s.callId,latestCallId,visualId:meta.visualId,source:valid?meta.source:'',title:String(meta.title??'交互解释').slice(0,120),caption:String(meta.caption??'').slice(0,140),pending:false,...valid?{revision}:{error:String(meta.error??meta.errors?.[0]??'图解校验失败').slice(0,500)}};
       return s;
     }
+    // Terminal results are authoritative. A delayed chunk/echo of its original
+    // arguments or a repair must never hide an already interactive article.
+    if(s.item&&!s.item.pending)return s;
     s.name=call.name??s.name;if(!VIE_TOOL_NAMES.has(s.name))return s;
-    s.raw=call.append?s.raw+(call.raw??''):call.raw??s.raw;
-    if(typeof s.raw!=='string'||s.raw.length>1048576)return s;
+    const piece=call.raw??'';
+    if(typeof piece!=='string'||piece.length>1048576||call.append&&(s.overflow||s.raw.length+piece.length>1048576)){
+      s.overflow=true;return s;
+    }
+    s.overflow=false;s.raw=call.append?s.raw+piece:call.raw??s.raw;
     const fields=s.decoder.update(s.raw);
     if(fields.placement&&fields.placement!=='flow'||fields.visualId||fields.changes){s.item=null;return s;}
     const source=sourceFromArguments(fields,s.preview);
@@ -10125,7 +11617,7 @@ function selectVIETurnTail(owner) {
  * but without an approved DSH write API they do NOT survive a page reload.
  */
 function createVIEBridge(SceneStore, capacity=96) {
-  const stores=new Map(), shown=new Set(), watchers=new Set(),persistence=new Map();
+  const stores=new Map(), shown=new Map(), watchers=new Set(),persistence=new Map();
   let reporter=null;const pendingReports=new Map(),sentReports=new Map();
   const sendReports=()=>{if(!reporter)return;for(const [key,packet]of pendingReports){if(sentReports.get(key)===JSON.stringify(packet))continue;sentReports.set(key,JSON.stringify(packet));Promise.resolve().then(()=>reporter?.(packet.sessionId,packet.value)).catch(()=>{});}while(sentReports.size>256)sentReports.delete(sentReports.keys().next().value);};
   const collectReports=(key,store)=>{
@@ -10171,13 +11663,15 @@ function createVIEBridge(SceneStore, capacity=96) {
       while(stores.size>capacity){const oldest=stores.keys().next().value;persistence.get(oldest)?.dispose();persistence.delete(oldest);stores.delete(oldest);}
       return store;
     },
-    show(key) {
-      if(shown.has(key))return;
-      shown.add(key);notify();
-    },
-    hide(key) {
-      if(!shown.delete(key))return;
-      notify();
+    acquire(keys) {
+      const owner=Symbol(), unique=new Set(keys);let changed=false;
+      for(const key of unique){let owners=shown.get(key);if(!owners){shown.set(key,owners=new Set());changed=true;}owners.add(owner);}
+      if(changed)notify();
+      let released=false;
+      return ()=>{if(released)return;released=true;let changed=false;
+        for(const key of unique){const owners=shown.get(key);if(!owners?.delete(owner))continue;if(!owners.size){shown.delete(key);changed=true;}}
+        if(changed)notify();
+      };
     },
     isShown(key){return shown.has(key);},
     subscribe(cb){watchers.add(cb);return()=>watchers.delete(cb);},
@@ -10584,42 +12078,39 @@ function mountInteractiveScene(root,rawSpec,options={}){
 
 const HTML=`
 <section class="vie-canlab" aria-label="CAN 位时序交互实验">
-  <header class="vie-can-head">
-    <h3>CAN 位时序</h3>
-    <button type="button" class="vie-pill vie-can-reset" data-action="reset" aria-label="重置实验"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 6.5M3 5v6h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>重置</button>
-  </header>
-  <div class="vie-can-tabs" role="group" aria-label="切换方案">
-    <button type="button" class="vie-can-tab" data-scheme="A" aria-pressed="true">方案 A · 14 + 3</button>
-    <button type="button" class="vie-can-tab" data-scheme="B" aria-pressed="false">方案 B · 15 + 2</button>
-  </div>
+  <div class="vie-can-visual">
   <div class="vie-can-segments" aria-label="当前位时序参数">
-    <div><span>SYNC</span><strong>1 TQ</strong></div>
-    <div><span>BS1</span><strong data-value="bs1">14 TQ</strong></div>
-    <div><span>BS2</span><strong data-value="bs2">3 TQ</strong></div>
+    <div><i class="vie-can-dot sync" aria-hidden="true"></i><span>SYNC</span><strong>1 TQ</strong></div>
+    <div><i class="vie-can-dot before" aria-hidden="true"></i><span>BS1</span><strong data-value="bs1">14 TQ</strong></div>
+    <div><i class="vie-can-dot after" aria-hidden="true"></i><span>BS2</span><strong data-value="bs2">3 TQ</strong></div>
   </div>
   <div class="vie-can-timeline">
     <div class="vie-can-track" role="img" aria-label="SYNC、BS1、BS2 比特时序示意">
       <div class="vie-can-seg sync">S</div><div class="vie-can-seg before">BS1</div><div class="vie-can-seg after">BS2</div>
     </div>
-    <div class="vie-can-sp-indicator" aria-hidden="true">↑</div>
     <div class="vie-can-grab" role="slider" tabindex="0" aria-label="拖动采样点，调整 BS1 和 BS2 的分配" aria-valuemin="20" aria-valuemax="95" aria-valuenow="83.33" aria-valuetext="83.33%" title="拖动改变采样点；左右方向键微调"></div>
-    <div class="vie-can-axis"><span>0%</span><strong data-value="sp">采样点 83.33%</strong><span>100%</span></div>
+    <div class="vie-can-axis"><span>0%</span><span>拖动采样线</span><span>100%</span></div>
   </div>
   <div class="vie-can-metrics">
     <div><span>CAN 波特率</span><strong data-value="bitrate">500 kbps</strong></div>
     <div><span>采样点</span><strong data-value="sample">83.33%</strong></div>
   </div>
-  <p class="vie-can-guidance" data-value="guidance" aria-live="polite">总 TQ 相同，位速率相同；调整 BS1/BS2 会改变采样点。</p>
-  <p class="vie-can-message" data-value="message" aria-live="polite"></p>
-  <div class="vie-can-footer">
-    <details class="vie-can-more"><summary><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M16 14v6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg> 调节参数 <span aria-hidden="true">⌄</span></summary>
-      <div class="vie-can-extra-body">
+  </div>
+  <section class="vie-parameter-panel vie-can-parameters" aria-label="位时序参数">
+    <div class="vie-can-head"><span>调节参数</span><button type="button" class="vie-pill vie-can-reset" data-action="reset" aria-label="重置实验"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 6.5M3 5v6h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>重置</button></div>
+  <div class="vie-can-tabs vie-segmented" role="group" aria-label="切换方案">
+    <button type="button" class="vie-can-tab" data-scheme="A" aria-pressed="true">方案 A · 14 + 3</button>
+    <button type="button" class="vie-can-tab" data-scheme="B" aria-pressed="false">方案 B · 15 + 2</button>
+  </div>
   <div class="vie-can-inputs" aria-label="调整时间段">
-    <label><span>BS1 <b data-readout="bs1">14 TQ</b></span><input type="range" data-input="bs1" aria-label="BS1 时间长度" min="1" max="16" step="1"/></label>
-    <label><span>BS2 <b data-readout="bs2">3 TQ</b></span><input type="range" data-input="bs2" aria-label="BS2 时间长度" min="1" max="8" step="1"/></label>
+    <label class="vie-control"><span class="vie-control-label">BS1 <b data-readout="bs1">14 TQ</b></span><input type="range" data-input="bs1" aria-label="BS1 时间长度" min="1" max="16" step="1"/></label>
+    <label class="vie-control"><span class="vie-control-label">BS2 <b data-readout="bs2">3 TQ</b></span><input type="range" data-input="bs2" aria-label="BS2 时间长度" min="1" max="8" step="1"/></label>
   </div>
 
-        <label class="vie-can-lock"><input type="checkbox" data-input="lock" checked/> 固定当前总 TQ（波特率保持不变）</label>
+        <label class="vie-can-lock"><input type="checkbox" role="switch" data-input="lock" checked/> 固定当前总 TQ（波特率保持不变）</label>
+  <p class="vie-can-message" data-value="message" aria-live="polite"></p>
+    <details class="vie-can-more"><summary>高级参数与方案比较 <span aria-hidden="true">⌄</span></summary>
+      <div class="vie-can-extra-body">
         <div class="vie-can-advanced">
           <label>CAN 时钟 / MHz<input type="number" data-input="clockMHz" aria-label="CAN 外设时钟 MHz" min="1" max="100" step="1" inputmode="numeric"/></label>
           <label>BRP<input type="number" data-input="prescaler" aria-label="BRP 预分频" min="1" max="1024" step="1" inputmode="numeric"/></label>
@@ -10631,8 +12122,10 @@ const HTML=`
         <p class="vie-can-formula" data-value="formula"></p>
       </div>
     </details>
-    <button type="button" class="vie-pill vie-can-why" data-action="why" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="M9.5 9a2.6 2.6 0 1 1 4.1 2.1c-1.1.8-1.6 1.4-1.6 2.6M12 17.3h.01" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg> 为什么？</button>
-  </div>
+  </section>
+  <div class="vie-can-footer">
+  <p class="vie-can-guidance" data-value="guidance" aria-live="polite">总 TQ 相同，位速率相同；调整 BS1/BS2 会改变采样点。</p>
+<button type="button" class="vie-pill vie-can-why" data-action="why" aria-expanded="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.65"/><path d="M9.5 9a2.6 2.6 0 1 1 4.1 2.1c-1.1.8-1.6 1.4-1.6 2.6M12 17.3h.01" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg> 为什么？</button>  </div>
   <div class="vie-can-explanation" hidden>
     总 TQ 不变时，波特率不变；BS1 与 BS2 的分配决定采样点。采样点不是越晚越好，应结合传播延迟、时钟误差及设备手册选择。
   </div>
@@ -10642,7 +12135,8 @@ function mountCanLab(root,initial={},options={}){
  if(!root)throw Error('CAN lab root is missing');
  let baseline=normalizeCanPreset(initial);
  let values={...baseline};
- let scheme='A';let lock=true;let edited=false;let notify='';
+ let scheme='A';let lock=true;let edited=false;let notify='',noticeKind='info';
+ const setNotice=(message,kind='info')=>{notify=message;noticeKind=kind;};
  if(options.initialState?.values){try{values=normalizeCanPreset(options.initialState.values);scheme=options.initialState.scheme==='B'?'B':'A';lock=options.initialState.lock!==false;edited=options.initialState.edited===true;}catch{}}
  root.innerHTML=HTML;
  const el=(s)=>root.querySelector(s);
@@ -10658,20 +12152,18 @@ function mountCanLab(root,initial={},options={}){
   const A=calculateCanTiming(values);const B=calculateCanTiming({...values,bs1:values.compareBs1,bs2:values.compareBs2});
   all('[data-scheme]').forEach(b=>{const a=b.dataset.scheme===scheme;b.setAttribute('aria-pressed',String(a));b.classList.toggle('active',a);b.textContent=`方案 ${b.dataset.scheme} · ${b.dataset.scheme==='A'?values.bs1:values.compareBs1} + ${b.dataset.scheme==='A'?values.bs2:values.compareBs2}`;});
   const t=calc.totalTq;const segs=all('.vie-can-seg');segs.forEach((n,i)=>{n.style.flexGrow=String([1,s.bs1,s.bs2][i]);n.style.flexBasis='0';n.style.minWidth='0'});
-  el('.vie-can-sp-indicator').style.left=`${calc.samplePoint}%`;
   const grab=el('.vie-can-grab');grab.style.left=`${calc.samplePoint}%`;
   const boundaryMin=(1+Math.max(1,t-1-8))/t*100,boundaryMax=(1+Math.min(16,t-1-values.sjw))/t*100;
   grab.setAttribute('aria-valuemin',String(+boundaryMin.toFixed(2)));grab.setAttribute('aria-valuemax',String(+boundaryMax.toFixed(2)));
   grab.setAttribute('aria-valuenow',String(+calc.samplePoint.toFixed(2)));grab.setAttribute('aria-valuetext',pct(calc.samplePoint));
-  el('[data-value=sp]').textContent=`采样点 ${pct(calc.samplePoint)}`;
   el('[data-value=bs1]').textContent=`${s.bs1} TQ`;el('[data-value=bs2]').textContent=`${s.bs2} TQ`;
   el('[data-value=bitrate]').textContent=bitrateLabel(calc.bitrate);
   el('[data-value=sample]').textContent=pct(calc.samplePoint);
   el('[data-value=time]').textContent=`${num(calc.bitTimeUs)} µs`;
   el('[data-value=tq]').textContent=`${t} TQ · 每 TQ ${num(calc.tqNs)} ns`;
   el('[data-value=guidance]').textContent=A.totalTq===B.totalTq
-    ?`方案 A 采样点 ${pct(A.samplePoint)}，方案 B 为 ${pct(B.samplePoint)}；两者波特率相同。`
-    :`当前 ${scheme} 的采样点为 ${pct(calc.samplePoint)}；总 TQ 不同时，位速率也会变化。`;
+    ?`两方案总 TQ 相同，波特率相同；采样点随 BS1、BS2 分配而变。`
+    :`两方案总 TQ 不同，波特率与采样点会共同变化。`;
 
   all('[data-input]').forEach(inp=>{if(inp.type==='checkbox'){inp.checked=lock;return;}const k=inp.dataset.input;if(k==='bs1'||k==='bs2')inp.value=String(s[k]);else if(document.activeElement!==inp)inp.value=String(values[k]);updateRangePresentation(inp);});
   el('[data-readout=bs1]').textContent=`${s.bs1} TQ`;el('[data-readout=bs2]').textContent=`${s.bs2} TQ`;
@@ -10680,7 +12172,7 @@ function mountCanLab(root,initial={},options={}){
   const diff=B.samplePoint-A.samplePoint;
   el('[data-value=compare-note]').textContent=`A：${bitrateLabel(A.bitrate)} / ${pct(A.samplePoint)}；B：${bitrateLabel(B.bitrate)} / ${pct(B.samplePoint)}。B 的采样点比 A ${diff>0?'靠后':diff<0?'靠前':'相同'}${diff===0?'':` ${num(Math.abs(diff))} 个百分点`}。`;
   el('[data-value=formula]').textContent=`${values.clockMHz} MHz ÷ (${values.prescaler} × ${t} TQ) = ${bitrateLabel(calc.bitrate)}　·　采样点 (1 + ${s.bs1}) / ${t} = ${pct(calc.samplePoint)}`;
-  el('[data-value=message]').textContent=notify;
+  el('[data-value=message]').textContent=notify;el('[data-value=message]').dataset.tone=noticeKind;
   root.dispatchEvent(new CustomEvent('vie:can:change',{bubbles:true,detail:{scheme,values:{...values},result:calc}}));
   if(edited)options.onChange?.({scheme,lock,edited,values:{...values}});
  }
@@ -10690,26 +12182,26 @@ function mountCanLab(root,initial={},options={}){
   const previous=current(),next={...previous,[key]:v};
   if(keepTotal){const total=1+previous.bs1+previous.bs2;const other=key==='bs1'?'bs2':'bs1';next[other]=total-1-v;
    if(next[other]<1||next[other]>(other==='bs1'?16:8)){
-    notify=`锁定总 TQ 时，${other.toUpperCase()} 必须保持在有效范围；已保留原值。`;update();return;
+    setNotice(`锁定总 TQ 时，${other.toUpperCase()} 必须保持在有效范围；已保留原值。`,'warning');update();return;
    }
   }
-  if(values.sjw>next.bs2){notify='BS2 不能小于 SJW；请先减小 SJW。';update();return;}
-  assign(next);notify=keepTotal?'':'自由调节总 TQ 会同时改变波特率。';edited=true;update();
+  if(values.sjw>next.bs2){setNotice('BS2 不能小于 SJW；请先减小 SJW。','warning');update();return;}
+  assign(next);setNotice(keepTotal?'':'自由调节总 TQ 会同时改变波特率。');edited=true;update();
  }
  function changeNumber(key,raw){const n=Number(raw);if(raw.trim()===''||!Number.isFinite(n))return;
-   const p={...values,[key]:n};try{calculateCanTiming(p);calculateCanTiming({...p,bs1:p.compareBs1,bs2:p.compareBs2});values=p;edited=true;notify='';update();}
-   catch(e){notify=e.message;el('[data-value=message]').textContent=notify;}}
+   const p={...values,[key]:n};try{calculateCanTiming(p);calculateCanTiming({...p,bs1:p.compareBs1,bs2:p.compareBs2});values=p;edited=true;setNotice('');update();}
+   catch(e){setNotice(e.message,'warning');el('[data-value=message]').textContent=notify;el('[data-value=message]').dataset.tone=noticeKind;}}
  const handle=(e)=>{
-   const target=e.target;const input=target.closest?.('[data-input]');if(input){const k=input.dataset.input;if(k==='lock'){lock=input.checked;notify=lock?'已锁定当前总 TQ。':'已允许总 TQ 自由变化。';update();return;}
+   const target=e.target;const input=target.closest?.('[data-input]');if(input){const k=input.dataset.input;if(k==='lock'){lock=input.checked;setNotice(lock?'已锁定当前总 TQ。':'已允许总 TQ 自由变化。');update();return;}
     if(k==='bs1'||k==='bs2'){modifySegment(k,Number(input.value));return;}
     if(e.type==='change')changeNumber(k,input.value);return;}
    if(e.type!=='click')return;
    const button=target.closest?.('button');if(!button||!root.contains(button))return;
-   if(button.dataset.scheme){scheme=button.dataset.scheme;edited=true;notify='';update();return;}
-   if(button.dataset.action==='reset'){values={...baseline};scheme='A';lock=true;edited=false;notify='已恢复初始配置。';update();options.onChange?.({scheme,lock,edited,values:{...values}});return;}
+   if(button.dataset.scheme){scheme=button.dataset.scheme;edited=true;setNotice('');update();return;}
+   if(button.dataset.action==='reset'){values={...baseline};scheme='A';lock=true;edited=false;setNotice('已恢复初始配置。');update();options.onChange?.({scheme,lock,edited,values:{...values}});return;}
    if(button.dataset.action==='why'){const panel=el('.vie-can-explanation');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));return;}
-   if(button.dataset.bitrate){const targetBps=Number(button.dataset.bitrate);const total=1+values.bs1+values.bs2;const brp=values.clockMHz*1e6/(targetBps*total);if(!Number.isInteger(brp)||brp<1||brp>1024){notify='当前时钟与总 TQ 不能用整数 BRP 精确得到这个波特率；请调整配置。';update();return;}
-     values.prescaler=brp;edited=true;notify=`已将 BRP 设为 ${brp}，匹配方案 A 的目标波特率。`;update();}
+   if(button.dataset.bitrate){const targetBps=Number(button.dataset.bitrate);const total=1+values.bs1+values.bs2;const brp=values.clockMHz*1e6/(targetBps*total);if(!Number.isInteger(brp)||brp<1||brp>1024){setNotice('当前时钟与总 TQ 不能用整数 BRP 精确得到这个波特率；请调整配置。','warning');update();return;}
+     values.prescaler=brp;edited=true;setNotice(`已将 BRP 设为 ${brp}，匹配方案 A 的目标波特率。`);update();}
  };
  // Timeline boundary is a real interaction, not a decorative label.
  const grab=el('.vie-can-grab');const track=el('.vie-can-track');let dragging=false;
@@ -11067,6 +12559,7 @@ function mountVisualAnimation(root, spec, initial={}){
 /** VIE React renderer; React provided by embedding DSH runtime. */
 function makeReactView(React, core) {
   const h=React.createElement;
+  let HostProse=null; if(VIE_NATIVE_ARTICLE_MARKDOWN)try{HostProse=VIEHostProseCandidate.create(React,require('@deepseek-ai/dsh-client-ui-primitives/client'));}catch{}
   const AssessmentView=createAssessmentView(React,core.assessments??createAssessmentRepository());
   function useSvgScope(){const ref=React.useRef(null);if(ref.current===null)ref.current='vie-svg-'+(++svgScopeSequence);return ref.current;}
   const plotCache=new Map();
@@ -11104,6 +12597,11 @@ function makeReactView(React, core) {
     React.useEffect(()=>{const api=mountChart(root.current,config,{initialState:store.local(nodeId),onChange:value=>store.setLocal(nodeId,value)});const unsubscribe=store.subscribe(()=>api.update(store.local(nodeId)??{}));return ()=>{unsubscribe();api.dispose();};},[store,nodeId,signature]);
     return h('div',{ref:root,'data-vie-chart':nodeId});
   }
+  function ScienceMapView({config,nodeId,store}){
+    const root=React.useRef(null),signature=JSON.stringify(config);
+    React.useEffect(()=>{const api=mountScienceMap(root.current,config,{initialState:store.local(nodeId),onChange:value=>store.setLocal(nodeId,value)});const off=store.subscribe(()=>api.update(store.local(nodeId)));return ()=>{off();api.dispose();};},[store,nodeId,signature]);
+    return h('div',{ref:root,'data-vie-science-map':nodeId});
+  }
   // Keep the mounted renderer in place: expansion is a layout change, not a remount.
   function useVisualExpansion(container,button,onCollapse){
     const [expanded,setExpanded]=React.useState(false);
@@ -11125,8 +12623,15 @@ function makeReactView(React, core) {
     },[expanded]);
     return [expanded,()=>expanded?close():setExpanded(true)];
   }
-  /** Native content acknowledges readiness and visible painting through the same bridge. */
-function NativeVisualFrame({title,children,nodeId,store,signature}){
+  /** One expand control and accessibility contract for every actual figure dialog. */
+function VisualExpandButton({buttonRef,expanded,toggle}){
+ const label=expanded?'收起图形':'展开图形';
+ const icon=h('svg',{viewBox:'0 0 20 20',width:16,height:16,'aria-hidden':true,fill:'none',stroke:'currentColor',strokeWidth:1.55,strokeLinecap:'round',strokeLinejoin:'round'},h('path',{d:expanded?'M3 8h5V3 M17 12h-5v5':'M3 8V3h5 M17 12v5h-5'}));
+ return h('button',{ref:buttonRef,type:'button',className:'vie-context-button vie-reading-expand','aria-expanded':expanded,'aria-label':label,title:label,onClick:toggle},icon);
+}
+
+/** Native content acknowledges readiness and visible painting through the same bridge. */
+function NativeVisualFrame({title,children,nodeId,store,signature,reading=false,kind=''}){
  const container=React.useRef(null),button=React.useRef(null);
  const [expanded,toggle]=useVisualExpansion(container,button);
  React.useEffect(()=>{
@@ -11141,8 +12646,12 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
   observer?.observe(element);doc.addEventListener('visibilitychange',observe);
   return ()=>{disposed=true;observer?.disconnect();doc.removeEventListener('visibilitychange',observe);for(const id of frames)win.cancelAnimationFrame(id);};
  },[store,nodeId,signature]);
- return h('section',{ref:container,className:'vie-native-frame'+(expanded?' vie-figure-expanded':''),role:expanded?'dialog':undefined,'aria-modal':expanded?true:undefined,'aria-label':title||'可视化图形'},[
-  h('header',{key:'head',className:'vie-generated-heading','aria-label':'图形查看操作'},h('div',{className:'vie-figure-actions'},h('button',{ref:button,type:'button',className:'vie-context-button','aria-expanded':expanded,onClick:toggle},expanded?'收起':'展开'))),children
+ const compact=reading||kind==='Chart'||kind==='Flow'||kind==='Diagram'||kind==='ScienceMap';
+ return h('section',{ref:container,className:'vie-native-frame'+(compact?' vie-native-reading':'')+(expanded?' vie-figure-expanded':''),...compact?{'data-vie-reading-kind':kind}:{} ,role:expanded?'dialog':undefined,'aria-modal':expanded?true:undefined,'aria-label':title||'可视化图形'},[
+  h('header',{key:'head',className:'vie-generated-heading','aria-label':'图形查看操作'},[
+   compact&&h('h3',{key:'title'},title||'图解'),
+   h('div',{className:'vie-figure-actions',key:'actions'},h(VisualExpandButton,{buttonRef:button,expanded,toggle}))
+  ]),reading&&kind==='Diagram'&&React.isValidElement(children)?React.cloneElement(children,{expanded}):children
  ]);
 }
 
@@ -11152,7 +12661,7 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
     const [error,setError]=React.useState(''),[small,setSmall]=React.useState(false),[warnings,setWarnings]=React.useState([]),[fallback,setFallback]=React.useState(false),[waiting,setWaiting]=React.useState(true);
     const container=React.useRef(null),expandButton=React.useRef(null);
     const [timelineOnly,setTimelineOnly]=React.useState(false);
-    const independentReset=!!error||!timelineOnly||Object.keys(config.bindings??{}).length>0||Object.keys(config.state??{}).length>0;
+    const interactiveReset=Object.keys(config.state??{}).length>0||Object.keys(config.bindings??{}).length>0||Object.keys(store.local(nodeId)??{}).length>0;
     const [expanded,toggle]=useVisualExpansion(container,expandButton);
     const isCurrent=definition=>{const node=store.parser.scene.nodes.get(nodeId);return node?.type==='GenerativeFigure'&&JSON.stringify(node.props)===JSON.stringify(definition);};
     const acceptsCallback=()=>appliedConfig.current!==null&&isCurrent(appliedConfig.current);
@@ -11179,28 +12688,31 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
     React.useEffect(()=>{const unsubscribe=store.subscribe(()=>{if(!acceptsCallback())return;try{controller.current?.update(store.local(nodeId)??appliedConfig.current.state);}catch(error){setError(error.message);}});return ()=>{unsubscribe();appliedConfig.current=null;controller.current?.dispose();controller.current=null;};},[store,nodeId]);
     React.useEffect(()=>{const observer=new MutationObserver(()=>setSmall(frame.current?.dataset.vieSmallText==='true'));observer.observe(frame.current,{attributes:true,attributeFilter:['data-vie-small-text']});return ()=>observer.disconnect();},[]);
     return h('section',{ref:container,className:'vie-generated-figure'+(expanded?' vie-figure-expanded':''),key:nodeId,role:expanded?'dialog':undefined,'aria-modal':expanded?true:undefined,'aria-label':expanded?config.title:undefined},[
-      h('header',{key:'head',className:'vie-generated-heading'},[h('h3',{key:'title',title:config.title},config.title),h('div',{className:'vie-figure-actions',key:'actions'},[h('button',{type:'button',key:'expand',ref:expandButton,className:'vie-context-button','aria-expanded':expanded,onClick:toggle},expanded?'收起':'展开'),independentReset&&(config.js?.trim()||Object.keys(config.state??{}).length>0)&&h('button',{type:'button',key:'reset',title:'恢复整幅图的初始状态',className:'vie-context-button',onClick:()=>controller.current?.reset()},'复位')])]),
+      h('header',{key:'head',className:'vie-generated-heading'},[h('h3',{key:'title',title:config.title},config.title),h('div',{className:'vie-figure-actions',key:'actions'},[h(VisualExpandButton,{key:'expand',buttonRef:expandButton,expanded,toggle}),expanded&&!error&&interactiveReset&&h('button',{type:'button',key:'reset',title:'恢复整幅图的初始状态',className:'vie-context-button',onClick:()=>controller.current?.reset()},'复位')])]),
       waiting&&!error&&h('p',{key:'waiting',className:'vie-figure-hint',role:'status','data-vie-waiting':true},'正在绘制…'),
       config.preview&&!waiting&&h('p',{key:'preview',className:'vie-figure-hint',role:'status'},'静态预览 · 交互准备中'),
       fallback&&h('p',{key:'fallback',className:'vie-figure-hint',role:'status'},'当前显示只读静态预览，交互脚本未运行。'),
-      warnings.length>0&&!fallback&&h('p',{key:'layout',className:'vie-figure-hint',role:'status','data-vie-layout-warning':true},warnings.map(item=>item.message).join(' ')),
-      small&&!expanded&&h('p',{key:'small',className:'vie-figure-hint',role:'status'},'图中文字较小，可展开查看。'),
+      warnings.length>0&&!fallback&&h('p',{key:'layout',className:'vie-figure-hint',role:'status','data-vie-layout-warning':true},[...new Set(warnings.map(item=>item.message))].join(' ')),
+      small&&!waiting&&!error&&h('div',{key:'small',className:'vie-figure-hint vie-figure-small-text'},[
+  h('span',{key:'message',role:'status'},expanded?'展开后仍有细小标注。':'图中文字较小。'),
+  !expanded&&h('button',{key:'expand',type:'button',className:'vie-context-button',onClick:toggle},'查看大图')
+]),
       h('div',{key:'viewport',className:'vie-figure-viewport','aria-hidden':!!error&&!fallback||undefined,style:error&&!fallback?{height:0,overflow:'hidden'}:waiting?{maxHeight:'36px',overflow:'hidden'}:undefined},h('iframe',{key:'frame',ref:frame,title:config.title,sandbox:'allow-scripts',referrerPolicy:'no-referrer',allow:"camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'",style:{width:'100%',maxWidth:'100%',height:config.height+'px',border:0,opacity:waiting?0:undefined,pointerEvents:waiting?'none':undefined},'data-vie-generated':nodeId})),
-      error&&h('div',{key:'error'},[h('p',{key:'message',className:'vie-generated-error',role:'alert'},'交互图运行错误：'+error),!fallback&&/<(?:svg|img|table|p|h[1-6])\b/i.test(config.html)&&h('button',{key:'static',type:'button',className:'vie-context-button',onClick:()=>{controller.current?.showStaticPreview();setFallback(true);}},'查看静态预览'),inputActions?.insertText&&h('button',{key:'repair',type:'button',className:'vie-context-button',onClick:()=>{const index=Number(nodeId.replace(/^block/,''))-1,text='请仅修复图「'+config.title+'」的第'+(index+1)+'个图块，保留其余图和正文。浏览器错误：'+error+'。使用该图最近返回的visualId、baseRevision和changes进行局部修订。';inputActions.insertText(text,inputActions.captureInsertion());}},'修复这张图')])
+      error&&h('div',{key:'error'},[h('p',{key:'message',className:'vie-generated-error',role:'alert'},'交互图运行错误：'+error),h('button',{key:'reload',type:'button',className:'vie-context-button',onClick:()=>controller.current?.reset()},'重新加载图形'),!fallback&&/<(?:svg|img|table|p|h[1-6])\b/i.test(config.html)&&h('button',{key:'static',type:'button',className:'vie-context-button',onClick:()=>{controller.current?.showStaticPreview();setFallback(true);}},'查看静态预览'),inputActions?.insertText&&h('button',{key:'repair',type:'button',className:'vie-context-button',onClick:()=>{const index=Number(nodeId.replace(/^block/,''))-1,text='请仅修复图「'+config.title+'」的第'+(index+1)+'个图块，保留其余图和正文。浏览器错误：'+error+'。使用该图最近返回的visualId、baseRevision和changes进行局部修订。';inputActions.insertText(text,inputActions.captureInsertion());}},'修复这张图')])
     ]);
   }
 
-  function GenericVisual({kind,config,values={},nodeId,store}){
+  function GenericVisual({kind,config,values={},nodeId,store,reading=false,expanded=false}){
     const root=React.useRef(null),saved=React.useRef({progress:0,playing:undefined});
-    const zoom=React.useRef(1);
+    const zoom=React.useRef(1),compactStatic=reading&&kind==='Diagram'&&config.representation!=='pitch-circles';
     const scope=useSvgScope();
     const [selected,setSelected]=React.useState('');
     const focus=React.useRef(null);
     let markup='',failure='',flowState;
     try{if(kind==='Flow')flowState=validateFlowState(config,store?.local(nodeId));markup=scopeSvgMarkup(makeVisualMarkup(kind,config,selected,values,flowState),scope);}catch(error){failure=String(error.message);}
     React.useEffect(()=>{if(kind!=='Animation'||failure)return;const controller=mountVisualAnimation(root.current,config,saved.current);return ()=>{saved.current=controller.snapshot?.()??saved.current;controller.dispose();};},[kind,JSON.stringify(config),markup,failure]);
-    const applyZoom=()=>{const svg=root.current?.querySelector('.vie-visual-content>svg');if(!svg||!root.current?.querySelector('[data-vie-zoom]'))return;svg.style.width=(zoom.current*100)+'%';svg.style.minWidth='0';svg.style.maxHeight='none';root.current.querySelector('[data-vie-zoom-value]').textContent=Math.round(zoom.current*100)+'%';};
-    React.useEffect(()=>{applyZoom();if(focus.current){root.current?.querySelector(focus.current)?.focus({preventScroll:true});focus.current=null;}},[markup]);
+    const applyZoom=()=>{const svg=root.current?.querySelector('.vie-visual-content>svg');if(!svg||!root.current?.querySelector('[data-vie-zoom]'))return;const displayZoom=compactStatic&&!expanded?1:zoom.current;svg.style.width=(displayZoom*100)+'%';svg.style.minWidth='0';svg.style.maxHeight='none';root.current.querySelector('[data-vie-zoom-value]').textContent=Math.round(displayZoom*100)+'%';};
+    React.useEffect(()=>{applyZoom();if(focus.current){root.current?.querySelector(focus.current)?.focus({preventScroll:true});focus.current=null;}},[markup,expanded]);
     if(failure)return h('p',{className:'vie-diagnostics',role:'alert'},'视觉规范校验失败：'+failure);
     const select=e=>{const action=e.target?.closest?.('[data-vie-flow-action]');if(action&&kind==='Flow'){
       const next={...flowState,history:[...flowState.history]};delete next.choice;
@@ -11215,7 +12727,7 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
       store.setLocal(nodeId,next);return;
     }const control=e.target?.closest?.('[data-vie-zoom]');if(control){const action=control.dataset.vieZoom;zoom.current=action==='fit'?1:Math.min(3,Math.max(.5,zoom.current*(action==='in'?1.25:.8)));applyZoom();return;}const item=e.target?.closest?.('[data-vie-item]');if(item){focus.current=(item.closest('.vie-visual-mobile-svg')?'.vie-visual-mobile-svg ':item.closest('.vie-visual-desktop-svg')?'.vie-visual-desktop-svg ':'')+'[data-vie-item="'+item.getAttribute('data-vie-item')+'"]';setSelected(item.getAttribute('data-vie-item'));}};
     const keySelect=e=>{if(e.key==='Enter'||e.key===' '){const item=e.target?.closest?.('[data-vie-item]');if(item){e.preventDefault();focus.current=(item.closest('.vie-visual-mobile-svg')?'.vie-visual-mobile-svg ':item.closest('.vie-visual-desktop-svg')?'.vie-visual-desktop-svg ':'')+'[data-vie-item="'+item.getAttribute('data-vie-item')+'"]';setSelected(item.getAttribute('data-vie-item'));}}};
-    return h('div',{ref:root,className:'vie-visual-host',onClick:select,onKeyDown:keySelect,dangerouslySetInnerHTML:{__html:markup}});
+    return h('div',{ref:root,className:'vie-visual-host'+(reading?' vie-visual-reading':''),...compactStatic?{'data-vie-compact-static':true}:{},onClick:select,onKeyDown:keySelect,dangerouslySetInnerHTML:{__html:markup}});
   }
   function fmt(x,format='number'){
     if(typeof x!=='number'||!Number.isFinite(x))return '—';
@@ -11242,13 +12754,29 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
     ]);
   }
   function nodeView(n, env){
-    const p=n.props;const value=(p.bind && Object.hasOwn(env.values,p.bind))?env.values[p.bind]:p.value;
+    // Reassemble transport fragments before parsing article markup. A list,
+    // emphasis span or line of code may legitimately straddle a wire boundary.
+    const prose=n.type==='Column'&&n.props.role==='prose'&&n.children.length&&
+      n.children.every((part,i)=>part.type==='Text'&&!part.children.length&&(!i||part.props.title===undefined));
+    const p=prose?n.children[0].props:n.props;const value=(p.bind && Object.hasOwn(env.values,p.bind))?env.values[p.bind]:p.value;
+    if(prose||n.type==='Text'){
+      const article=readingArticleId(env.id);
+      const text=(prose?n.children:[n]).map(part=>core.interpolateText(part.props.body??'',env.values)).join('');
+      const legacy=h('section',{className:'vie-text',key:n.id,...article?{'data-vie-article-prose':n.id}:{}},[
+        p.title&&h(studyArticleId(env.id)?'h2':'h3',{key:'t'},article?renderArticleInline(h,core.interpolateText(p.title,env.values)):core.interpolateText(p.title,env.values)),
+        ...(article?renderStudyArticle(h,text):text?[h('p',{key:'b'},text)]:[])
+      ]);
+      if(article&&HostProse&&!env.pending)return h(HostProse,{key:n.id,nodeId:n.id,text,title:p.title?core.interpolateText(p.title,env.values):'',fallback:legacy});
+      return legacy;
+    }
     const ch=n.children.map(child=>nodeView(child,env));
     const child=(tag,props,children)=>h(tag,props,children);
-    const cls='vie-'+n.type.toLowerCase();
+    const cls='vie-'+n.type.toLowerCase(),reading=readingArticleId(env.id);
+    const visualTitle=typeof p.title==='string'?core.interpolateText(p.title,env.values):undefined;
     switch(n.type){
-      case 'Flow':case 'RelationGraph':case 'Timeline':case 'Diagram':case 'Animation':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:p.title},h(GenericVisual,{key:n.id,kind:n.type,config:p,values:env.values,nodeId:n.id,store:env.store}));
-      case 'Chart':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:p.title},h(ChartView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
+      case 'Flow':case 'RelationGraph':case 'Timeline':case 'Diagram':case 'Animation':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:visualTitle,reading,kind:n.type},h(GenericVisual,{key:n.id,kind:n.type,config:p,values:env.values,nodeId:n.id,store:env.store,reading}));
+      case 'ScienceMap':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:visualTitle,reading,kind:n.type},h(ScienceMapView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
+      case 'Chart':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:visualTitle,reading,kind:n.type},h(ChartView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
       case 'GenerativeFigure':return h(FigureView,{key:n.id,config:p,nodeId:n.id,store:env.store,inputActions:env.inputActions});
       case 'Assessment': {
         const version=assessmentVersion(p.questions);
@@ -11257,9 +12785,8 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
       }
       case 'InteractiveScene':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:p.title||'交互场景'},h(ExperimentView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
       case 'InteractiveLab':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:'交互实验'},h(SemanticView,{key:n.id,kind:p.kind,nodeId:n.id,store:env.store}));
-      case 'CanTimingLab':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:'CAN 采样点'},h(CanView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
-      case 'Text':return h('section',{className:cls,key:n.id},[p.title&&h('h3',{key:'t'},core.interpolateText(p.title,env.values)),p.body&&h('p',{key:'b'},core.interpolateText(p.body,env.values))]);
-      case 'Column':return h('div',{className:'vie-column',key:n.id},ch);
+      case 'CanTimingLab':return h(NativeVisualFrame,{key:n.id,nodeId:n.id,store:env.store,signature:JSON.stringify(p),title:'CAN 位时序：采样点',reading:true,kind:'CanTimingLab'},h(CanView,{key:n.id,config:p,nodeId:n.id,store:env.store}));
+      case 'Column':return h('div',{className:'vie-column'+(p.role==='visual-group'?' vie-visual-group':''),key:n.id,...(p.role==='visual-group'?{role:'group','data-vie-visual-group':true}:{})},ch);
       case 'Row':return p.role==='parameters'?h(ParameterPanel,{key:n.id},ch):h('div',{className:'vie-row',key:n.id},ch);
       case 'Split':return h('div',{className:'vie-split',key:n.id,style:{'--vie-split-ratio':String((p.ratio??0.5)*100)+'%'}},ch);
       case 'Card':return h('section',{className:'vie-card',key:n.id},[p.title&&h('div',{key:'t',className:'vie-card-title'},core.interpolateText(p.title,env.values)),...ch]);
@@ -11271,11 +12798,21 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
       case 'Slider':case 'NumberInput':case 'Toggle':case 'SegmentedControl':{
         const lower=p.min??0,upper=p.max??100,active=Number.isFinite(value)?value:lower;
         const label=h('span',{className:'vie-control-label',key:'label'},[h('span',{key:'a'},p.label??''),(n.type!=='Slider'||p.format&&p.format!=='number')&&h('b',{key:'b'},(n.type==='Toggle'?(active?'开':'关'):n.type==='SegmentedControl'?(p.options.find(o=>o.value===active)?.label??(fmt(active)+(p.unit?' '+p.unit:''))):fmt(active,p.format)+(p.unit?' '+p.unit:'')))]);
-        if(n.type==='SegmentedControl')return h('section',{className:'vie-control',key:n.id},[label,h('div',{key:'choices',className:'vie-segmented',role:'group','aria-label':p.label},p.options.map(o=>h('button',{key:o.value,type:'button','aria-pressed':active===o.value,onClick:()=>env.set(p.bind,o.value)},o.label)))]);
+        if(n.type==='SegmentedControl'){
+          const compact=choiceUsesSegments(p.options),name=p.label??n.id;
+          return h('section',{className:'vie-control',key:n.id},[label,h('div',{key:'choices',className:'vie-choice','data-vie-segments':String(compact),'data-count':p.options.length},[
+            compact&&h('div',{key:'segments',className:'vie-segmented',role:'group','aria-label':name},p.options.map(o=>h('button',{key:o.value,type:'button','aria-pressed':active===o.value,onClick:()=>env.set(p.bind,o.value)},o.label))),
+            h('select',{key:'select',className:'vie-choice-select','aria-label':name,value:active,onChange:e=>env.set(p.bind,Number(e.target.value))},p.options.map(o=>h('option',{key:o.value,value:o.value},o.label)))
+          ])]);
+        }
         const numeric=()=>h(ParameterNumber,{key:'number',value:active,min:lower,max:upper,step:p.step??1,label:(p.label??n.id)+(n.type==='Slider'?' 数值':''),onCommit:v=>env.set(p.bind,v)});
         if(n.type==='NumberInput')return h('section',{className:'vie-control',key:n.id},[label,numeric()]);
         const input=h('input',{key:'input',type:n.type==='Toggle'?'checkbox':'range',...(n.type==='Toggle'?{checked:active===1,role:'switch'}:{min:lower,max:upper,step:p.step??1,value:active}),onChange:e=>env.set(p.bind,n.type==='Toggle'?(e.target.checked?1:0):Number(e.target.value)),'aria-label':p.label??n.id});
-        return h('section',{className:'vie-control',key:n.id},[label,n.type==='Toggle'?input:h('div',{key:'fields',className:'vie-parameter-fields'+(p.unit?' has-unit':'')},[input,numeric(),p.unit&&h('span',{key:'unit',className:'vie-parameter-unit'},p.unit)])]);
+        const readingSlider=reading&&n.type==='Slider'&&p.bind?.startsWith('/shared/');
+        const mid=Number((lower+(upper-lower)/2).toPrecision(10));
+        return h('section',{className:'vie-control'+(readingSlider?' vie-reading-slider':''),key:n.id},[label,n.type==='Toggle'?input:h('div',{key:'fields',className:'vie-parameter-fields'+(p.unit?' has-unit':'')},[input,numeric(),p.unit&&h('span',{key:'unit',className:'vie-parameter-unit'},p.unit),
+          readingSlider&&h('div',{key:'ticks',className:'vie-reading-ticks','aria-hidden':true},[lower,mid,upper].map((value,i)=>h('span',{key:i},String(value))))])
+        ]);
       }
       case 'Progress':{
         let v=Number.isFinite(value)?value:null;
@@ -11363,7 +12900,6 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
     ]);
   }
   function Scene({source='',title='',callId='local',inputActions=null,pending=false,showGenerationStatus=false,visualId,visualRevision}){
-    const [copyStatus,setCopyStatus]=React.useState('');
     const storeRef=React.useRef(null),controlRoot=React.useRef(null),controlPresentation=React.useRef(null);
     if(storeRef.current===null)storeRef.current=core.getSceneStore?core.getSceneStore(callId,source):new core.SceneStore(source);
     const store=storeRef.current;
@@ -11371,7 +12907,7 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
     // renderer never mutates parser state while React is rendering.
     const subscribe=React.useCallback(callback=>store.subscribe(callback),[store]);
     const getVersion=React.useCallback(()=>store.getVersion(),[store]);
-    const version=React.useSyncExternalStore(subscribe,getVersion,()=>0);
+    React.useSyncExternalStore(subscribe,getVersion,()=>0);
     React.useLayoutEffect(()=>{
       try{store.updateSource(source);}catch(error){console.warn('[VIE] invalid streamed source',error);store.setSourceError(error?.message??String(error));}
     },[store,source]);
@@ -11382,39 +12918,14 @@ function NativeVisualFrame({title,children,nodeId,store,signature}){
       reset:path=>{try{store.reset(path);}catch(e){console.warn('[VIE] invalid reset',e);}}
     };
     const contextTitle=title||env.tree.find(n=>n.props?.title)?.props.title||'当前图解';
-    const readFollowUp=()=>!pending&&store.source===source&&!store.lastError&&store.parser.snapshot().complete
-      ?sceneFollowUp(store,contextTitle,visualId,visualRevision):'';
-    const followUp=React.useMemo(()=>(store.parser.modified.size||Object.keys(store.localState).length)?readFollowUp():'',
-      [version,pending,contextTitle,visualId,visualRevision]);
-    return h('div',{ref:controlRoot,className:'vie-shell','data-vie-surface':callId},[
+    const article=readingArticleId(env.id);
+    return h('div',{ref:controlRoot,className:'vie-shell'+(article?' vie-shell--reading':'')+(studyArticleId(env.id)?' vie-shell--study':''),'data-vie-surface':callId,...article?{'data-vie-reading':true}:{}},[
       showGenerationStatus?h('p',{key:'generation',className:'vie-generation-status',role:'status'},sceneGenerationLabel(store.figureStatuses)):null,
-      h('div',{className:'vie-body'+(['story-scene','document-scene'].includes(env.id)?' vie-body--article':''),key:'body'},[
+      h('div',{className:'vie-body'+((['story-scene','document-scene'].includes(env.id)||article)?' vie-body--article':''),key:'body',...article?{'data-vie-article':true,role:'article','aria-label':contextTitle}:{}},[
         env.tree.length?env.tree.map(n=>nodeView(n,env)):h('div',{className:'vie-empty',key:'empty'},[
           (env.errors.length||env.storeError)?'无法呈现该界面，请检查诊断信息。':'正在生成界面…',
           env.storeError?h('p',{className:'vie-empty-detail',key:'detail'},env.storeError):null
         ]),
-        followUp?h('div',{key:'context',className:'vie-context-row'},[
-          inputActions?.insertText&&typeof inputActions.captureInsertion==='function'&&h('button',{key:'insert',type:'button',className:'vie-context-button',onClick:()=>{
-            const text=readFollowUp();
-            if(!text){setCopyStatus('图解参数已变化，请重新选择后再试');return;}
-            try{
-              const insertion=inputActions.captureInsertion();
-              // Collapse the saved range after the selection so existing draft text survives.
-              const applied=inputActions.insertText((insertion.end>0?'\n':'')+text+'\n',{...insertion,start:insertion.end});
-              setCopyStatus(applied?'参数已放入草稿，编辑后可手动发送':'提问框已变化，请重试');
-            }catch{setCopyStatus('暂时无法插入，请复制当前参数');}
-          }},'带参数继续提问'),
-          h('button',{key:'copy',type:'button',className:'vie-context-button',onClick:async()=>{
-            const text=readFollowUp();
-            if(!text){setCopyStatus('图解参数已变化，请重新选择后再试');return;}
-            try{
-              if(typeof navigator==='undefined'||!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
-              await navigator.clipboard.writeText(text);
-              setCopyStatus('已复制，可粘贴给 AI');
-            }catch{setCopyStatus('复制失败，请使用浏览器的复制功能');}
-          }},'复制当前参数'),
-          copyStatus&&h('span',{key:'status',role:'status'},copyStatus)
-        ]):null,
         env.diagnostics?.length?h('div',{key:'runtime',className:'vie-runtime-diagnostics',role:'status'},env.diagnostics.slice(0,3).map(d=>h('p',{key:d.path},`计算暂不可用 ${d.path} (${d.code})：${d.message}`))):null,
         env.errors.length?h('details',{key:'errors',className:'vie-diagnostics'},[
           h('summary',{key:'s'},`诊断信息 (${env.errors.length})`),
@@ -11440,6 +12951,9 @@ function createVIEGalleryDefinition(){
     const revision=vieResultRevision(meta);
     if(old?.revision>revision)return old;
     const valid=meta.valid===true&&event.data.message?.isError!==true&&typeof meta.source==='string'&&new TextEncoder().encode(meta.source).length<=LIMITS.bytes;
+    // Match the chat projection: one successful logical revision is immutable.
+    // Retain legacy updates that are anchored by callId alone.
+    if(valid&&meta.visualId&&old?.source&&old.revision===revision&&meta.source!==old.source)return old;
     if(!valid)return old?{...old,error:'修订未提交，保留原图。'}:{anchor:event.seq,callId:match.id,title:String(meta.title??'VIE 图解').slice(0,100),source:'',error:'图形参数需要修复。'};
     return {anchor:old?.anchor??event.seq,callId:old?.callId??String(meta.anchorCallId??event.data.message?.source?.callId??match.id),title:String(meta.title??'VIE 图解').slice(0,100),source:meta.source,revision,caption:String(meta.caption??'').slice(0,140)};
   };
@@ -11456,15 +12970,51 @@ function createVIEGalleryViewDefinition(){
     return {empty:items,replace({nodes:values}){nodes.clear();values.forEach(n=>nodes.set(n.key,n));return snapshot();},apply({upserts}){if(!upserts.length)return items;upserts.forEach(n=>nodes.set(n.key,n));return snapshot();}};
   },isActive:items=>items.length>0};
 }
+/** The host's conversation.view slot can be wrapped by a non-flex seat.
+ * Own the scrollport height without rewriting the host DOM or consuming any
+ * wheel event. A measured upper bound covers a clipped intermediate wrapper. */
+function fitVIEGalleryViewport(element){
+  if(!element?.ownerDocument?.defaultView)return ()=>{};
+  const win=element.ownerDocument.defaultView,doc=element.ownerDocument;
+  let request=0,disposed=false,previous;
+  const refresh=()=>{
+    request=0;if(disposed||!element.isConnected||!element.getClientRects().length)return;
+    const box=element.getBoundingClientRect();
+    if(box.width<=0)return;
+    let bottom=win.innerHeight;
+    const viewport=win.visualViewport;
+    if(viewport)bottom=Math.min(bottom,viewport.offsetTop+viewport.height);
+    for(let p=element.parentElement;p&&p!==doc.documentElement;p=p.parentElement){
+      const style=win.getComputedStyle(p);
+      if(!/^(auto|scroll|hidden|clip)$/.test(style.overflowY))continue;
+      const bounds=p.getBoundingClientRect();
+      if(bounds.height>0&&p.clientHeight>0)
+        bottom=Math.min(bottom,bounds.top+p.clientTop+p.clientHeight-(parseFloat(style.paddingBottom)||0));
+    }
+    const height=Math.floor(bottom-Math.max(0,box.top));
+    // Hidden tabs report zero while switching. Wait for the next observer;
+    // do not commit a zero-height scrollport that would never recover.
+    if(height>0&&height!==previous){previous=height;element.style.setProperty('--vie-gallery-viewport-height',height+'px');}
+  };
+  const schedule=()=>{if(!disposed&&!request)request=win.requestAnimationFrame(refresh);};
+  const Observer=win.ResizeObserver,observer=Observer?new Observer(schedule):null;
+  for(let p=element;p&&p!==doc.documentElement;p=p.parentElement)observer?.observe(p);
+  win.addEventListener('resize',schedule,{passive:true});
+  win.visualViewport?.addEventListener('resize',schedule,{passive:true});
+  win.visualViewport?.addEventListener('scroll',schedule,{passive:true});
+  schedule();
+  return ()=>{disposed=true;if(request)win.cancelAnimationFrame(request);observer?.disconnect();win.removeEventListener('resize',schedule);win.visualViewport?.removeEventListener('resize',schedule);win.visualViewport?.removeEventListener('scroll',schedule);element.style.removeProperty('--vie-gallery-viewport-height');};
+}
 function createVIEGallery(React,bridge){
   const View=makeReactView(React,{VIEStream,SceneStore,evaluate,derivedValue,interpolateText,
     assessments:bridge.assessments,getSceneStore:(key,source)=>bridge.getStore(key,source)});
   const empty=[];
   return function VIEGallery(props){
     const items=props.useConversation(value=>value.views.get(VIE_GALLERY_TARGET)??empty);
-    const [selected,setSelected]=React.useState('');
+    const [selected,setSelected]=React.useState(''),gallery=React.useRef(null);
+    React.useLayoutEffect(()=>fitVIEGalleryViewport(gallery.current),[]);
     const item=items.find(x=>x.id===selected)??items.at(-1);
-    return React.createElement('section',{className:'vie-mobile-gallery','data-vie-gallery':true},[
+    return React.createElement('section',{className:'vie-mobile-gallery','data-vie-gallery':true,ref:gallery,tabIndex:0,role:'region','aria-label':'VIE 图解'},[
       React.createElement('header',{key:'header'},[
         React.createElement('h3',{key:'title'},'VIE 图解'),
         React.createElement('p',{key:'hint'},'选择一张图进行本地交互。完整解释请查看聊天正文。'),
@@ -11479,6 +13029,18 @@ function createVIEGallery(React,bridge){
   };
 }
 
+
+/** A Harness rejection can arrive before VIE executes, with no VIE metadata.
+ * Its speculative stream must not survive as a successful, interactive scene. */
+function vieRejectedPreviewDiagnostic(props,meta){
+  if(props.phase!=='result'||meta?.kind==='vie')return null;
+  const block=props.block,result=block?.result??block;
+  if(block?.isError!==true&&result?.isError!==true&&result?.message?.isError!==true)return null;
+  const content=result?.content??result?.message?.content??block?.content;
+  const text=Array.isArray(content)?content.filter(x=>x?.type==='text'&&typeof x.text==='string').slice(0,8).map(x=>x.text).join('\n'):'';
+  const error=result?.error??block?.error;const detail=text||(typeof error?.message==='string'?error.message:'')||(typeof error?.code==='string'?error.code:'');
+  return (detail||'请求未通过宿主校验，未生成该图。').slice(0,2000);
+}
 
 function createViews(React,bridge){
   /** Only the reserved telemetry subcommand is hidden; normal /vie results stay readable. */
@@ -11573,9 +13135,15 @@ function VIECommandView({node}){
     const subscribe=React.useCallback(cb=>bridge.subscribe(cb),[bridge]);
     const isShown=React.useCallback(()=>bridge.isShown(key),[bridge,key]);
     const published=React.useSyncExternalStore(subscribe,isShown,()=>false);
-    if(published){
-      return React.createElement('span',{className:'vie-published-marker',role:'status'},'图解已加入回答');
-    }
+    const rejected=vieRejectedPreviewDiagnostic(props,meta?.kind==='vie'&&meta.valid===true?null:meta);
+    if(rejected!==null)return React.createElement('div',{className:'vie-error',role:'alert'},[
+      React.createElement('strong',{key:'title'},'图解未提交'),
+      React.createElement('details',{key:'details'},[
+        React.createElement('summary',{key:'summary'},'查看错误原因'),
+        React.createElement('pre',{key:'errors'},rejected)
+      ])
+    ]);
+
     if(settled&&meta.valid===false){
       return React.createElement('div',{className:'vie-error',role:'alert'},[
         React.createElement('strong',{key:'title'},'界面校验未通过'),
@@ -11584,6 +13152,12 @@ function VIECommandView({node}){
           React.createElement('pre',{key:'errors'},(Array.isArray(meta.errors)?meta.errors.slice(0,8):[meta.error||'未提供诊断']).join('\n'))
         ])
       ]);
+    }
+    if(published&&settled&&meta.valid===true&&typeof meta.source==='string'&&meta.source.trim()){
+      return React.createElement('span',{className:'vie-published-marker',role:'status'},'图解已加入回答');
+    }
+    if(published&&props.phase!=='result'){
+      return React.createElement('span',{className:'vie-published-marker',role:'status'},'图解生成中');
     }
     const source=settled?(meta.source??''):(fastSource||preview);
     const caption=settled?meta?.caption:documentPreview.current.waitingQuestions?'':(decoder.completedObject()?.caption??'');
@@ -11606,10 +13180,7 @@ function VIECommandView({node}){
     const sessionId=props.sessionId;
     const keys=scenes.map(item=>bridge.sceneKey(sessionId,item.callId));
     const keysToken=keys.join('\u0001');
-    React.useEffect(()=>{
-      for(const key of keys)bridge.show(key);
-      return ()=>{for(const key of keys)bridge.hide(key);};
-    },[keysToken]);
+    React.useEffect(()=>bridge.acquire(keys),[bridge,keysToken]);
     if(scenes.length===0)return null;
     return React.createElement('section',{className:'vie-tail','data-vie-turn-tail':true},scenes.map(item=>
       React.createElement('div',{className:'vie-tail-item',key:item.callId},[
@@ -11620,8 +13191,10 @@ function VIECommandView({node}){
     ));
   }
   function VIEAnswerView(props){
-    const items=props.node?.data?.items??[],signature=items.map(x=>x.callId+':'+(x.latestCallId??'')).join('|');
-    React.useEffect(()=>{const keys=items.flatMap(x=>[bridge.sceneKey(props.sessionId,x.callId),...x.latestCallId?[bridge.sceneKey(props.sessionId,x.latestCallId)]:[]]);keys.forEach(k=>bridge.show(k));return ()=>keys.forEach(k=>bridge.hide(k));},[props.sessionId,signature]);
+    const items=props.node?.data?.items??[];
+    const keys=items.flatMap(x=>[bridge.sceneKey(props.sessionId,x.callId),...x.latestCallId?[bridge.sceneKey(props.sessionId,x.latestCallId)]:[]]);
+    const keysToken=JSON.stringify(keys);
+    React.useEffect(()=>bridge.acquire(keys),[bridge,keysToken]);
     return React.createElement('section',{className:'vie-answer','data-vie-answer':true},items.map(item=>React.createElement('div',{key:item.callId,'data-vie-answer-item':item.callId},[
       item.source?React.createElement(View,{key:'view',source:item.source,title:item.title,
         callId:bridge.sceneKey(props.sessionId,item.callId),inputActions:props.inputActions,pending:item.pending||item.interrupted,
@@ -11647,7 +13220,7 @@ function apply(ctx){
     let st=document.getElementById('vie-v0250-theme');
     if(!st){st=document.createElement('style');st.id='vie-v0250-theme';document.head.appendChild(st);}
     if(st.textContent!==VIE_CSS)st.textContent=VIE_CSS;
-    st.dataset.vieVersion='0.33.2';
+    st.dataset.vieVersion='0.35.0';
   }
   const ModeControl=createVIEModeView(require('react'),require('react-dom'));
   // Cordis requires the namespace as well as its command capability. Keeping

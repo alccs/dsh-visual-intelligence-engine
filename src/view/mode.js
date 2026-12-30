@@ -1,6 +1,6 @@
 /** Composer mode picker using the Harness model selector's sizing and theme tokens. */
 function createVIEModeView(React,ReactDOM){
-  const items=[{id:'auto',label:'自动'},{id:'on',label:'本聊天启用'},{id:'study',label:'学习模式'},{id:'off',label:'关闭'}];
+  const items=[{id:'auto',label:'自动'},{id:'on',label:'标准模式'},{id:'study',label:'学习模式'},{id:'off',label:'关闭'}];
   return function VIEModeControl({useProjection,locked,flip}){
     const view=useProjection('dsh-vie:mode'),[busy,setBusy]=React.useState(false),[error,setError]=React.useState(''),[open,setOpen]=React.useState(false),[position,setPosition]=React.useState(null);
     const trigger=React.useRef(null),menu=React.useRef(null),alive=React.useRef(true),id=React.useId(),disabled=!!locked||busy||!!view?.pending;
@@ -30,6 +30,9 @@ function createVIEModeView(React,ReactDOM){
       if(next>=0){event.preventDefault();buttons[next].focus({preventScroll:true});}
     }
     if(!view)return null;
+    // Historical projections may still carry the retired success toast.
+    // Keep all preparing/drawing/errors and the actual runtime ready protocol.
+    const status=typeof view.status==='string'&&view.status.trim()==='主图已就绪'?'':view.status;
     const popup=open?React.createElement('div',{id,ref:menu,className:'vie-mode-menu',role:'menu','aria-label':'本聊天可视化模式',onKeyDown:keys,style:position?{position:'fixed',...position}:undefined},items.map(item=>React.createElement('button',{key:item.id,type:'button',role:'menuitemradio','aria-checked':view.mode===item.id,tabIndex:-1,onClick:()=>choose(item.id)},[
       React.createElement('span',{key:'label'},item.label),React.createElement('span',{key:'check','aria-hidden':true},view.mode===item.id?'✓':'')
     ]))):null;
@@ -38,7 +41,7 @@ function createVIEModeView(React,ReactDOM){
         React.createElement('span',{key:'label',className:'vie-mode-label'},'VIE · '+(items.find(x=>x.id===view.mode)?.label??'自动')),
         React.createElement('svg',{key:'chevron',className:'vie-mode-chevron',width:16,height:16,viewBox:'0 0 16 16','aria-hidden':true},React.createElement('path',{d:'m4 6 4 4 4-4',fill:'none',stroke:'currentColor',strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round'}))
       ]),popup&&(ReactDOM?.createPortal?ReactDOM.createPortal(popup,trigger.current.ownerDocument.body):popup),
-      (error||view.status)&&React.createElement('span',{key:'error',role:'status'},error||view.status)
+      (error||status)&&React.createElement('span',{key:'error',role:'status'},error||status)
     ]);
   };
 }

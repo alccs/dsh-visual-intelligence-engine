@@ -1,10 +1,10 @@
-# VIE 0.33.2 · 主图与正文分工
+# VIE 0.35.0 · 主图与正文分工
 
-VIE面向任意主题：数据图优先graphic/chart，流程优先原生Flow。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。独立章节按图→Harness正文→下一图编排，每图聚焦一个概念；并列用于真实比较或共享交互。完整解释、公式和表格由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。出题使用learning.questions，correct必填且从0开始，作答前不泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。
+VIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。
 
 ## 默认做法
 
-直接调用vie_explain，不必先加载技能、读取源码、写脚本或截图验收。优先chart/visual等紧凑组件，复杂图用自由figure。vie_auto仅在现有实验恰好适合时使用。先一个可用主图，需要时再补辅助图；正常讲解篇幅由用户问题决定。
+需要图时才直接调用vie_explain；短事实、原生Markdown表格、代码块、TeX公式可以不出图。不必先加载技能、读取源码、写脚本或截图验收。优先chart/visual等紧凑组件，复杂图用自由figure。vie_auto仅在现有实验恰好适合时使用。单一原理不凑图。多个概念不自动选 article；正文、单图或共享状态的局部实验由内容决定。篇幅由问题决定。
 
 首选原生document对象，避免把整份JSON再转义成spec字符串：
 
@@ -12,15 +12,11 @@ VIE面向任意主题：数据图优先graphic/chart，流程优先原生Flow。
 {"document":{"title":"改变斜率","blocks":[{"type":"chart","title":"y=kx","x":{"min":0,"max":4,"label":"x"},"y":{"min":0,"max":12,"label":"y"},"series":[{"label":"y=kx","expr":"k*x"}],"controls":[{"key":"k","label":"斜率k","min":1,"max":3,"value":2,"step":0.1}]}]}}
 ```
 
-每个块使用type字段：chart、visual、figure、可选experiment。text保留用于历史兼容与必要短标注，长文请写在Harness正文。旧spec JSON字符串仍可用。默认flow按各次调用位置显示，独立于工具过程折叠；显式start将本轮各图统一前置，tail/process保留原用途。
+每个块使用type字段：chart、visual、figure、可选experiment。使用document.layout:"article"时，文本块{type:"text",body:"…"}承载相邻图的解释。按第一图、第一段、第二图、第二段编排，最终普通回复不再重复全篇。非article仍用Harness正文承载主解释。旧spec JSON字符串仍可用。默认flow按各次调用位置显示，独立于工具过程折叠；显式start将本轮各图统一前置，tail/process保留原用途。
 
 ## 分段图文讲解
 
-不要把不同章节的图都放进一次document。通常只需一个主图；若用户需要图文图文，使用以下顺序：
-
-1. vie_explain只提交第一段对应的一张聚焦图，不要求more:true。
-2. 在正常assistant正文中解释第一张图，随后调用vie_explain提交下一张图。
-3. 每张图后都用Harness正文解释；讲清问题后正常结束，不凑满调用次数。通常2–3张足够；真正需要同时比较或共享参数的图可以并列。
+不同关系用原生正文串联。明确要求连续图文专题或局部实验需要共享状态时才选 article；一个关系一图足够即结束。并列仅用于真实对比或同源交互。
 
 单个figure也不要制作多章节拼贴：“连接结构、驱动原理、传输时序”应分别出图并在中间解释，不要缩进同一SVG的①②③小面板。此规则按讲解概念划分，适用于任意主题。more仅保留为旧版兼容提示，省略或false不会提前禁用补图和修图。
 
@@ -28,7 +24,7 @@ VIE面向任意主题：数据图优先graphic/chart，流程优先原生Flow。
 
 ## 通用组件
 
-chart包含title、x/y:{min,max,label}、series:[{label,expr或points:[[x,y],...],tone?}]，可选controls、regions、note。controls最多4个，每个含key/label/min/max/value/可选step；series最多6条，每条最多256点；regions最多8个{label,points,tone?}。expr允许安全数学运算与sin/cos/sqrt/exp/log/min/max/clamp/if等函数，不执行任意JS。tone可用primary/secondary/accent/muted/warning。
+chart包含title、x/y:{min,max,label}（x可加scale:"log"，min/max、坐标均为真实正数，表达式x是真实量而非指数；y仍线性）、series:[{label,expr或points:[[x,y],...],tone?}]，可选controls、regions、note。controls最多4个，每个含key/label/min/max/value/可选step；series最多6条，每条最多256点；regions最多8个{label,points,tone?}。expr允许安全数学运算与sin/cos/sqrt/exp/log/sigmoid/tanh/min/max/clamp/if等函数，不执行任意JS。tone可用primary/secondary/accent/muted/warning。
 
 visual:{kind,spec}。kind为Flow、RelationGraph、Timeline、Diagram、Animation。Flow/RelationGraph用nodes:[{id,label,detail?}]、edges:[{from,to,label?}]，Timeline用items:[{id,at,label,detail?}]。由引擎处理布局。
 
@@ -156,3 +152,20 @@ html 提供 `<div id="scene"></div>`。s 的 box 使用 size:[w,h,d]；sphere �
 ## A 式共享控件
 
 按钮、滑块、数字框、开关与页签沿用默认中性样式，图形内容仍自由配色和布局。参数优先document.controls，操作优先VIE.ui.toolbar。工具栏item.variant及set(id,{variant})接受primary、secondary、ghost，缺省secondary；不要为普通讲解重写一套控件CSS。
+
+## Live text and progressive article ordering
+
+Choose visuals only for meaningful relationships, data, structures or processes. A direct factual answer may stay pure prose, one useful figure is sufficient; do not add filler graphics. Article text supports paragraphs, **bold**, inline code and simple lists, not HTML or complex TeX. Keep detailed mathematical derivations in native prose. For an interactive article, emit `layout`, `title`, `controls` and `derive` BEFORE `blocks`. The initial chart/prose becomes usable while later blocks are generated.
+Use one shared duty input and derive the average voltage exactly once; do not repeat slider state or hard-code a changing readout in the paragraph.
+Example prose: `At {{/shared/duty|integer}}% duty, the average is {{/derived/average|fixed:2}} V.`
+A later chart can bind that same derived average. Use bounded numeric placeholders only; never execute template scripts or pretend they are arbitrary JavaScript.
+
+## 按需选择表达、局部图组与数字填写
+
+“有必要才画图”“不要为了画图而画图”是按需约束。术语、单位、简短结论直接回答；代码用原生代码块、精确数值用Markdown表格、推导用原生TeX。不用图填充版面。静态关系优先原生chart/visual/graphic；参数确实影响内容才加入控件与简明同源读数。
+
+一张图能说明一个知识点，就用一张。多张互补子图共同说明同一关系、共享状态或真实对照时，可用 article 局部group：{type:"group",layout:"grid"|"stack",title?,blocks:[2-4 visual blocks]}。子图为figure/chart/graphic/experiment/visual，不含文字、学习题或嵌套组；随后一个text段解读共同关系。grid窄屏折为纵排；每张子图计视觉预算。不同知识点保持图文顺序，不堆图。
+
+chart.series可设mark:"line"|"step"|"stem"|"scatter"（默认line）。后三类需离散points而非expr；step的x不递减；stem baseline默认0且在y轴范围内，单点stem/scatter有效。离散频谱用stem、离散采样用scatter、阶梯信号用step、连续关系用line，不虚构中间点。
+
+独立数值填写用learning.numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}；1–6个字段，答案为有限数字，非负绝对误差tolerance默认0。不与quiz/questions/stages或mode:"assessment"混用，提交前不显示答案。无须为每个问题追加练习。

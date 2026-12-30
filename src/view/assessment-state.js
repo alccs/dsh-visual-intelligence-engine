@@ -71,6 +71,18 @@ function createAssessmentRepository(storage) {
       notify();
       return saved ? true : 'memory';
     },
+    // Explicit user-initiated deletion of one structured assessment key only.
+    // If a persistent record cannot be removed, leave the visible record intact.
+    clear(key) {
+      const storageKey = prefix + key;
+      if (storage) {
+        try { storage.removeItem(storageKey); }
+        catch { return false; }
+      }
+      cache.set(storageKey, { raw: storage ? null : undefined, record: EMPTY_ASSESSMENT_RECORD });
+      notify();
+      return storage ? true : 'memory';
+    },
     onStorage(event) {
       if (event.storageArea !== storage) return;
       if (event.key === null) cache.clear();

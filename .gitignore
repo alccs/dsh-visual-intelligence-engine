@@ -47,6 +47,18 @@ tests/*
 !tests/parameter-layout.test.mjs
 !tests/mobile.test.mjs
 !tests/assessment.test.mjs
+!tests/science-map.test.mjs
+!tests/native-article-markdown.test.mjs
+!tests/final-text-recovery.test.mjs
+!tests/lesson-start.test.mjs
+!tests/assembled-article-contract.test.mjs
+!tests/canvas-authoring-contract.test.mjs
+!tests/text-math-slots.test.mjs
+!tests/inline-tex.test.mjs
+!tests/study-exit-check.test.mjs
+!tests/release-gate-contract.test.mjs
+!tests/pedagogy-guide.test.mjs
+!tests/function-release-intent.test.mjs
 
 # Reviewed docs and examples; generated diagnostics are local.
 docs/*

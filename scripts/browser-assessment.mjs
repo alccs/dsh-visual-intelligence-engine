@@ -106,6 +106,32 @@ try {
   pass('a changed answer key starts a fresh draft', read(standalone, 'card.textContent.includes("已答 0 / 6")'));
   click('查看历史答卷');
   pass('an earlier result can still be reviewed against its original key', read(standalone, 'card.textContent.includes("历史答卷") && card.textContent.includes("50%")'));
+  const single = structuredClone(renamed);
+  single.blocks[0].title = '课后小练习';
+  single.blocks[0].questions = [single.blocks[0].questions[0]];
+  browser.ev('VIEDemo.setSource(VIE.documentSceneSource(' + JSON.stringify(single) + '),"single-assessment"); true');
+  browser.run('wait', standalone + ' input');
+  pass('single question requires a selection and has no confirmation navigation', read(standalone,
+    '[...card.querySelectorAll("button")].find(b => b.textContent === "提交答案").disabled && !card.textContent.includes("查看答题情况") && !card.textContent.includes("正确答案")'));
+  select(standalone, 1);
+  select(standalone, 4);
+  pass('single answer may be changed and explanation stays out of DOM until submit', read(standalone,
+    'card.querySelectorAll("input")[4].checked && !card.textContent.includes("两边同时减 4") && !card.querySelector("[data-vie-assessment-result]")'));
+  click('提交答案');
+  pass('one click grades the unknown choice and automatically opens its explanation', read(standalone,
+    'card.querySelector("[data-vie-assessment-result]") && card.querySelector(".vie-assessment-review details").open && card.textContent.includes("两边同时减 4") && [...card.querySelectorAll(".vie-assessment-metrics dd")].map(n => n.textContent).join(",") === "0,0,1"'));
+  click('再做一遍');
+  pass('retake hides previous answer and disables an incomplete submission', read(standalone,
+    '!card.textContent.includes("两边同时减 4") && [...card.querySelectorAll("button")].find(b => b.textContent === "提交答案").disabled'));
+  select(standalone, 0);
+  click('提交答案');
+  pass('single question retry receives the correct score with no second confirmation', read(standalone,
+    'card.textContent.includes("100%") && card.querySelector(".vie-assessment-review details").open && !card.textContent.includes("交卷并批改")'));
+  browser.ev('VIEDemo.remount(); true');
+  browser.run('wait', standalone + ' [data-vie-assessment-result]');
+  pass('single submitted result stays visible after remount', read(standalone,
+    'card.textContent.includes("100%") && card.querySelector(".vie-assessment-review details").open'));
+  
   browser.ev('VIEDemo.select("mobile-gallery"); VIEDemo.galleryUpdate({visualId:"assessment-gallery",anchorCallId:"assessment-1",title:"测验",source:VIE.documentSceneSource(' + JSON.stringify(renamed) + ')}); true');
   browser.run('select', '[aria-label="选择 VIE 图解"]', 'assessment-gallery');
   browser.run('wait', standalone + ' [data-vie-assessment-result]');
@@ -113,6 +139,24 @@ try {
   browser.ev('VIEDemo.gallerySession("other-session"); true');
   browser.run('wait', standalone + ' input');
   pass('a different session has a fresh answer sheet', read(standalone, 'card.textContent.includes("已答 0 / 6")'));
+  select(standalone, 1);
+  browser.run('click', standalone + ' > details > summary');
+  browser.frames();
+  click('清除本题组记录');
+  click('取消');
+  pass('cancelling record deletion preserves the selected option', read(standalone, 'card.querySelectorAll("input")[1].checked'));
+  click('清除本题组记录');
+  click('确认清除');
+  pass('confirmed deletion clears the local draft of only this card', read(standalone,
+    'card.textContent.includes("已答 0 / 6") && !card.querySelector("input:checked")'));
+  browser.ev('VIEDemo.remount(); true');
+  browser.run('wait', standalone + ' input');
+  pass('deleted local record does not reappear after remount', read(standalone, '!card.querySelector("input:checked") && card.textContent.includes("已答 0 / 6")'));
+  browser.ev('VIEDemo.gallerySession("offline-demo"); true');
+  browser.run('wait', standalone + ' [data-vie-assessment-result]');
+  pass('record deletion leaves the other session submitted sheet intact', read(standalone, 'card.textContent.includes("50%")'));
+  browser.ev('VIEDemo.gallerySession("other-session"); true');
+  browser.run('wait', standalone + ' input');
   for (const width of [390, 320]) {
     browser.run('set', 'viewport', String(width), '900');
     browser.frames();

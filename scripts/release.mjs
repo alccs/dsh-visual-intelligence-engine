@@ -8,19 +8,20 @@ import {verificationHash} from './verification-hash.mjs';
 import {VERSION} from './version-info.mjs';
 import {distributionFiles} from './public-distribution.mjs';
 import {archiveRelease} from './archive-release.mjs';
+import {verifiedInstaller} from './verified-installer.mjs';
 const root=path.resolve(import.meta.dirname,'..'),dist=path.join(root,'dist');
 fs.mkdirSync(dist,{recursive:true});fs.mkdirSync(path.join(root,'docs/validation'),{recursive:true});
 const sha=buffer=>crypto.createHash('sha256').update(buffer).digest('hex');
 function run(args){const r=spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',timeout:60000});if(r.status!==0)throw Error(r.stderr||r.stdout||String(r.error));return r.stdout;}
-let verified=false;
-if(process.argv.includes('--reuse-verification'))try{const gate=JSON.parse(fs.readFileSync(path.join(root,'docs/validation/release-gate.json'),'utf8'));verified=gate.passed&&gate.verificationHash===verificationHash(root);}catch{}
-if(!verified){const verify=fs.existsSync(path.join(root,'tests/host-source/PROVENANCE.md'))?'scripts/verify.mjs':'scripts/verify-public.mjs';const check=spawnSync(process.execPath,[verify],{cwd:root,stdio:'inherit',timeout:1200000,windowsHide:true});if(check.status!==0)throw Error('Required release verification failed');}
-else console.log('Reusing matching source/build/browser verification hash');
-const npmCLI=[process.env.VIE_NPM_CLI,path.join(path.dirname(process.execPath),'node_modules/npm/bin/npm-cli.js'),process.env.npm_execpath].find(x=>x&&fs.existsSync(x));
-if(!npmCLI)throw Error('Set VIE_NPM_CLI to the installed npm-cli.js path.');
-const packed=JSON.parse(run([npmCLI,'pack','./package','--pack-destination','dist','--json']))[0];
-const tarball=packed.filename;
-fs.writeFileSync(path.join(root,'docs/validation/package.json'),JSON.stringify({name:packed.name,version:packed.version,size:packed.size,unpackedSize:packed.unpackedSize,sha256:sha(fs.readFileSync(path.join(dist,tarball))),files:packed.files.map(x=>x.path)},null,2));
+// The full gate packs ONCE and actually installs that archive. Never silently repack.
+if(!process.argv.includes('--reuse-verification')){
+ if(!fs.existsSync(path.join(root,'tests/host-source/PROVENANCE.md')))throw Error('Full release needs the reviewed local host fixtures. Public source can be built with npm ci / npm run verify / npm pack ./package locally.');
+ const check=spawnSync(process.execPath,['scripts/verify.mjs'],{cwd:root,stdio:'inherit',timeout:1200000,windowsHide:true});
+ if(check.status!==0)throw Error('Required release verification failed');
+}
+const gate=JSON.parse(fs.readFileSync(path.join(root,'docs/validation/release-gate.json'),'utf8'));
+const {tarball,sha256,bytes}=verifiedInstaller(root,gate,verificationHash(root),VERSION);
+fs.writeFileSync(path.join(root,'docs/validation/package.json'),JSON.stringify({version:VERSION,size:bytes.length,sha256,verificationHash:gate.verificationHash},null,2));
 
 // ZIP format: raw DEFLATE, UTF-8 names, standard local/central records, no Zip64 required.
 const crcTable=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
@@ -39,6 +40,7 @@ const entries=files.map(name=>{let data=fs.readFileSync(path.join(root,name));if
 for(const entry of entries){if(/\.(?:png|tgz|wasm)$/.test(entry.name))continue;const text=entry.data.toString('utf8');if(/(?:C:[/\\]Users[/\\]|session-[a-f0-9]{8}-|(?:sk-|ghp_|github_pat_)[A-Za-z0-9_]{20,})/i.test(text))throw Error('Distribution audit failed: '+entry.name);}
 const zipName='VIE-'+VERSION+'-source.zip';fs.writeFileSync(path.join(dist,zipName),makeZip(entries));
 const deliverables=[tarball,zipName,'VIE-Interactive-'+VERSION+'.html'];
+verifiedInstaller(root,gate,verificationHash(root),VERSION);
 fs.writeFileSync(path.join(dist,'SHA256SUMS.txt'),deliverables.map(name=>sha(fs.readFileSync(path.join(dist,name)))+'  '+name).join('\n')+'\n');
 console.log('Release artifacts: '+deliverables.join(', '));
 if(process.argv.includes('--archive'))console.log(JSON.stringify(archiveRelease(root),null,2));

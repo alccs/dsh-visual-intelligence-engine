@@ -23,7 +23,7 @@ function createAssessmentView(React, repository) {
       h('div', { key, 'data-vie-outcome': key }, h('dt', null, label), h('dd', null, grade[key])));
     const rows = grade.results.map(({ question, answer, outcome, index }) =>
       h('li', { key: index },
-        h('details', null,
+        h('details', sheet.questions.length === 1 ? { open: true } : null,
           h('summary', null, h('span', null, '第 ' + (index + 1) + ' 题'), h('strong', null, outcomes[outcome])),
           h('p', null, question.question),
           h('p', null, '你的答案 ' + choice(answer) + '. ' + question.options[answer].label),
@@ -51,6 +51,8 @@ function createAssessmentView(React, repository) {
     const [confirming, setConfirming] = React.useState(false);
     const [history, setHistory] = React.useState(false);
     const [memoryOnly, setMemoryOnly] = React.useState(false);
+    const [clearing, setClearing] = React.useState(false);
+    const [clearStatus, setClearStatus] = React.useState('');
     const heading = React.useRef(null);
     const card = React.useRef(null);
     const moveFocus = React.useRef(false);
@@ -85,7 +87,10 @@ function createAssessmentView(React, repository) {
 
     function update(change) {
       const status = repository.update(key, change);
-      if (status) setMemoryOnly(status === 'memory');
+      if (status) {
+        setMemoryOnly(status === 'memory');
+        setClearStatus('');
+      }
     }
     function edit(change) {
       update(current => {
@@ -110,6 +115,18 @@ function createAssessmentView(React, repository) {
     function restart() {
       moveFocus.current = true;
       update(current => ({ ...current, draft: newAssessmentDraft(config.questions, version) }));
+    }
+    function clearLocalRecord() {
+      const status = repository.clear(key);
+      setClearing(false);
+      if (!status) {
+        setClearStatus('无法清除本地记录，请稍后重试。');
+        return;
+      }
+      setConfirming(false);
+      setHistory(false);
+      setMemoryOnly(false);
+      setClearStatus('本题组的本地草稿与答卷记录已清除。');
     }
     function showHistory(open) {
       moveFocus.current = true;
@@ -150,14 +167,27 @@ function createAssessmentView(React, repository) {
             }) }),
             h('span', null, choice(optionIndex) + '. ' + option.label)))),
         h('div', { className: 'vie-assessment-actions' },
-          button('上一题', () => go(index - 1), { disabled: index === 0 }),
-          index + 1 < answers.length ? button('下一题', () => go(index + 1), { primary: true })
-            : button('查看答题情况', () => confirm(true), { primary: true })));
+          answers.length === 1
+            ? button('提交答案', submit, { primary: true, disabled: answered !== 1 })
+            : button('上一题', () => go(index - 1), { disabled: index === 0 }),
+          answers.length === 1 ? null
+            : index + 1 < answers.length ? button('下一题', () => go(index + 1), { primary: true })
+              : button('查看答题情况', () => confirm(true), { primary: true })));
     }
     return h('section', { ref: card, className: 'vie-assessment', 'data-vie-assessment': true },
       body,
       !history && !confirming && past.length && config.answers === undefined
         ? button('查看历史答卷', () => showHistory(true)) : null,
+      config.answers === undefined && (record.draft || record.attempts.length > 0) && !confirming
+        ? h('details', null, h('summary', null, '管理本地答题记录'),
+          clearing ? h(React.Fragment, null,
+            h('p', null, '将清除本题组的本地草稿和答卷，无法撤销；不会删除聊天内容或其他练习。'),
+            h('div', { className: 'vie-assessment-actions' },
+              button('取消', () => setClearing(false)),
+              button('确认清除', clearLocalRecord)))
+          : button('清除本题组记录', () => { setClearStatus(''); setClearing(true); }))
+        : null,
+      clearStatus ? h('p', { role: 'status' }, clearStatus) : null,
       memoryOnly ? h('p', { role: 'status' }, '浏览器无法保存，本次答卷保留在当前页面。') : null);
   };
 }

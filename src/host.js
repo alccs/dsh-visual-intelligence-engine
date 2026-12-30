@@ -3,11 +3,13 @@ import { defineTool } from '@deepseek-ai/dsh-tools';
 import { Script as VIEJavaScriptParser } from 'node:vm';
 const VIE_SKILL_CONTENT=/* @asset assets/visual-lab-skill.md */ "";
 const VIE_COMPONENT_REFERENCE=/* @asset assets/components-reference.md */ "";
+/* @include shared/host-prose-policy.js */
 /* @include shared/catalog.js */
 /* @include shared/identity.js */
 /* @include shared/build-info.js */
 /* @include shared/diagnostics.js */
 /* @include shared/experiments.js */
+/* @include shared/science-map.js */
 /* @include shared/chart.js */
 /* @include shared/chart-sampling.js */
 /* @include shared/graphics.js */
@@ -22,6 +24,7 @@ const VIE_COMPONENT_REFERENCE=/* @asset assets/components-reference.md */ "";
 /* @include mode.js */
 /* @include document-tool.js */
 /* @include mobile/native.js */
+/* @include shared/science-map-render.js */
 /* @include mobile/preview.js */
 /** A valid protocol and a useful teaching visual are separate claims. */
 function defineVisualTool(definition){
@@ -219,13 +222,14 @@ export function apply(ctx,{mobileImagePreviews=true,...options}={}){
     execute:async(...args)=>{
       const started=Date.now(),result=await implementation.execute(...args);
       if(result.meta?.valid&&result.meta.source){
-        result.meta={...result.meta,source:flowPresentationSource(result.meta.source,activeMode.get(args[1]?.agent))};
+        result.meta={...result.meta,source:flowPresentationSource(result.meta.source,workflow?.state(args[1]?.agent)?.effectiveMode??activeMode.get(args[1]?.agent))};
         if(mobileImagePreviews&&bridgeActive){
           await attachVIEImagePreview(result.meta);
           result.meta.hostMs=Math.max(0,Date.now()-started);
         }
       }
       feedback.expect(args[1],result);
+      if(result.meta?.valid&&(workflow?.researchConclude(args[1])||workflow?.studyExitConclude({agent:args[1]?.agent,name:implementation.name,arguments:args[0]},result.meta)))args[1]?.concludeTurn?.();
       return result;
     }
   });
@@ -235,16 +239,26 @@ export function apply(ctx,{mobileImagePreviews=true,...options}={}){
   }));
   register(createQuickImplementation());register(createVIEImplementation());
   register(createComposeImplementation());register(createStoryImplementation());register(createAutoImplementation());
-  const finish=mode=>{
+  const finish=async mode=>{
+  // 0.4 captures provider-owned tool declarations before assembly; older runtimes have no ToolStep.
+  let stepSDK;
+  if(typeof ctx.tools?.setHosts==='function'&&typeof ctx.tools?.getRegistration==='function'){
+    try{stepSDK=await import('@deepseek-ai/dsh-tools/pipeline');}
+    catch(error){
+      if(!['ERR_MODULE_NOT_FOUND','ERR_PACKAGE_PATH_NOT_EXPORTED'].includes(error?.code)||!String(error.message).includes('dsh-tools'))throw error;
+      ctx.logger?.warn?.('VIE: optional per-step declaration API unavailable; the execution gate remains active.');
+    }
+  }
   activeMode=mode;
   installVIEDshGo(ctx,mode,active=>{bridgeActive=active;});
   ctx.inject?.(['systemPrompt'],services=>{
-    const installed=installVisualWorkflow(services,workflowOptions,mode,feedback);
+    // Preserve the difference between an explicit operator cap and the default.
+    const installed=installVisualWorkflow(services,options,mode,feedback,stepSDK?.ToolStep);
     workflow=installed;
     services.effect?.(()=>()=>{if(workflow===installed)workflow=undefined;});
   });
   ctx.inject?.(['skills'],services=>{
-    services.skills.register({name:'dsh-vie',description:'Optional detailed reference for VIE visual explanations. Direct vie_explain/vie_auto calls need no preliminary skill load. Any subject; templates optional.',source:'bundled',content:VIE_SKILL_CONTENT+'\n\n'+VIE_COMPONENT_REFERENCE});
+    services.skills.register({name:'dsh-vie',description:'Advanced optional authoring reference. Direct vie_explain/vie_auto calls require no skill load; load this only when explicitly requested. Any subject.',source:'bundled',content:VIE_SKILL_CONTENT+'\n\n'+VIE_COMPONENT_REFERENCE});
   });
   };
   if(typeof ctx.on==='function')return installVIESessionMode(ctx,workflowOptions.visualMode,feedback).then(finish);
@@ -255,8 +269,8 @@ export function apply(ctx,{mobileImagePreviews=true,...options}={}){
 export function createExplainImplementation(learningFor){
   return defineVisualTool({
     name:'vie_explain',
-    description:VIE_VISUAL_POLICY+' Native document {title,controls?,derive?,layout?:stack|grid,blocks:[...]}. Blocks: learning {title,questions?:[{title?,question,options:[{label,feedback?}],correct,explanation?}],baseHtml?:shared static SVG,stages?:[{label,html? OR patches?:[{target:id,attrs?,text?,visible?}],title?,caption?,values?}],readouts?:[{id,label,unit?}],quiz?:{question,options:[{label,feedback?}],correct}} for any topic, no JS needed; questions (1–32) or stages or quiz required; questions use a single scored step-by-step card, correct is a required zero-based option index.'+VIE_ASSESSMENT_HELP+' graphic {kind:bars|donut|vectors,title,items:[{label,value}] OR vectors [{label,x,y}],unit?}; chart {title,x:{min,max,label?},y:{min,max,label?},series:[{label,expr OR points:[[x,y],...],keyPoints?:[x],breaks?:[x]}],controls?,bindings?,regions?:[{label,points}],note?}; visual {kind:Flow|RelationGraph|Timeline|Diagram|Animation,spec}; figure {title,html,css?,js?,state?,height?,bindings?} for SVG/Canvas/WebGL. Flow spec {title,presentation?:overview|guided,nodes:[{id,label,detail?}],edges:[{from,to,label?}]}. Self loops express feedback cycles; use node.detail for descriptions. caption belongs at tool level (document.caption accepted as alias). Controls [{key,label,min,max,value,step?,kind?:slider|number|select|toggle,options?:[{label,value}]}]; numeric toggle 0/1. derive:{s:"A*sin(w*t)"}; unique keys. Chart/figure bindings map local keys to control/derive keys; Diagram coordinates use {$bind:"/derived/s",scale?,offset?}. Figures have no network imports. SDK: const g=VIE.svg({root:"#plot",width:520,height:280}); g.arrow({from:[60,160],to:[280,80],label:"F"}); g.rect({at:[40,60],width:80,height:40}); g.circle({at:[220,80],radius:20}); g.label({at:[100,30],text:"label"}); handles.set(next). group({translate:[x,y],rotate:degrees}) groups shapes. g.connect(a,b,{fromAnchor:"right",toAnchor:"left"}) follows handles; g.anchor(handle,"center") returns pixel coordinates. x/y,cx/cy/r and CSS colors accepted; strokeWidth is thickness, rect width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data and marker labels consistently. VIE.canvas({root,draw:({ctx,width,height,state})=>{...}}), VIE.animate({root,duration:4000,stateKey:"motion",render:({progress})=>{...}}) handle resizing, controls and recovery. VIE.ui.toolbar({root,items:[{id,label,onClick}]}) and VIE.ui.readouts({root,items:[{id,label,value:s=>s.x,unit?}]}) supply shared UI. Parameters use document.controls and bindings. 3D: const s=VIE.scene3d({root:"#plot",height:300}); s.box({at:[0,0,0],size:[1,1,1]}); sphere/cylinder/torus/helix/mesh/line/group are available, rotations in radians. Three.js, camera/light/orbit/zoom are offline; no npm/CDN/project setup. Custom async Canvas/WebGL may call VIE.contentReady(canvas) after drawing; empty frames stay waiting. Figure height 80..1000, below160 auto-fits; complete HTML previews inertly, final code activates once. Repair with visualId/baseRevision/changes. Max12 blocks/4 figures, figure60KB. Advanced reference optional: dsh-vie skill. Scientific accuracy requires checking data and calculations.',
-    parameters:{document:{type:'object',description:'Preferred native object. Only graphics and necessary short labels; full explanation belongs in Harness prose.',additionalProperties:false,properties:DOCUMENT_PROPERTIES},spec:{type:'string',description:'Legacy JSON string alternative to document; avoid double escaping.'},visualId:{type:'string',description:'Returned baseline ID for changes.'},baseRevision:{type:'integer',description:'Exact baseline revision for changes.'},changes:{type:'array',description:'Atomic repairs: [{index,block}] or native data [{index,updates:[{path:"/spec/nodes/0/label",value:...}]}]. Paths are relative to the target block (e.g. /questions/0/question), not to the document; replace existing fields only; free JS uses block.',items:{type:'object',additionalProperties:false,properties:{index:{type:'integer',required:true},block:{type:'json'},updates:{type:'array',items:{type:'json'}}}}},...PRESENTATION_PARAMETERS},
+    description:VIE_VISUAL_POLICY+' Native document {title,controls?,derive?,layout?:stack|grid|article,blocks:[...]}; derive has at most 8 keys. Chart accepts 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs; group same-style scatter points or use a bounded linked figure when needed. For article, follow each visual (or local group) with one or more text blocks {type:"text",title?,body} including after the last visual. No final prose repetition. Safe article prose: headings, emphasis, lists, simple TeX/tables; no HTML, links or fenced code. Live {{/shared/duty|integer}}%, {{/derived/average|fixed:2}} V. Article group {type:"group",layout:"grid"|"stack",title?,blocks:[2–4 related visuals]} counts each child. No nested group/learning/text. One graphic per distinct relation; no need to design later views before delivering the first. Blocks: learning {title,questions?:[{title?,question,options:[{label,feedback?}],correct,explanation?}],baseHtml?:shared static SVG,stages?:[{label,html? OR patches?:[{target:id,attrs?,text?,visible?}],title?,caption?,values?}],readouts?:[{id,label,unit?}],quiz?:{question,options:[{label,feedback?}],correct}} for any topic, no JS needed; questions (1–32), stages, quiz or numeric required. Independent numeric exercise {type:"learning",title?,numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}}: 1–6 finite numeric fields, absolute tolerance default 0; no quiz/questions/stages/mode:"assessment", only post-submit feedback. Questions use a single scored step-by-step card, correct is a required zero-based option index.'+VIE_ASSESSMENT_HELP+' graphic {kind:panel,title,controls,items:[{label,key,unit?,offset?,format?:hex:4|bin:8}],commit?:{label,by:selectKey,value:otherKey,initial?}} previews local values and applies only to the chosen target. Text accepts |hex:4 or |bin:8. graphic {kind:bars|donut|vectors,title,items:[{label,value}] OR vectors [{label,x,y}],unit?}; graphic {kind:comparison,title,unit,items:[{group,label,value,tone?}],note?} 2–12 nonnegative entries, shared axis; graphic {kind:status,title,items:[{label,status,tone?}],note?}; chart {title,x:{min,max,label?,scale?:linear|log},y:{min,max,label?},series:[{label,expr OR points:[[x,y],...],mark?:line|step|stem|scatter,baseline?:number,keyPoints?:[x],breaks?:[x],cursor?:boundKey (expr only, moving point at x=input)}],controls?,bindings?,regions?:[{label,points}],note?}; Log x uses positive raw coordinates in actual x units, not exponents. step/stem/scatter require points; step x ordered. Use stems for discrete spectra; either coordinate of stem/scatter can bind a local key. visual {kind:Flow|RelationGraph|Timeline|Diagram|Animation,spec}; scienceMap {type:"scienceMap",spec:{title,subtitle?,axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}},regions:[{id,name,fill:"#RRGGBB",polygon:[[x,y],...],phase? OR mix?:[leftName,rightName],label?:[x,y,text]}],lines?:[{name,points}],landmarks?:[[label,x,y,dx?,dy?]],boundaries?:[{name,x0,x1,y,note?}],presets?:[[label,x,y]],initial:[x,y],colors?,legend?,lookup?}}: known 2D coordinate regions/sections with a movable point. Linear mix only when explicitly justified by physical model and a unique horizontal section; unknown or boundary does not imply fractions. Label approximation/model limits and units. Arbitrary mechanism, 3D, animation or unsupplied polygon data still require figure/other appropriate visual. figure {title,html,css?,js?,state?,height?,bindings?} for SVG/Canvas/WebGL. Flow spec {title,presentation?:overview|guided,nodes:[{id,label,detail?}],edges:[{from,to,label?}]}. Label feedback cycles. Controls [{key,label,min,max,value,step?,kind?:slider|number|select|toggle,options?:[{label,value}]}]; numeric toggle 0/1. derive:{s:"A*sin(w*t)"}; unique keys. Chart-level bindings map local keys to bare shared/derived keys; series use expr and do not repeat bindings. Use ** (not ^) for powers; use atan2(y,x), not atan(y/x). PI or unbound pi is the mathematical constant; an explicitly bound lowercase pi stays a variable. Figure bindings use /shared/key or /derived/key; Diagram coordinates use {$bind:"/derived/s",scale?,offset?}. Figures have no network imports. VIE.svg({root:"#plot",width:520,height:280}) supplies arrow({from:[x,y],to:[x,y]}), circle({cx,cy,r}), label({at:[x,y],text}); VIE.canvas({root,height?,draw:({ctx,width,height,state})=>{...}}) redraws on changes; use VIE.onState for other dynamic figures. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. VIE.scene3d({root,height:300}) has offline Three.js, shape methods and orbit. VIE.animate({root,duration:4000,render:({progress})=>{...}}). Async canvas calls VIE.contentReady(canvas). No npm or network. Load the dsh-vie skill once only if explicitly requested. Figure height 80..1000. Max12 blocks/4 figures, figure60KB. Prefer compact native chart/graphic/Flow/Diagram with meaningful native controls when relevant. Use stable sigmoid(z) or tanh(z); check units, extrema, event boundaries and assumptions. Substitute worked values into the general formula; check magnitudes, signs and boundaries. If an event ends participation, stop the active trace or distinguish planned from observed; match captions and state the conditions.',
+    parameters:{document:{type:'object',description:'Preferred native object. Use visuals only when they contribute to understanding. Place independent visuals beside native prose. Reserve article for an explicit standalone article request or one point requiring simultaneous linked views. Do not repeat article prose in the final answer. Ordinary single visual/quiz uses native prose as needed.',additionalProperties:false,properties:DOCUMENT_PROPERTIES},spec:{type:'string',description:'Legacy JSON string alternative to document; avoid double escaping.'},visualId:{type:'string',description:'Returned baseline ID for changes.'},baseRevision:{type:'integer',description:'Exact baseline revision for changes.'},changes:{type:'array',description:'Atomic repairs: [{index,block}] or native data [{index,updates:[{path:"/spec/nodes/0/label",value:...}]}]. Paths are relative to the target block (e.g. /questions/0/question), not to the document; replace existing fields only; free JS uses block.',items:{type:'object',additionalProperties:false,properties:{index:{type:'integer',required:true},block:{type:'json'},updates:{type:'array',items:{type:'json'}}}}},...PRESENTATION_PARAMETERS},
     output:{schema:OUTPUT_SCHEMA,render:(_a,v)=>[{type:'text',text:v.note}],presentationMeta:(_a,v)=>v.meta},
     isConcurrencySafe:()=>true,
     execute:createDocumentExecutor(learningFor),

@@ -1,25 +1,17 @@
 {
   "name": "visual-interactive-engine-source",
   "private": true,
-  "version": "0.33.2",
+  "version": "0.35.0",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
     "demo": "node scripts/build.mjs && node scripts/export-demo.mjs",
-    "browser-test": "node scripts/browser-test.mjs",
-    "dsh-test": "node scripts/test-dsh.mjs",
-    "cli-test": "node scripts/test-cli.mjs",
-    "release": "node scripts/release.mjs --archive",
-    "transmission-test": "node scripts/browser-transmission.mjs",
-    "general-test": "node scripts/browser-general.mjs",
     "verify": "node scripts/verify-public.mjs",
-    "mode-test": "node scripts/test-mode-runtime.mjs",
     "version": "node scripts/version.mjs",
     "version:check": "node scripts/version.mjs --check",
-    "verify:public": "node scripts/verify-public.mjs",
-    "release:archive": "node scripts/archive-release.mjs",
-    "verify:full": "node scripts/verify.mjs"
+    "release": "node scripts/release.mjs --archive",
+    "release:archive": "node scripts/archive-release.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-wasm": "^2.6.2",

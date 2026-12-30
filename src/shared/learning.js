@@ -1,10 +1,43 @@
+function validateNumericExercise(input) {
+  const fail=msg=>{throw Error('VIE_LEARNING_INVALID: numeric.'+msg)};
+  const object=(v,keys,label)=>{if(!v||typeof v!=='object'||Array.isArray(v)||Object.getPrototypeOf(v)!==Object.prototype)fail(label+' must be an object');if(Object.keys(v).some(k=>!keys.includes(k)))fail(label+' has unknown fields')};
+  const str=(v,label,max,required=true)=>{if(typeof v!=='string'||v.length>max||(required&&!v.trim())||/[\x00-\x08\x0b\x0e-\x1f]/.test(v))fail(label+' must be bounded text');return v.trim()};
+  const number=(v,label,min)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||Math.abs(v)>1e15)fail(label+' must be finite and in range');return Object.is(v,-0)?0:v};
+  object(input,['question','fields','explanation'],'exercise');
+  if(!Array.isArray(input.fields)||!input.fields.length||input.fields.length>6)fail('fields must contain 1–6 entries');
+  const fields=input.fields.map((field,i)=>{
+    const key='fields['+i+']';
+    object(field,['label','answer','unit','tolerance'],key);
+    return {label:str(field.label,key+'.label',100),answer:number(field.answer,key+'.answer',-1e15),...(field.unit===undefined?{}:{unit:str(field.unit,key+'.unit',24,false)}),tolerance:field.tolerance===undefined?0:number(field.tolerance,key+'.tolerance',0)};
+  });
+  if(new Set(fields.map(f=>f.label)).size!==fields.length)fail('fields must have distinct labels');
+  return {question:str(input.question,'question',2000),fields,...(input.explanation===undefined?{}:{explanation:str(input.explanation,'explanation',2000,false)})}
+}
+function parseNumericAnswer(raw) {
+  if(typeof raw!=='string'||raw.length>80)return null;
+  const s=raw.normalize('NFKC').trim().replace(/[\u2212\ufe63]/g,'-');
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s))return null;
+  const value=Number(s);
+  if(!Number.isFinite(value)||Math.abs(value)>1e15||value===0&&/[1-9]/.test(s.split(/[eE]/)[0]))return null;
+  return Object.is(value,-0)?0:value;
+}
+function gradeNumericExercise(spec,raw) {
+  const values=Array.isArray(raw)&&raw.length===spec.fields.length?raw.map(parseNumericAnswer):[];
+  if(values.length!==spec.fields.length||values.some(v=>v===null))return null;
+  return spec.fields.map((field,i)=>{
+    const difference=Math.abs(values[i]-field.answer);
+    const epsilon=field.tolerance===0?0:Math.min(field.tolerance*1e-9,4*Number.EPSILON*Math.max(Math.abs(values[i]),Math.abs(field.answer),field.tolerance));
+    return {value:values[i],correct:difference<=field.tolerance+epsilon};
+  })
+}
+
 /** Topic-neutral learning data. Never execute authored JavaScript on the Host. */
 function validateLearningDefinition(input,withRoot=false){
  const fail=message=>{throw Error('VIE_LEARNING_INVALID: '+message);};
  const object=(v,path,keys)=>{if(!v||typeof v!=='object'||Array.isArray(v))fail(path+' must be an object');for(const k of Object.keys(v))if(!keys.includes(k))fail(path+'.'+k+' is unknown');};
  const text=(v,path,max=1000)=>{if(typeof v!=='string'||v.length>max)fail(path+' must be text (max '+max+')');return v;};
  const requiredText=(v,path,max=1000)=>{const s=text(v,path,max);if(!s.trim())fail(path+' must not be blank');return s;};
- object(input,'learning',['type','title','key','legend','note','stages','quiz','questions','baseHtml','baseMobileHtml','readouts',...(withRoot?['root']:[])]);
+ object(input,'learning',['type','title','key','legend','note','stages','quiz','questions','numeric','baseHtml','baseMobileHtml','readouts',...(withRoot?['root']:[])]);
  const out={title:requiredText(input.title??'交互演示','title',100),key:input.key??'learning'};
  if(typeof out.key!=='string'||!/^[a-zA-Z][\w-]{0,30}$/.test(out.key)||['__proto__','constructor','prototype'].includes(out.key))fail('key is invalid');
  for(const k of ['legend','note'])if(input[k]!==undefined)out[k]=text(input[k],k);
@@ -44,7 +77,11 @@ function validateLearningDefinition(input,withRoot=false){
   if(!Array.isArray(input.questions)||input.questions.length<1||input.questions.length>32)fail('questions needs 1–32 entries');
   out.questions=input.questions.map((q,i)=>{object(q,'questions['+i+']',['title','question','options','correct','explanation']);const {title,explanation,...quiz}=q;let clean;try{clean=validateLearningDefinition({quiz}).quiz;}catch(e){fail('questions['+i+']: '+e.message);}return {...clean,...(title!==undefined?{title:requiredText(title,'questions['+i+'].title',100)}:{}),...(explanation!==undefined?{explanation:text(explanation,'questions['+i+'].explanation',2000)}:{})};});
  }
- if(!out.stages.length&&!out.quiz&&!out.questions)fail('stages, quiz or questions is required');
+ if(input.numeric!==undefined){
+  if(input.quiz!==undefined||input.questions!==undefined||stages.length)fail('numeric cannot be mixed with quiz, questions or stages');
+  out.numeric=validateNumericExercise(input.numeric);
+ }
+ if(!out.stages.length&&!out.quiz&&!out.questions&&!out.numeric)fail('stages, quiz, questions or numeric is required');
  if(new TextEncoder().encode(JSON.stringify(out)).length>40000)fail('learning data exceeds 40KB');
  return out;
 }

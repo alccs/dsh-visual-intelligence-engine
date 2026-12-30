@@ -188,10 +188,11 @@ const LIMITS = Object.freeze({bytes: 262144, line: 65536, events: 300, nodes: 80
 /** Authoritative VIE v1 component-property contract. A property must have a
  * meaningful renderer/runtime consumer before it can be listed here. */
 const COMPONENT_CATALOG=Object.freeze({
+  ScienceMap:{props:['title','subtitle','axes','regions','lines','landmarks','boundaries','presets','initial','colors','lookup','legend'],description:'Bounded data-only two-coordinate region map with declared boundary/section/lookup semantics'},
   Chart:{props:['title','x','y','series','controls','inputs','regions','note'],description:'General formula/data chart with local controls and region fills; no generated code required'},
   Assessment:{props:['title','questions','answers'],description:'Deferred question set or scored answer sheet using validated question and answer data'},
   GenerativeFigure:{props:['title','html','css','js','height','state','bindings','preview'],description:'Topic-independent generated HTML/CSS/JS, isolated iframe; SVG/Canvas/WebGL and custom interaction, not bound to experiment templates'},
-  Column:{props:[],description:'Vertical layout'}, Row:{props:['role'],description:'Horizontal layout; role parameters groups compact controls below a graphic'},
+  Column:{props:['role'],description:'Vertical layout; role prose joins text fragments, visual-group frames a comparable grid'}, Row:{props:['role'],description:'Horizontal layout; role parameters groups compact controls below a graphic'},
   Split:{props:['ratio'],description:'Responsive text / visual split layout'},
   Card:{props:['title'],description:'Grouped content'}, Text:{props:['title','body'],description:'Explanatory text'},
   Metric:{props:['label','value','bind','unit','format'],description:'Numeric readout (number/integer/percent/signed)'},
@@ -218,8 +219,9 @@ const COMPONENT_DESCRIPTIONS=Object.freeze(Object.entries(COMPONENT_CATALOG)
   .map(([type,details])=>`${type} (${details.props.join(',')||'no props'}): ${details.description}`));
 const FORMATS=new Set(['number','integer','percent','signed']);
 /** Restricted live-text placeholders. No HTML and no eval. */
-function templatePaths(template){
-  if(typeof template!=='string'||template.length>1400)error('Invalid template text');
+const TEXT_LIMIT=1400, DOCUMENT_BODY_LIMIT=(LIMITS.nodes-1)*TEXT_LIMIT;
+function templatePaths(template,max=TEXT_LIMIT){
+  if(typeof template!=='string'||template.length>max)error('Invalid template text');
   const references=[];let count=0;
   const mask=template.replace(/\\\{\{[^{}]*\}\}/g,'\u0001');
   const pattern=/\{\{([^{}]*)\}\}/g;
@@ -228,11 +230,63 @@ function templatePaths(template){
     if(++count>12)error('Too many live text slots');
     const bits=match[1].split('|');const key=path(bits.shift());
     for(const filter of bits){
-      if(!/^(integer|fixed:[0-4]|signed:[0-4]|percent:[0-3]|unit:[A-Za-z%°μΩ\u4e00-\u9fff]{1,12})$/.test(filter))error('Invalid text filter: '+filter);
+      if(!/^(integer|fixed:[0-4]|signed:[0-4]|percent:[0-3]|(?:hex|bin)(?::(?:[1-9]|[12]\d|3[0-2]))?|unit:[A-Za-z%°μΩ\u4e00-\u9fff]{1,12})$/.test(filter))
+        error('Invalid text filter: '+(filter.length<=64?filter:filter.slice(0,64)+'… ('+filter.length+' UTF-16 units)'));
     }
     references.push(key);
   }
-  if(mask.replace(pattern,'').includes('{{')||mask.replace(pattern,'').includes('}}'))error('Unclosed text slot');
+  // Live slots were already parsed and validated, including any inside math.
+  // Do not treat the balanced closing braces of ordinary TeX (e.g. \frac{1}{\sqrt{2}}) as a slot.
+  // An unmatched opener, or a closing pair outside a closed, balanced math span, is still invalid.
+  const remainder=mask.replace(pattern,'\u0001');
+  if(remainder.includes('{{'))error('Unclosed text slot');
+  if(remainder.includes('}}')){
+    // Scan once; never retry a suffix search for each unmatched math opener.
+    let closing='',depth=0,underflow=false,pair=false;
+    const finish=()=>{
+      if(pair&&(depth!==0||underflow))error('Unclosed text slot');
+      closing='';depth=0;underflow=false;pair=false;
+    };
+    const abandon=()=>{
+      if(pair)error('Unclosed text slot');
+      finish();
+    };
+    for(let i=0;i<remainder.length;i++){
+      const c=remainder[i],n=remainder[i+1];
+      let token='';
+      if(c==='$'){
+        let end=i+1;while(remainder[end]==='$')end++;
+        const count=end-i;
+        token=count===1?'$':count===2?'$$':'invalid';
+        i=end-1;
+      }else if(c==='\\'&&'()[]'.includes(n??'\0')){
+        token=c+n;i++;
+      }else if(c==='\\'){
+        // Escaped braces are not group delimiters, including a literal closing brace
+        // next to a real closing brace. Still check the raw pair's math scope.
+        if(n==='}'&&remainder[i+2]==='}'){
+          if(!closing)error('Unclosed text slot');pair=true;
+        }
+        if(n!==undefined)i++;
+        continue;
+      }
+      if(token){
+        if(token===closing){finish();continue;}
+        if(closing)abandon();
+        closing=token==='$'||token==='$$'?token:token==='\\('? '\\)':token==='\\['?'\\]':'';
+        continue;
+      }
+      if(c==='\n'&&closing==='$'){abandon();continue;}
+      if(c==='}'&&n==='}'){
+        if(!closing)error('Unclosed text slot');pair=true;
+      }
+      if(closing){
+        if(c==='{')depth++;
+        else if(c==='}'&&--depth<0)underflow=true;
+      }
+    }
+    if(closing)abandon();
+  }
   return references;
 }
 function interpolateText(template,values={}){
@@ -244,6 +298,11 @@ function interpolateText(template,values={}){
     let string=Number.isInteger(value)?String(value):String(Number(value.toFixed(2)));
     for(const filter of filters){
       if(filter==='integer')string=String(Math.round(value));
+      else if(/^(?:hex|bin)\b/.test(filter)){
+        if(!Number.isSafeInteger(value))return '—';
+        const [base,width]=filter.split(':');
+        string=(value<0?'-':'')+(base==='hex'?'0x':'0b')+Math.abs(value).toString(base==='hex'?16:2).toUpperCase().padStart(Number(width)||1,'0');
+      }
       else if(filter.startsWith('fixed:'))string=value.toFixed(Number(filter.slice(6)));
       else if(filter.startsWith('signed:'))string=(value>0?'+':'')+value.toFixed(Number(filter.slice(7)));
       else if(filter.startsWith('percent:'))string=(value*100).toFixed(Number(filter.slice(8)))+'%';
@@ -276,6 +335,7 @@ function validateEvent(event) {
   const type=text(event.type,32);
   if(!ALLOWED.has(type)) error('Unsupported component: '+type);
   const props=shared(event.props??{});
+  if(type==='ScienceMap')return {v:1,op:'node.put',id:id(event.id),type,props:validateScienceMapSpec(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='Chart')return {v:1,op:'node.put',id:id(event.id),type,props:validateChartSpec(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='Assessment')return {v:1,op:'node.put',id:id(event.id),type,props:validateAssessment(props),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
   if(type==='GenerativeFigure')return {v:1,op:'node.put',id:id(event.id),type,props:validateFigureDefinition(props,true),parent:event.parent===undefined?'root':id(event.parent),order:event.order===undefined?0:number(event.order,-10000,10000)};
@@ -293,12 +353,12 @@ function validateEvent(event) {
   for(const [key,value] of Object.entries(props)) {
     if(!/^[a-zA-Z][\w]*$/.test(key))error('Invalid prop key');
     if(!contract.includes(key))error('Unsupported prop '+type+'.'+key);
-    if(['label','title','body','unit','sourceLabel','kind'].includes(key)) {sanitized[key]=text(value,key==='body'?1400:700);if(['title','body'].includes(key))templatePaths(sanitized[key]);}
+    if(['label','title','body','unit','sourceLabel','kind'].includes(key)) {sanitized[key]=text(value,key==='body'?TEXT_LIMIT:700);if(['title','body'].includes(key))templatePaths(sanitized[key]);}
     else if(['bind','target'].includes(key))sanitized[key]=path(value);
     else if(key==='format'){if(!FORMATS.has(value))error('Unsupported format: '+value);sanitized[key]=value;}
     else if(key==='showAverage'){if(typeof value!=='boolean')error('Invalid showAverage flag');sanitized[key]=value;}
     else if(key==='ratio')sanitized[key]=number(value,0.2,0.8);
-    else if(key==='role'){if(value!=='parameters')error('Unsupported row role');sanitized[key]=value;}
+    else if(key==='role'){if(!(type==='Column'?['prose','visual-group']:['parameters']).includes(value))error('Unsupported '+type.toLowerCase()+' role');sanitized[key]=value;}
     else if(['xMin','xMax','yMin','yMax'].includes(key))sanitized[key]=number(value,-1000,1000);
     else if(key==='sampleX')sanitized[key]=typeof value==='string'?path(value):number(value,-1000,1000);
     else if(key==='action') {if(!['reset','set'].includes(value))error('Invalid action');sanitized[key]=value;}
@@ -314,7 +374,7 @@ function validateEvent(event) {
   if(['Slider','NumberInput','Toggle','SegmentedControl'].includes(type)) {
     if(!sanitized.bind)error('Slider requires a state binding');
     if(type==='Toggle'&&(sanitized.min!==0||sanitized.max!==1||sanitized.step!==1))error('Toggle requires 0/1 bounds');
-    if(type==='SegmentedControl'){if(!sanitized.options||new Set(sanitized.options.map(o=>o.value)).size!==sanitized.options.length||!sanitized.options.some(o=>o.value===sanitized.default))error('Invalid segmented default/options');for(const o of sanitized.options)assertSliderValue({min:sanitized.min??0,max:sanitized.max??100,step:sanitized.step??1},o.value);}
+    if(type==='SegmentedControl')Object.assign(sanitized,deriveNumericSelectBounds(sanitized,sanitized.options,sanitized.default,'SegmentedControl'));
     const min=sanitized.min??0,max=sanitized.max??100,step=sanitized.step??1;
     if(!(min<max))error('Slider min must be less than max');
     if(!(step>0&&step<=max-min))error('Slider step must be positive and within range');
@@ -369,8 +429,18 @@ function sliderConstraints(nodes){
   }
   return constraints;
 }
-const MATH_FNS=Object.freeze({sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,log:Math.log,log10:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,clamp:(x,a,b)=>Math.min(Math.max(x,a),b),step:(edge,x)=>x<edge?0:1,atan2:Math.atan2,asin:Math.asin,acos:Math.acos,hypot:Math.hypot});
-const MATH_CONST=Object.freeze({PI:Math.PI,E:Math.E});
+const MATH_FNS=Object.freeze({sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,abs:Math.abs,log:Math.log,log10:Math.log10,exp:Math.exp,sigmoid:z=>{const a=Math.exp(-Math.abs(z));return z>=0?1/(1+a):a/(1+a);},tanh:Math.tanh,floor:Math.floor,ceil:Math.ceil,round:Math.round,min:Math.min,max:Math.max,clamp:(x,a,b)=>Math.min(Math.max(x,a),b),step:(edge,x)=>x<edge?0:1,atan2:Math.atan2,asin:Math.asin,acos:Math.acos,hypot:Math.hypot});
+const MATH_CONST=Object.freeze({PI:Math.PI,pi:Math.PI,E:Math.E});
+ // Lowercase pi is a default constant only when no existing variable has that
+ // name. Preserve old, explicitly bound pi values (including invalid-value errors).
+ function isMathConstant(name,explicit=false){return Object.hasOwn(MATH_CONST,name)&&!(name==='pi'&&explicit);}
+/** Names used as values, not function calls; preserve previously valid control
+ * names when adding a new allowlisted function, and do not split exponents. */
+function mathExpressionReferences(expr){
+  if(typeof expr!=='string')return [];
+  const tokens=expr.matchAll(/(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z_0-9]*/g);
+  return [...new Set([...tokens].filter(m=>/^[A-Za-z_]/.test(m[0])&&!/^\s*\(/.test(expr.slice(m.index+m[0].length))).map(m=>m[0]))];
+}
 const EXPRESSION_CACHE=new Map();
 function evaluate(expr,data={}){
   if(typeof expr!=='string'||expr.length>300)error('Expression too long');
@@ -403,10 +473,10 @@ function evaluate(expr,data={}){
   let budget=0;
   const calculate=node=>{
     if(++budget>250)error('Expression complexity exceeded');
-    let result;
+    let result,mathematicalOverflow=false;
     if(node.op==='number')result=node.value;
     else if(node.op==='variable'){
-      if(Object.hasOwn(MATH_CONST,node.name))result=MATH_CONST[node.name];
+      if(isMathConstant(node.name,Object.hasOwn(data,node.name)))result=MATH_CONST[node.name];
       else {if(!Object.hasOwn(data,node.name)||!finite(data[node.name]))error('Unbound variable: '+node.name);result=data[node.name];}
     }else if(node.op==='unary')result=(node.sign==='-'?-1:1)*calculate(node.value);
     else if(node.op==='condition')result=calculate(node.check)!==0?calculate(node.yes):calculate(node.no);
@@ -416,33 +486,33 @@ function evaluate(expr,data={}){
         result=calculate(node.args[0])!==0?calculate(node.args[1]):calculate(node.args[2]);
       }else{
         const args=node.args.map(calculate);
-        const argc={clamp:3,step:2,atan2:2,asin:1,acos:1,hypot:2,sin:1,cos:1,tan:1,sqrt:1,abs:1,log:1,log10:1,exp:1,floor:1,ceil:1,round:1};
+        const argc={clamp:3,step:2,atan2:2,asin:1,acos:1,hypot:2,sin:1,cos:1,tan:1,sqrt:1,abs:1,log:1,log10:1,exp:1,sigmoid:1,tanh:1,floor:1,ceil:1,round:1};
         if(argc[node.name]!==undefined&&args.length!==argc[node.name]||(['min','max'].includes(node.name)&&args.length<1))error('Invalid argument count');
         result=MATH_FNS[node.name](...args);
       }
     }else if(node.op==='binary'){
       const a=calculate(node.left),b=calculate(node.right);
       if(['/','%'].includes(node.operator)&&b===0)error('Division by zero');
-      switch(node.operator){case '+':result=a+b;break;case '-':result=a-b;break;case '*':result=a*b;break;case '/':result=a/b;break;case '%':result=a%b;break;case '**':result=a**b;break;case '<':result=Number(a<b);break;case '>':result=Number(a>b);break;case '<=':result=Number(a<=b);break;case '>=':result=Number(a>=b);break;case '==':result=Number(a===b);break;case '!=':result=Number(a!==b);break;default:error('Unsupported operator');}
+      switch(node.operator){case '+':result=a+b;break;case '-':result=a-b;break;case '*':result=a*b;break;case '/':result=a/b;mathematicalOverflow=Math.abs(result)===Infinity;break;case '%':result=a%b;break;case '**':result=a**b;mathematicalOverflow=Math.abs(result)===Infinity&&a!==0&&(a>0||Number.isInteger(b));break;case '<':result=Number(a<b);break;case '>':result=Number(a>b);break;case '<=':result=Number(a<=b);break;case '>=':result=Number(a>=b);break;case '==':result=Number(a===b);break;case '!=':result=Number(a!==b);break;default:error('Unsupported operator');}
     }
-    if(!finite(result)||Math.abs(result)>1e12)error('Numeric overflow');
+    if(!finite(result)||Math.abs(result)>1e12){const e=new Error('Numeric overflow');if(finite(result)||mathematicalOverflow||(node.op==='call'&&node.name==='exp'&&result===Infinity))e.code='VIE_NUMERIC_LIMIT';throw e;}
     return result;
   };
   return calculate(ast);
 }
-function variables(state) { const vars=Object.create(null);for(const [k,v] of Object.entries(state)) {const key=k.split('/').at(-1);if(typeof v==='number'&&/^[A-Za-z_]\w*$/.test(key))vars[key]=v;}return vars; }
-function derivedValue(expr, state){return evaluate(expr,variables(state));}
+function variables(state) { const vars=Object.create(null);for(const [k,v] of Object.entries(state)) {const key=k.split('/').at(-1);if(typeof v==='number'&&/^[A-Za-z_]\w*$/.test(key))vars[key]=v;else if(key==='pi')vars.pi=NaN;}return vars; }
+function derivedValue(expr, state, declaredPi=false){const data=variables(state);if(declaredPi&&!Object.hasOwn(data,'pi'))data.pi=NaN;return evaluate(expr,data);}
 /** A finite-value-only result channel. Invalid runtime numbers never enter
  * scene.state, derived values, checkpoint JSON, or SVG attributes. */
 function computeDerived(scene){
   const values={...scene.state};
   const failures=new Map();
-  const maxPasses=Object.keys(scene.formulas).length+1;
+  const maxPasses=Object.keys(scene.formulas).length+1,declaredPi=Object.keys(scene.formulas).some(key=>key.endsWith('/pi'));
   for(let pass=0;pass<maxPasses;pass++){
     let changed=false;
     for(const [key,expr] of Object.entries(scene.formulas)){
       try{
-        const result=derivedValue(expr,values);
+        const result=derivedValue(expr,values,declaredPi);
         if(values[key]!==result){values[key]=result;changed=true;}
         failures.delete(key);
       }catch(cause){failures.set(key,String(cause.message||cause));}
@@ -467,7 +537,7 @@ function validateFormulas(scene){
     if(Object.hasOwn(scene.state,key))errors.push('Derived state conflicts with input: '+key);
     // Evaluate once with dummy finite placeholders to check syntax independent
     // of runtime division by zero. Numeric domain errors are nonfatal here.
-    const names=[...new Set(expr.match(/\b[A-Za-z_][A-Za-z_0-9]*\b/g)??[])].filter(x=>!/^e\d+$/i.test(x)&&!Object.hasOwn(MATH_FNS,x)&&!Object.hasOwn(MATH_CONST,x)&&x!=='if');
+    const names=mathExpressionReferences(expr).filter(x=>!isMathConstant(x,aliases.has(x)));
     for(const name of names)if(!aliases.has(name))errors.push('Unknown expression input: '+key+' -> '+name);
     references.set(key,names.filter(name=>formulaAliases.has(name)).map(name=>formulaAliases.get(name)));
     // Check lexical/syntax errors even when the real inputs are not yet usable.

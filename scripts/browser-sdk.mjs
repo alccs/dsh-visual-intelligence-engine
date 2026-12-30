@@ -39,7 +39,9 @@ try{
  pass('PWM keyboard reaches 100 percent with 12.00 V and full width',Number(attr(pwmRect,'width'))===244&&/12\.00\s*V/.test(readout()));
  b.run('focus','#stage input[type=range][aria-label="占空比"]');b.run('press','Home');b.frames();
  pass('PWM keyboard reaches zero percent and removes high plateau',/0\.00\s*V/.test(readout())&&/1\s*ms/.test(readout()));
- b.run('click','.vie-generated-figure .vie-figure-actions button:last-child');b.frames();
+  pass('collapsed figure hides redundant reset',b.ev('document.querySelector(".vie-generated-figure > header .vie-figure-actions").children.length===1'));
+ b.run('click','.vie-generated-figure > header button[aria-expanded="false"]');b.frames();
+ b.run('click','.vie-figure-expanded > header button[title="恢复整幅图的初始状态"]');b.run('wait','iframe[data-vie-ready="true"]');b.run('click','.vie-figure-expanded > header button[aria-expanded="true"]');b.frames();b.frames();
  pass('PWM resets the waveform and readouts to 25 percent',Number(attr(pwmRect,'width'))===61&&/3\.00\s*V/.test(readout()));
  b.run('set','viewport','320','900');b.ev('document.querySelector("#stage").scrollIntoView({block:"start"});true');b.ev('(async()=>{await new Promise(r=>setTimeout(r,450));return true})()');b.frames();b.run('wait','iframe[data-vie-ready="true"]');b.enter();b.run('wait','#pwm-readouts');
  const readoutBox=box('#pwm-readouts .vie-sdk-readouts');const values=[1,2].map(i=>box('#pwm-readouts .vie-sdk-readouts > div:nth-child('+i+') > dd'));b.main();pass('320 px shows the PWM voltage and period within the canvas width',values.every(value=>insideX(readoutBox,value))&&/3\.00\s*V/.test(readout())&&/1\s*ms/.test(readout()));

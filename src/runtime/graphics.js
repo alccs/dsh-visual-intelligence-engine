@@ -124,13 +124,53 @@ function installGraphicsRuntime(api) {
     return drawing;
   };
   api.canvas=function(options={}) {
-    const root=rootOf(options.root),canvas=document.createElement('canvas');canvas.className='vie-sdk-canvas';canvas.setAttribute('aria-label',options.title??'交互画布');canvas.setAttribute('role','img');canvas.style.width='100%';canvas.style.height=number(options.height,280)+'px';root.append(canvas);
-    const ctx=canvas.getContext('2d');if(!ctx)throw Error('VIE.canvas: 2D canvas unavailable');let scheduled=0,disposed=false,drawn=false;
-    const draw=()=>{scheduled=0;if(disposed||!api.visible&&drawn)return;const width=Math.max(1,canvas.getBoundingClientRect().width),height=Math.max(1,canvas.getBoundingClientRect().height),dpr=Math.min(2,Math.max(1,devicePixelRatio||1));canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);try{options.draw?.({ctx,width,height,state:api.state,theme:api.theme});drawn=true;}catch(e){api.reportError(e);}};
-    const redraw=()=>{if(!scheduled&&!disposed&&(api.visible||!drawn))scheduled=requestAnimationFrame(draw);};
-    const observer=new ResizeObserver(redraw);observer.observe(canvas);
-    const stops=[api.onState(redraw,{immediate:false}),api.onTheme(redraw,{immediate:false}),listen('vie:visibilitychange',redraw)];
-    const dispose=ownDispose(()=>{disposed=true;if(scheduled)cancelAnimationFrame(scheduled);observer.disconnect();stops.forEach(s=>s());canvas.remove();});redraw();
+    const root=rootOf(options.root),reuse=root.localName==='canvas'&&typeof root.getContext==='function',canvas=reuse?root:document.createElement('canvas');
+    // Authors may select an existing HTMLCanvasElement or a wrapper. A
+    // nested canvas is fallback content of the outer canvas: it never paints
+    // on ordinary Chromium, even after draw() runs. Reuse the author canvas.
+    const original=reuse?{hasClass:canvas.classList.contains('vie-sdk-canvas'),role:canvas.getAttribute('role'),label:canvas.getAttribute('aria-label'),width:canvas.getAttribute('width'),height:canvas.getAttribute('height'),cssWidth:canvas.style.width,cssHeight:canvas.style.height}:null;
+    if(reuse){
+      canvas.classList.add('vie-sdk-canvas');
+      if(options.title!==undefined||!canvas.hasAttribute('aria-label'))canvas.setAttribute('aria-label',options.title??'交互画布');
+      if(!canvas.hasAttribute('role'))canvas.setAttribute('role','img');
+      const rect=canvas.getBoundingClientRect();
+      // An author stylesheet can size the canvas responsively; do not replace
+      // those dimensions. Give an otherwise intrinsic-size canvas a stable
+      // CSS box so high-DPR backing dimensions cannot trigger a resize loop.
+      if(!canvas.style.width&&(rect.width<=0||Math.abs(rect.width-canvas.width)<1))canvas.style.width='100%';
+      if(options.height!==undefined)canvas.style.height=number(options.height)+'px';
+      else if(!canvas.style.height&&(rect.height<=0||Math.abs(rect.height-canvas.height)<1))canvas.style.height=(rect.height>0?rect.height:280)+'px';
+    }else{
+      canvas.className='vie-sdk-canvas';canvas.setAttribute('aria-label',options.title??'交互画布');canvas.setAttribute('role','img');
+      canvas.style.width='100%';
+      // An empty wrapper with a positive content height has already been sized
+      // by the author (fixed, min-height, or responsive CSS). Respect that
+      // sizing instead of drawing 280px into a larger, empty fixed-height box.
+      // Explicit SDK height wins; unsized or compound wrappers retain 280px.
+      let wrapperHeight=0;
+      if(options.height===undefined&&root.childElementCount===0&&!String(root.textContent??'').trim()&&root.clientHeight>0){
+        const style=getComputedStyle(root);
+        wrapperHeight=Math.max(0,root.clientHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
+      }
+      if(wrapperHeight>0&&wrapperHeight<=10000){
+        canvas.style.height='100%';root.append(canvas);
+        // A definite authored CSS height resolves percentage height naturally
+        // and remains responsive. Min-height-only wrappers may not; use their
+        // measured content height without changing the wrapper or scaling pixels.
+        if(Math.abs(canvas.getBoundingClientRect().height-wrapperHeight)>1)canvas.style.height=wrapperHeight+'px';
+      }else{canvas.style.height=number(options.height,280)+'px';root.append(canvas);}
+    }
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error('VIE.canvas: 2D canvas unavailable');let scheduled=0,disposed=false,drawn=false,forceDirty=false;
+    const draw=()=>{scheduled=0;const force=forceDirty;forceDirty=false;if(disposed||(!api.visible&&drawn&&!force))return;const rect=canvas.getBoundingClientRect();if(rect.width<=0||rect.height<=0){forceDirty=force;return;}const width=rect.width,height=rect.height,dpr=Math.min(2,Math.max(1,devicePixelRatio||1));canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);try{options.draw?.({ctx,width,height,state:api.state,theme:api.theme});drawn=true;}catch(e){api.reportError(e);}};
+    const redraw=(force=false)=>{if(force===true)forceDirty=true;if(!scheduled&&!disposed&&(api.visible||!drawn||forceDirty))scheduled=requestAnimationFrame(draw);};
+    const observer=new ResizeObserver(()=>redraw(true));observer.observe(canvas);
+    const stops=[api.onState(()=>redraw(true),{immediate:false}),api.onTheme(()=>redraw(true),{immediate:false}),listen('vie:visibilitychange',()=>redraw())];
+    const dispose=ownDispose(()=>{disposed=true;if(scheduled)cancelAnimationFrame(scheduled);observer.disconnect();stops.forEach(s=>s());
+      if(!reuse){canvas.remove();return;}
+      if(!original.hasClass)canvas.classList.remove('vie-sdk-canvas');
+      for(const [attr,value]of [['role',original.role],['aria-label',original.label],['width',original.width],['height',original.height]])if(value===null)canvas.removeAttribute(attr);else canvas.setAttribute(attr,value);
+      canvas.style.width=original.cssWidth;canvas.style.height=original.cssHeight;
+    });redraw();
     return {canvas,ctx,redraw,dispose};
   };
   api.animate=function(options={}) {

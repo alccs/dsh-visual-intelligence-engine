@@ -1,0 +1,44 @@
+
+/* Native scienceMap: own content only, shared VIE frame/controls handle theme and expand. */
+.vie-science-map{min-width:0;container-type:inline-size;color:var(--vie-ink);padding:4px 12px 12px}
+.vie-science-subtitle,.vie-science-hint{margin:0 0 9px;font-size:12px;line-height:1.55;color:var(--vie-muted);overflow-wrap:anywhere}
+.vie-science-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px}
+.vie-science-grid>*{min-width:0}
+.vie-science-svg-wrap{min-width:0;width:100%;overflow:hidden;border:1px solid var(--vie-stroke);border-radius:12px;background:var(--vie-bg)}
+.vie-science-svg-wrap svg{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.vie-science-svg-wrap svg [data-science-probe]{touch-action:none;cursor:grab}
+.vie-science-svg-wrap svg [data-science-probe]:active{cursor:grabbing}
+.vie-science-svg-wrap svg:focus-visible{outline:2px solid var(--vie-blue,#4d82d6);outline-offset:-3px}
+.vie-science-region{fill-opacity:.88}
+@media(prefers-color-scheme:dark){.vie-science-region{fill-opacity:.25}}
+.vie-science-side{min-width:0;display:flex;flex-direction:column;gap:10px}
+.vie-science-card{min-width:0;border:1px solid var(--vie-stroke);border-radius:12px;padding:12px;background:var(--vie-layer,var(--vie-bg));overflow-wrap:anywhere}
+.vie-science-card h4{margin:4px 0 8px;font-size:18px;font-weight:700;line-height:1.35;color:var(--vie-ink)}
+.vie-science-eyebrow{color:var(--vie-muted);font-size:12px}
+.vie-science-ratio{display:grid;grid-template-columns:minmax(44px,auto) minmax(16px,1fr) 48px;gap:6px;align-items:center;font-size:12px;margin:7px 0}
+.vie-science-ratio span{max-width:110px;overflow-wrap:anywhere}
+.vie-science-ratio i,.vie-science-stack{height:9px;border-radius:8px;background:var(--vie-stroke);overflow:hidden;display:block}
+.vie-science-ratio i b{height:100%;display:block;border-radius:8px}
+.vie-science-ratio output{text-align:right;font-variant-numeric:tabular-nums}
+.vie-science-stack{margin:8px 0;display:flex;height:12px}
+.vie-science-stack i{display:block;height:100%}
+.vie-science-fine{color:var(--vie-muted);font-size:11.5px;line-height:1.5;overflow-wrap:anywhere;margin:6px 0 0}
+.vie-science-controls.vie-parameter-panel{margin:9px 0 0;padding:10px;background:var(--vie-bg)}
+.vie-science-controls .vie-parameter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vie-science-controls .vie-control{min-width:0}
+.vie-science-controls .vie-parameter-fields{grid-template-columns:minmax(0,1fr) 62px}
+.vie-science-controls .vie-parameter-fields.has-unit{grid-template-columns:minmax(0,1fr) 62px auto}
+.vie-science-controls .vie-parameter-number{width:62px;max-width:100%}
+.vie-science-controls .vie-parameter-fields input[type=range]{width:100%;min-width:0}
+.vie-science-presets,.vie-science-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.vie-science-presets button{font-size:12px;min-height:32px;border-radius:9px;padding:5px 9px}
+.vie-science-presets button[aria-pressed=true]{color:var(--vie-blue);border-color:var(--vie-blue)}
+.vie-science-legend{gap:7px 10px;font-size:11px;color:var(--vie-muted)}
+.vie-science-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;border:1px solid var(--vie-stroke)}
+.vie-science-hint{margin:7px 0 0}
+.vie-science-mobile-preset{display:none}
+@container (max-width:650px){.vie-science-grid{grid-template-columns:minmax(0,1fr)}.vie-science-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@container (max-width:420px){.vie-science-side{grid-template-columns:minmax(0,1fr)}.vie-science-controls .vie-parameter-grid{grid-template-columns:minmax(0,1fr)}.vie-science-presets{display:none}.vie-science-mobile-preset{display:flex;gap:8px;align-items:center;margin-top:9px;color:var(--vie-muted);font-size:12px}.vie-science-mobile-preset select{font:inherit;flex:1;min-width:0;min-height:40px;border:1px solid var(--vie-stroke);border-radius:9px;background:var(--vie-bg);color:var(--vie-ink)}.vie-science-controls input[type=range]{min-height:44px}}
+@media(max-width:420px){.vie-science-map{padding-inline:8px}.vie-figure-expanded .vie-science-svg-wrap{overflow:auto;overscroll-behavior-inline:contain}.vie-figure-expanded .vie-science-svg-wrap svg{min-width:650px;touch-action:pan-x pan-y}}
+
+.vie-science-small-boundaries{display:none}.vie-science-svg-wrap:has(svg[data-science-small=true]) ~ .vie-science-small-boundaries{display:flex;gap:4px 8px;flex-wrap:wrap;font-size:11px;color:var(--vie-muted);margin-top:7px}.vie-science-small-boundaries span{border-bottom:1px dashed var(--vie-stroke)}

@@ -10,6 +10,13 @@ function vieNativeCard(meta,document){
         if(block.type==='graphic'&&['bars','donut'].includes(block.kind)){
           semanticGraphic(block); // The ordinary validator is also the adapter's authority.
           children.push({type:'chart',kind:block.kind==='bars'?'bar':'donut',categories:block.items.map(i=>i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(block.unit?{unit:block.unit}:{})});
+        }else if(block.type==='graphic'&&['comparison','status'].includes(block.kind)){
+          semanticGraphic(block);
+          // Native mobile bridge has no status-grid primitive; preserve every label/status as text.
+          if(block.kind==='status')children.push({type:'text',text:block.items.map(i=>i.label+'：'+i.status).join('；')});
+          else children.push({type:'chart',kind:'bar',categories:block.items.map(i=>i.group+' · '+i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(block.unit?{unit:block.unit}:{})});
+          if(block.metrics?.length)children.push({type:'text',text:block.metrics.map(m=>m.label+'：'+m.value+(m.unit??'')).join('；')});
+          if(block.note)children.push({type:'text',text:block.note,tone:'muted'});
         }else if(block.type==='learning'){
           if(block.mode==='assessment'){
             const {type,mode,...input}=block,assessment=validateAssessment(input);
@@ -30,13 +37,20 @@ function vieNativeCard(meta,document){
       if(!snap.complete||snap.errors.length)return fallback();
       const visit=node=>{
         const p=node.props;
-        if(node.type==='Chart'&&children.length<4){
+        if(node.type==='ScienceMap'&&children.length<4){children.push({type:'text',text:'科学坐标面：初始状态见静态预览；拖动探针和参数交互请打开 Web 图解。',tone:'muted'});}
+        else if(node.type==='Chart'&&children.length<4){
           // Irregular points and discontinuities must not be silently resampled.
           const series=p.series;
+          if(p.x.scale==='log'){children.push({type:'text',text:'对数轴请查看图片预览或完整交互图；原生分类折线不假装精确坐标。',tone:'muted'});node.children?.forEach(visit);return;}
           let xs;
           if(series.every(s=>s.points)&&series[0].points.length<=60&&series.every(s=>JSON.stringify(s.points.map(q=>q[0]))===JSON.stringify(series[0].points.map(q=>q[0]))))xs=series[0].points.map(q=>q[0]);
           else if(series.every(s=>s.expr&&!s.breaks?.length&&!s.keyPoints?.length))xs=Array.from({length:25},(_,i)=>p.x.min+(p.x.max-p.x.min)*i/24);
-          if(xs){
+          if(series.some(s=>s.mark!==undefined&&s.mark!=='line')){
+            // This native adapter has only category lines for Cartesian data.
+            // Prefer the shared-geometry image preview; never fake stem/step/
+            // scatter by joining their samples with a line.
+            children.push({type:'text',text:'离散图的几何请查看图片预览或完整交互图。',tone:'muted'});
+          }else if(xs){
             const variables=Object.fromEntries([...p.controls,...(p.inputs??[])].map(c=>[c.key,c.bind?snap.values[c.bind]:c.value]));
             const plotted=series.map(s=>({name:s.label,values:xs.map((x,i)=>{try{const v=s.points?s.points[i][1]:evaluate(s.expr,{...variables,x});return Number.isFinite(v)?v:null;}catch{return null;}})}));
             children.push({type:'chart',kind:'line',categories:xs.map(x=>Number(x.toPrecision(5)).toString()),series:plotted,caption:'初始参数快照 · '+p.x.label+' / '+p.y.label+(p.regions.length?'；区域填色请查看完整图':'')});
@@ -81,7 +95,7 @@ function installVIEDshGo(ctx,mode,onBridge){
     if(typeof child.dshGo?.panel!=='function')return;
     child.dshGo.panel('vie-modes',{
       view:(_scope,caps={})=>{const en=caps.locale?.startsWith('en');return {type:'stack',title:en?'VIE mode':'VIE 模式',children:[
-        {type:'options',id:'mode',options:VIE_MODES.map((value,i)=>({label:(en?['Automatic','Enabled','Study','Off']:['自动','本聊天启用','学习模式','关闭'])[i],value})),selected:{$:'data.mode'}},
+        {type:'options',id:'mode',options:VIE_MODES.map((value,i)=>({label:(en?['Automatic','Standard','Study','Off']:['自动','标准模式','学习模式','关闭'])[i],value})),selected:{$:'data.mode'}},
         {type:'text',text:(en?'Plugin version: ':'插件版本：')+VIE_ENGINE_VERSION,tone:'muted'},
         {type:'text',text:en?'Full graphics: conversation details → Plugins → VIE Figures, or the Web UI.':'完整图形：对话详情 → 插件 → VIE 图解；入口不可用时切换网页版。',tone:'muted'}
       ]};},

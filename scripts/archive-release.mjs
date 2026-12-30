@@ -6,13 +6,14 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {ROOT,readPackage,readVersion} from './version-info.mjs';
 import {verificationHash} from './verification-hash.mjs';
+import {verifiedInstaller} from './verified-installer.mjs';
 import {packageManifest,readChecksums} from './release-assets.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function archiveRelease(root=ROOT,{directory=path.resolve(root,'../releases')}={}){
   const version=readVersion(root),metadata=readPackage(root),dist=path.join(root,'dist');
   const gate=JSON.parse(fs.readFileSync(path.join(root,'docs/validation/release-gate.json'),'utf8'));
-  if(!gate.passed||gate.version!==version||gate.verificationHash!==verificationHash(root))throw Error('A matching release verification is required before archiving');
+  verifiedInstaller(root,gate,verificationHash(root),version);
   const hashes=readChecksums(path.join(dist,'SHA256SUMS.txt'));
   for(const name of [metadata.name+'-'+version+'.tgz','VIE-'+version+'-source.zip','VIE-Interactive-'+version+'.html'])if(!hashes.has(name))throw Error('Missing release artifact: '+name);
   const files={};

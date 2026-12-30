@@ -9,6 +9,62 @@ export async function sourceChecks(root){
  check('package identity and runtime files',()=>{assert.equal(pkg.name,'dsh-visual-interactive-engine');assert.equal(pkg.version,outer.version);for(const file of ['lib/index.js','lib/client.js','lib/client.three.js','cordis.patch.yml','assets/icon.svg'])assert.ok(fs.statSync(path.join(root,'package',file)).size>0,file);});
  const controls=[{key:'size',label:'尺寸',unit:'mm',min:40,max:200,value:80,step:1}],figure={type:'figure',height:240,html:'<div id="plot"></div>',bindings:{size:'size'},js:'VIE.svg({root:"#plot",width:360,height:180,draw:({g,state})=>g.rect({at:[10,10],width:state.size,height:30})});'};
  const managed=await run({controls,blocks:[figure]});
+ const articleAgent={},submit=async args=>{
+   h.args=JSON.stringify(args);
+   return (await h.tool.execute(vm.runInContext('JSON.parse(args)',h),{agent:articleAgent,callId:'article-'+checks})).meta;
+ };
+ const text=body=>({type:'text',title:'Readout',body});
+ const article=body=>({layout:'article',controls,blocks:[figure,text(body),{type:'figure',html:'<svg/>'},text('End')]});
+ const nodes=meta=>meta.source.trim().split('\n').map(JSON.parse).filter(n=>n.op==='node.put');
+ const body='例'.repeat(1165)+'\n\n'+'a'.repeat(312),first=await submit({document:article(body)});
+ check('long article is lossless and retains original block ids and control position',()=>{
+   assert.equal(first.valid,true,first.error);
+   const all=nodes(first),parts=all.filter(n=>n.parent==='block2');
+   assert.deepEqual(all.filter(n=>!n.parent).map(n=>n.id),['block1','document-controls','block2','block3','block4']);
+   assert.deepEqual(parts.map(n=>n.props.body.length),[1167,312]);
+   assert.equal(parts.map(n=>n.props.body).join(''),body);
+   assert.deepEqual(parts.map(n=>n.props.title),['Readout',undefined]);
+   assert.equal(first.visualUnits,2);
+ });
+ const patch=(base,index,block)=>submit({visualId:base.visualId,baseRevision:base.revision,changes:[{index,block}]});
+ const changed=await patch(first,1,text('b'.repeat(1484))),last=await patch(changed,3,text('Revised'));
+ check('both repair indexes keep their anchors after internal text splitting',()=>{
+   assert.equal(last.revision,3);assert.equal(last.anchorCallId,first.anchorCallId);
+   assert.equal(nodes(last).filter(n=>n.parent==='block2').map(n=>n.props.body).join(''),'b'.repeat(1484));
+   assert.equal(nodes(last).find(n=>n.id==='block4').props.body,'Revised');
+ });
+ const slot='{{/shared/size|integer}}';
+ const dense=('a'.repeat(700)+'\n\n').repeat(100),packed=await run(article(dense));
+ check('paragraph preferences cannot exhaust an otherwise sufficient scene budget',()=>{
+   assert.equal(packed.meta.valid,true,packed.meta.error);
+   assert.equal(nodes(packed.meta).filter(n=>n.parent==='block2').map(n=>n.props.body).join(''),dense);
+ });
+ const invalidFilter=await run(article('{{/shared/size|'+'f'.repeat(75000)+'}}'));
+ check('invalid templates never echo a huge value back to the model',()=>{
+   assert.equal(invalidFilter.meta.errorPath,'blocks[1].body');
+   assert.ok(invalidFilter.note.length<500);assert.match(invalidFilter.meta.error,/Invalid text filter.*75000/);
+ });
+ for(const token of ['👩🏽‍🔬','e\u0301','\r\n',slot,'\\'+slot]){
+   const value='z'.repeat(1399)+token+' end';
+   const {meta}=await run(article(value));
+   check('wire boundary preserves '+JSON.stringify(token),()=>{
+     assert.equal(meta.valid,true,meta.error);
+     const parts=nodes(meta).filter(n=>n.parent==='block2').map(n=>n.props.body);
+     assert.equal(parts.join(''),value);assert.ok(parts.some(p=>p.includes(token)));
+     assert.ok(parts.every(p=>p.length<=1400));
+   });
+ }
+ for(const [block,field,reason] of [[text(null),'body',/null/],[text(['wrong']),'body',/array/],
+   [{...text('OK'),title:12},'title',/number/],[{...text('OK'),title:'x'.repeat(101)},'title',/101.*100/],
+   [text('x'.repeat(1400)+'{{/shared/missing}}'),'body',/Unknown article text binding/],
+   [text(slot.repeat(6)+'x'.repeat(1400)+slot.repeat(7)),'body',/Too many live text slots/],
+   [text('x'.repeat(1400*79)),'body',/nodes/]]){
+   const bad=await patch(last,1,block);
+   check('text rejects '+reason+' at its actual field without consuming a revision',()=>{
+     assert.equal(bad.errorCode,'VIE_TEXT_INVALID');assert.equal(bad.errorPath,'blocks[1].'+field);
+     assert.match(bad.error,reason);assert.match(bad.repairHint,/index:1/);assert.equal(bad.revision,3);
+   });
+ }
  check('managed SVG and compact panel contract',()=>{assert.equal(managed.meta.valid,true,managed.note);assert.equal(managed.meta.warnings,undefined);const nodes=managed.meta.source.trim().split('\n').map(JSON.parse).filter(e=>e.op==='node.put'),panel=nodes.find(n=>n.id==='document-controls'),block=nodes.find(n=>n.id==='block1');assert.equal(panel.props.role,'parameters');assert.ok(panel.order>block.order);assert.equal(nodes.find(n=>n.type==='Slider').props.unit,'mm');});
  const frozen=await run({controls,blocks:[{...figure,js:'const g=VIE.svg({root:"#plot"});g.circle({at:[80,80],radius:8});'}]});
  check('provable frozen drawing diagnosis',()=>assert.equal(frozen.meta.errorCode,'VIE_REACTIVITY_REQUIRED'));
