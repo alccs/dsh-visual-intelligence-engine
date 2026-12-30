@@ -1,4 +1,15 @@
 /** Cross-domain data graphics: the engine owns layout, labels and theme. */
+function graphicPercentUnit(input){
+  const unit=(input.unit??'').normalize('NFKC').trim();
+  if(unit)return /^(?:%|百分比|百分数|percent(?:age)?s?|pct|(?:百分比|百分数|占比|比例|percent(?:age)?)\s*\(\s*%\s*\)|\(\s*%\s*\))$/i.test(unit);
+  return /(?:\(\s*(?:%|百分比|百分数)\s*\)|\[\s*%\s*\]|单位\s*[:：]\s*%)$/.test((input.title??'').normalize('NFKC').trim());
+}
+function graphicPercentTotal(items){return Number(items.reduce((sum,item)=>sum+item.value,0).toPrecision(15));}
+function graphicPercentTolerance(items){
+  // A JSON number may lose trailing zeroes, so allow its displayed precision,
+  // but cap accumulated rounding at half a percentage point.
+  return Math.min(0.5,items.reduce((sum,{value})=>{const [digits,e='0']=String(value).split('e');const places=Math.max(0,(digits.split('.')[1]?.length??0)-Number(e));return sum+0.5*10**-places;},0));
+}
 function semanticGraphic(input){
   if(input?.kind==='panel')return semanticPanel(input);
   if(input&&['comparison','status'].includes(input.kind))return semanticDataGraphic(input);
@@ -12,8 +23,14 @@ function semanticGraphic(input){
   let graphic='';
   if(input.kind==='bars')graphic='<div class="graphic-bars">'+items.map(x=>`<div class="graphic-item"><div class="graphic-line"><span>${esc(x.label)}</span><strong>${num(x.value)} ${esc(unit)}</strong></div><div class="graphic-track"><div style="width:${100*x.value/max}%;background:${tone(x)}"></div></div></div>`).join('')+'</div>';
   else if(input.kind==='donut'){
-    if(total<=0)throw Error('Donut total must be positive');let start=0;const slices=items.map(x=>{const v=100*x.value/total,s=`${tone(x)} ${start}% ${start+v}%`;start+=v;return s;});
-    graphic=`<div class="graphic-split"><div class="graphic-donut" role="img" aria-label="${esc(title)}" style="background:conic-gradient(${slices.join(',')})"><div><strong>${num(total)}</strong><span>${esc(unit)}</span></div></div><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>${num(x.value)} <small>${(100*x.value/total).toFixed(1)}%</small></strong></div>`).join('')}</div></div>`;
+    if(/^(?:百分点|percentage\s*points?|p\.?p\.?)$/i.test(unit.normalize('NFKC').trim())||!unit.trim()&&/\(\s*百分点\s*\)$/.test(title.normalize('NFKC').trim()))throw Error('Percentage points measure differences, not parts of a whole; use bars or a signed chart instead of a donut.');
+    const percent=graphicPercentUnit(input),percentTotal=percent?graphicPercentTotal(items):0;
+    // A declared percentage is already a share of its stated denominator.
+    // Allow only a small rounding discrepancy; never make unknown categories up.
+    if(percent&&(items.some(x=>x.value>100)||Math.abs(percentTotal-100)>graphicPercentTolerance(items)+1e-12))throw Error(`Percentage donut totals ${percentTotal}%: provide a complete same-denominator composition (100%, allowing rounding at the given precision, capped at 0.5 percentage points). For partial shares or rates use bars/table; do not normalize or invent a remainder.`);
+    if(total<=0)throw Error('Donut total must be positive');let start=0;const slices=items.map((x,i)=>{const end=i===items.length-1?100:start+100*x.value/total,s=`${tone(x)} ${start}% ${end}%`;start=end;return s;});
+    graphic=`<div class="graphic-split"><div class="graphic-donut" role="img" aria-label="${esc(title)}" style="background:conic-gradient(${slices.join(',')})"><div><strong>${percent?percentTotal:num(total)}</strong><span>${percent?'%':esc(unit)}</span></div></div><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>${percent?`${x.value}%`:`${num(x.value)} <small>${(100*x.value/total).toFixed(1)}%</small>`}</strong></div>`).join('')}</div></div>`;
+    if(percent&&percentTotal!==100)graphic+=`<small class="graphic-note">提供的比例合计 ${percentTotal}%，接近 100%；扇区按合计闭合，标签保留原值。</small>`;
   }else{
     const scale=145/max;graphic=`<div class="graphic-split"><svg viewBox="0 0 360 360" role="img" aria-label="${esc(title)}"><path d="M20 180H340M180 340V20" stroke="var(--vie-muted)" opacity=".5"/><text x="333" y="173" fill="var(--vie-ink)" font-size="14">x</text><text x="190" y="25" fill="var(--vie-ink)" font-size="14">y</text>${items.map((x,i)=>{const px=180+x.x*scale,py=180-x.y*scale,angle=Math.atan2(-x.y,x.x)*180/Math.PI;return `<g stroke="${tone(x)}" fill="${tone(x)}"><path d="M180 180L${px} ${py}" stroke-width="3"/><path d="M-11 -5L0 0L-11 5Z" transform="translate(${px} ${py}) rotate(${angle})"/></g>`;}).join('')}</svg><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>(${num(x.x)}, ${num(x.y)}) ${esc(unit)}</strong></div>`).join('')}</div></div>`;
   }

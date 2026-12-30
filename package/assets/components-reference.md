@@ -22,7 +22,7 @@ Article-only local group representing one teaching point: {type:"group",layout:"
 
 Fields: type, kind, title, items, unit, subtitle, note, metrics, controls, commit
 
-For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.
+Use type:"graphic", not "visual", for bars/donut/vectors/comparison/status/panel. For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.
 
 ## chart
 
@@ -40,7 +40,7 @@ Data-only two-coordinate map with axes:{x,y:{label,unit?,min,max,step,decimals?,
 
 Fields: type, kind, spec
 
-Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.
+Use type:"visual" with spec for Flow/RelationGraph/Timeline/Diagram/Animation only. Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.
 
 ## figure
 

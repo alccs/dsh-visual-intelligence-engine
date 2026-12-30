@@ -11,10 +11,88 @@ const EXPERIMENT_CATALOG = Object.freeze({
   vector: { id:'lab.vector', title:'向量分解', timed:false, description:'拖动向量，观察水平与竖直分量', terms:['向量分解','向量','矢量','vector components','vector projection','vectors'] },
 });
 const EXPERIMENT_CASES = Object.freeze(['ring-fixed','sun-fixed','carrier-fixed']);
+/** One parameter contract supplies admitted fields, defaults, ranges and
+ * model guidance. Physical relations are checked after dependent defaults. */
+const experimentScalar=(value,min,max,integer=false)=>({value,min,max,integer,type:'number'});
+const experimentChoice=(value,choices)=>({value,choices,type:'choice'});
+const EXPERIMENT_PROCESS_NODE_FIELDS=Object.freeze(['id','label','detail']);
+const EXPERIMENT_PROCESS_EDGE_FIELDS=Object.freeze(['from','to','label']);
+const EXPERIMENT_PARAMETERS=Object.freeze({
+  planetary:{
+    sunTeeth:experimentScalar(36,18,100,true),planetTeeth:experimentScalar(27,18,72,true),
+    ringTeeth:experimentScalar(90,54,180,true),planetCount:experimentScalar(3,2,6,true),
+    module:experimentScalar(1,.1,10),initialCase:experimentChoice('ring-fixed',EXPERIMENT_CASES),inputSpeed:experimentScalar(1,-20,20)
+  },
+  gears:{
+    driverTeeth:experimentScalar(24,18,100,true),drivenTeeth:experimentScalar(48,18,180,true),
+    module:experimentScalar(1,.1,10),mesh:experimentChoice('external',['external','internal']),inputSpeed:experimentScalar(1,-20,20)
+  },
+  geartrain:{teeth:{value:[20,30,40],type:'teeth',minCount:2,maxCount:6,min:18,max:80},module:experimentScalar(1,.1,10),inputSpeed:experimentScalar(1,-4,4)},
+  worm:{starts:experimentScalar(2,1,4,true),wheelTeeth:experimentScalar(40,20,80,true),inputSpeed:experimentScalar(1,-4,4)},
+  wave:{amplitudeA:experimentScalar(1,0,2),amplitudeB:experimentScalar(1,0,2),phaseDegrees:experimentScalar(0,0,360),frequencyHz:experimentScalar(.4,.1,2),waveNumber:experimentScalar(2,1,5,true)},
+  vector:{magnitude:{...experimentScalar(4,0,5),step:.1},angle:experimentScalar(30,-180,180,true)},
+  process:{
+    title:{value:'观察、判断与行动',type:'text',max:90},
+    nodes:{value:[{id:'observe',label:'观察现象',detail:'先记录已有事实。'},{id:'check',label:'检查条件',detail:'用明确条件决定接下来的路径。'},{id:'act',label:'执行行动',detail:'沿当前分支继续，并检查结果。'}],type:'nodes',minCount:2,maxCount:10},
+    edges:{type:'edges',maxCount:18}
+  }
+});
+const EXPERIMENT_RELATIONS=Object.freeze({
+  planetary:'ringTeeth=sunTeeth+2*planetTeeth; (sunTeeth+ringTeeth)/planetCount must be integer; sufficient planet clearance. Omit unknown dependent teeth for derivation',
+  gears:'internal: drivenTeeth-driverTeeth >= 12 (teaching layout only)',
+  process:'Use known steps and valid node IDs; omitted edges link successive nodes'
+});
+function describeExperimentParameters(template){
+  return Object.entries(EXPERIMENT_PARAMETERS[template]).map(([key,p])=>{
+    if(p.type==='number')return key+' '+(p.integer?'int ':'')+p.min+'..'+p.max+(p.step?' step '+p.step:'');
+    if(p.type==='choice')return key+' '+p.choices.join('|');
+    if(p.type==='teeth')return key+' array '+p.minCount+'..'+p.maxCount+' ints '+p.min+'..'+p.max;
+    if(p.type==='text')return key+' text <= '+p.max+' chars';
+    if(p.type==='nodes')return key+' '+p.minCount+'..'+p.maxCount+' objects {id,label,detail?}';
+    return key+' 0..'+p.maxCount+' objects {from,to,label?}';
+  }).join(', ')+(EXPERIMENT_RELATIONS[template]?'; '+EXPERIMENT_RELATIONS[template]:'');
+}
+/** External field names are quoted diagnostics, not instructions. Retain exact
+ * short identifier names; redact unsuitable text and bound list size. */
+function parameterDiagnostics(keys){
+ const shown=keys.slice(0,24).map((key,i)=>/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(key)?key:'<field #'+(i+1)+' redacted>');
+ return {names:shown,count:keys.length,omitted:Math.max(0,keys.length-shown.length)};
+}
+function unsupportedParameterText(keys){
+ const d=parameterDiagnostics(keys);
+ return JSON.stringify(d.names)+(d.omitted?' (+'+d.omitted+' more fields)':'');
+}
+function experimentShortcutSkillGuide(){
+ return 'vie_auto 仅用于完全匹配的实验。parameters 为 JSON 字符串；未指定的参数可用示意默认值，用户给定参数不得丢弃、猜测或在实验间换义。\n\n'+Object.entries(EXPERIMENT_CATALOG).map(([template,entry])=>'- '+entry.id+'：'+describeExperimentParameters(template)).join('\n')+'\n\n不能匹配时用 vie_explain；通用主题仍然受支持。';
+}
+function experimentParameters(template,input){
+  const contract=EXPERIMENT_PARAMETERS[template];
+  experimentKeys(input,Object.keys(contract));
+  const defaults=Object.fromEntries(Object.entries(contract).filter(([,p])=>Object.hasOwn(p,'value')).map(([k,p])=>[k,Array.isArray(p.value)?JSON.parse(JSON.stringify(p.value)):p.value]));
+  return {...defaults,...input};
+}
+function validateExperimentParameters(template,p){
+  for(const [key,rule] of Object.entries(EXPERIMENT_PARAMETERS[template])){
+    if(rule.type==='number'){
+      experimentNumber(p[key],rule.min,rule.max,key,rule.integer);
+      if(rule.step&&Math.abs(p[key]*(1/rule.step)-Math.round(p[key]*(1/rule.step)))>1e-8)throw Error('Experiment: '+template+' '+key+' uses increments of '+rule.step);
+    }else if(rule.type==='choice'){
+      if(!rule.choices.includes(p[key]))throw Error('Experiment: unsupported '+key);
+    }else if(rule.type==='teeth'){
+      if(!Array.isArray(p[key])||p[key].length<rule.minCount||p[key].length>rule.maxCount)throw Error('GearTrain: teeth requires '+rule.minCount+'–'+rule.maxCount+' gears');
+      p[key]=p[key].map((z,i)=>experimentNumber(z,rule.min,rule.max,key+'['+i+']',true));
+    }else if(rule.type==='text')experimentText(p[key],rule.max,key);
+    else if(rule.type==='nodes'){
+      if(!Array.isArray(p[key])||p[key].length<rule.minCount||p[key].length>rule.maxCount)throw Error('Experiment: process requires '+rule.minCount+'–'+rule.maxCount+' nodes');
+    }else if(rule.type==='edges'&&p[key]!==undefined&&p[key]!==null&&(!Array.isArray(p[key])||p[key].length>rule.maxCount))throw Error('Experiment: too many process edges');
+  }
+  return p;
+}
 const experimentObject = x => x!==null && typeof x==='object' && !Array.isArray(x) && Object.getPrototypeOf(x)===Object.prototype;
 function experimentKeys(value, allowed, label='parameters') {
   if(!experimentObject(value))throw Error('Experiment: '+label+' must be an object');
-  for(const key of Object.keys(value))if(!allowed.includes(key))throw Error('Experiment: unsupported '+label+' field '+key);
+  const unknown=Object.keys(value).filter(key=>!allowed.includes(key));
+  if(unknown.length)throw Error('Experiment: unsupported '+label+' field'+(unknown.length===1?' ':'s ')+unsupportedParameterText(unknown));
 }
 function experimentNumber(value, min, max, name, integer=false) {
   if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max||integer&&!Number.isInteger(value))throw Error(`Experiment: ${name} must be ${integer?'an integer ':''}between ${min} and ${max}`);
@@ -30,52 +108,29 @@ function normalizeExperiment(template, input={}) {
   if(template==='geartrain')return normalizeGearTrain(input);
   if(template==='worm')return normalizeWorm(input);
   if(template==='planetary') {
-    experimentKeys(input,['sunTeeth','planetTeeth','ringTeeth','planetCount','module','initialCase','inputSpeed']);
-    const p={sunTeeth:36,planetTeeth:27,ringTeeth:90,planetCount:3,module:1,initialCase:'ring-fixed',inputSpeed:1,...input};
+    const p=experimentParameters(template,input);
     const owns=k=>Object.hasOwn(input,k);
     if(!owns('ringTeeth')&&(owns('sunTeeth')||owns('planetTeeth')))p.ringTeeth=p.sunTeeth+2*p.planetTeeth;
     else if(owns('ringTeeth')&&owns('sunTeeth')&&!owns('planetTeeth'))p.planetTeeth=(p.ringTeeth-p.sunTeeth)/2;
     else if(owns('ringTeeth')&&owns('planetTeeth')&&!owns('sunTeeth'))p.sunTeeth=p.ringTeeth-2*p.planetTeeth;
-    experimentNumber(p.sunTeeth,18,100,'sunTeeth',true); experimentNumber(p.planetTeeth,18,72,'planetTeeth',true);
-    experimentNumber(p.ringTeeth,54,180,'ringTeeth',true); experimentNumber(p.planetCount,2,6,'planetCount',true);
-    experimentNumber(p.module,.1,10,'module'); experimentNumber(p.inputSpeed,-20,20,'inputSpeed');
-    if(!EXPERIMENT_CASES.includes(p.initialCase))throw Error('Experiment: unsupported planetary case');
+    validateExperimentParameters(template,p);
     if(p.ringTeeth!==p.sunTeeth+2*p.planetTeeth)throw Error('行星轮系需满足：齿圈齿数 = 太阳轮齿数 + 2 × 行星轮齿数');
     if((p.sunTeeth+p.ringTeeth)%p.planetCount!==0)throw Error('等角度装配需满足：(太阳轮齿数 + 齿圈齿数) / 行星轮个数为整数');
     if(p.planetTeeth+2>=(p.sunTeeth+p.planetTeeth)*Math.sin(Math.PI/p.planetCount))throw Error('相邻行星轮的齿顶间距不足；请减小行星轮或行星轮个数');
     return p;
   }
   if(template==='gears') {
-    experimentKeys(input,['driverTeeth','drivenTeeth','module','mesh','inputSpeed']);
-    const p={driverTeeth:24,drivenTeeth:48,module:1,mesh:'external',inputSpeed:1,...input};
-    experimentNumber(p.driverTeeth,18,100,'driverTeeth',true); experimentNumber(p.drivenTeeth,18,180,'drivenTeeth',true);
-    experimentNumber(p.module,.1,10,'module'); experimentNumber(p.inputSpeed,-20,20,'inputSpeed');
-    if(!['external','internal'].includes(p.mesh))throw Error('Experiment: unsupported mesh');
+    const p=validateExperimentParameters(template,experimentParameters(template,input));
     if(p.mesh==='internal'&&p.drivenTeeth-p.driverTeeth<12)throw Error('内啮合教学布局要求从动齿圈比主动轮至少多 12 齿；不代表完整干涉校核');
     return p;
   }
-  if(template==='wave') {
-    experimentKeys(input,['amplitudeA','amplitudeB','phaseDegrees','frequencyHz','waveNumber']);
-    const p={amplitudeA:1,amplitudeB:1,phaseDegrees:0,frequencyHz:.4,waveNumber:2,...input};
-    experimentNumber(p.amplitudeA,0,2,'amplitudeA'); experimentNumber(p.amplitudeB,0,2,'amplitudeB');
-    experimentNumber(p.phaseDegrees,0,360,'phaseDegrees'); experimentNumber(p.frequencyHz,.1,2,'frequencyHz');
-    experimentNumber(p.waveNumber,1,5,'waveNumber',true); return p;
-  }
-  if(template==='vector') {
-    experimentKeys(input,['magnitude','angle']); const p={magnitude:4,angle:30,...input};
-    experimentNumber(p.magnitude,0,5,'magnitude'); experimentNumber(p.angle,-180,180,'angle',true);
-    if(Math.abs(p.magnitude*10-Math.round(p.magnitude*10))>1e-8)throw Error('Experiment: vector magnitude uses increments of 0.1');
-    return p;
-  }
-  experimentKeys(input,['title','nodes','edges']);
-  const p={title:'观察、判断与行动',nodes:[{id:'observe',label:'观察现象',detail:'先记录已有事实。'},{id:'check',label:'检查条件',detail:'用明确条件决定接下来的路径。'},{id:'act',label:'执行行动',detail:'沿当前分支继续，并检查结果。'}],...input};
-  experimentText(p.title,90,'title');
-  if(!Array.isArray(p.nodes)||p.nodes.length<2||p.nodes.length>10)throw Error('Experiment: process requires 2–10 nodes');
-  p.nodes=p.nodes.map(node=>{experimentKeys(node,['id','label','detail'],'node');if(typeof node.id!=='string'||! /^[A-Za-z][A-Za-z0-9_-]{0,43}$/.test(node.id))throw Error('Experiment: invalid node id');return {id:node.id,label:experimentText(node.label,52,'label'),detail:experimentText(node.detail??'',160,'detail')};});
+  if(template==='wave'||template==='vector')return validateExperimentParameters(template,experimentParameters(template,input));
+  const p=validateExperimentParameters(template,experimentParameters(template,input));
+  p.nodes=p.nodes.map(node=>{experimentKeys(node,EXPERIMENT_PROCESS_NODE_FIELDS,'node');if(typeof node.id!=='string'||! /^[A-Za-z][A-Za-z0-9_-]{0,43}$/.test(node.id))throw Error('Experiment: invalid node id');return {id:node.id,label:experimentText(node.label,52,'label'),detail:experimentText(node.detail??'',160,'detail')};});
   const ids=new Set(p.nodes.map(n=>n.id));if(ids.size!==p.nodes.length)throw Error('Experiment: duplicate node id');
   p.edges=p.edges??p.nodes.slice(0,-1).map((n,i)=>({from:n.id,to:p.nodes[i+1].id,label:'继续'}));
-  if(!Array.isArray(p.edges)||p.edges.length>18)throw Error('Experiment: too many process edges');
-  p.edges=p.edges.map(edge=>{experimentKeys(edge,['from','to','label'],'edge');if(!ids.has(edge.from)||!ids.has(edge.to)||edge.from===edge.to)throw Error('Experiment: invalid process edge');return {from:edge.from,to:edge.to,label:experimentText(edge.label??'继续',45,'edge label')};});
+  validateExperimentParameters(template,p);
+  p.edges=p.edges.map(edge=>{experimentKeys(edge,EXPERIMENT_PROCESS_EDGE_FIELDS,'edge');if(!ids.has(edge.from)||!ids.has(edge.to)||edge.from===edge.to)throw Error('Experiment: invalid process edge');return {from:edge.from,to:edge.to,label:experimentText(edge.label??'继续',45,'edge label')};});
   return p;
 }
 function validateExperimentSpec(spec) {

@@ -53,8 +53,32 @@ function validateFigureDefinition(input,internalPreview=false){
   if(new TextEncoder().encode(JSON.stringify(result)).length>60000)throw Error('Figure exceeds serialized 60KB limit');
   return result;
 }
+/** A model sometimes uses the broad word "visual" for an engine-rendered
+ * graphic. Admit only unambiguous STATIC graphic aliases, using the complete
+ * existing graphic validator. Never discard fields or reinterpret a visual
+ * spec, interactive panel, unknown kind or invalid graphic. */
+function normalizeStaticGraphicAlias(block,strict=false){
+  if(!block||typeof block!=='object'||Array.isArray(block)||Object.getPrototypeOf(block)!==Object.prototype||
+     block.type!=='visual'||!['bars','donut','vectors','comparison','status'].includes(block.kind)||
+     Object.hasOwn(block,'spec')||Object.keys(block).some(key=>!DOCUMENT_CONTRACT.blocks.graphic.fields.includes(key)))return block;
+  const candidate={...block,type:'graphic'};
+  try{semanticGraphic(candidate);}catch(error){if(strict)throw error;return block;}
+  return candidate;
+}
+function normalizeGraphicDocumentAliases(document){
+  if(!Array.isArray(document.blocks)||document.blocks.length>12)return document;
+  let changed=false;
+  const normalize=block=>{const next=normalizeStaticGraphicAlias(block);changed||=next!==block;return next;};
+  const blocks=document.blocks.map(block=>{
+    if(block?.type!=='group'||!Array.isArray(block.blocks)||block.blocks.length>4)return normalize(block);
+    const children=block.blocks.map(normalize);
+    return children.some((child,i)=>child!==block.blocks[i])?{...block,blocks:children}:block;
+  });
+  return changed?{...document,blocks}:document;
+}
 function normalizeLearningDocumentAlias(input){
-  if(!input||typeof input!=='object'||Array.isArray(input)||Object.getPrototypeOf(input)!==Object.prototype||input.type===undefined)return input;
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.getPrototypeOf(input)!==Object.prototype)return input;
+  if(input.type===undefined)return normalizeGraphicDocumentAliases(input);
   if(input.type!=='learning')throw Error('Unknown document type: '+String(input.type));
   const {type,...document}=input;
   const blocks=document.blocks;
@@ -192,6 +216,7 @@ function validateDocumentSpec(input,{partialArticle=false}={}){
     if(block&&block.type===undefined&&block.kind===undefined&&typeof block.html==='string'&&Object.keys(block).every(k=>DOCUMENT_CONTRACT.blocks.figure.fields.includes(k)))block={type:'figure',...block};
     if(block&&['Flow','RelationGraph','Timeline','Diagram','Animation'].includes(block.kind)&&block.spec&&(!block.type||block.type==='visual')){const {title,...rest}=block;block={...rest,type:'visual',spec:{...block.spec,...(!block.spec.title&&title?{title}:{})}};}
     if(!block||typeof block!=='object'||Array.isArray(block))throw Error('Invalid document block');
+    block=normalizeStaticGraphicAlias(block,true);
     const contract=DOCUMENT_CONTRACT.blocks[block.type];if(contract)for(const key of Object.keys(block))if(!contract.fields.includes(key))throw Error('Unknown '+block.type+' field: '+key);
     if(insideGroup&&!['graphic','chart','visual','figure','experiment'].includes(block.type))throw Error('Group children must be existing visual blocks; nested groups, text and quizzes are not supported');
     if(block.type==='group'){

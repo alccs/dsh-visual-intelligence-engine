@@ -1,12 +1,12 @@
 {
   "version": "0.35.0",
   "uncompressedBytes": {
-    "client": 1015571,
+    "client": 1025248,
     "threeChunk": 681953,
-    "host": 776279
+    "host": 803056
   },
   "promptCharacters": {
-    "entry": 196,
+    "entry": 299,
     "study": 395,
     "primaryTool": 6600
   },

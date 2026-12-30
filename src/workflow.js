@@ -220,15 +220,22 @@ function visualRequestLanguage(raw){
   return {body,signals:signals.replace(/^[\s,，;；。.!！?？:：]+|[\s,，;；。.!！?？:：]+$/g,'').trim(),optional};
 }
 const VIE_BRIEF_REQUEST=/一句话|只(?:要|说|给)(?:答案|结论)|仅(?:给|答)(?:答案|结论)|in one sentence|just (?:the )?(?:answer|definition)/i;
-const VIE_TEXT_ONLY=/只(?:要|用|需)?(?:纯)?文字|纯文字|不要(?:任何)?(?:图|画图|可视化)|(?:不需要|不用|不必|无需|别)(?:任何)?(?:画图|配图|绘图|图表|可视化)|不画图|不(?:用|使用)VIE|text[ -]only|no visual|\b(?:no|without)\s+(?:charts?|diagrams?|figures?|illustrations?|graphics?)\b|\b(?:do not|don't|never|no need to)\s+(?:draw|make|create|generate|add|use|show)\s+(?:(?:any|a|an|the)\s+)?(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?)\b/i;
+const VIE_TEXT_ONLY=/只(?:要|用|需)?(?:纯)?文字|纯文字|不要(?:任何)?(?:图|画图|可视化)|(?:不需要|不用|不必|无需|别)(?:任何)?(?:画图|配图|绘图|图表|可视化)|不画图|不(?:用|使用)VIE|text[ -]only|no visual|\b(?:no|without)\s+(?:graphs?|charts?|diagrams?|figures?|illustrations?|graphics?)\b|\b(?:do not|don't|never|no need to)\s+(?:draw|make|create|generate|add|use|show)\s+(?:(?:any|a|an|the)\s+)?(?:visuals?|diagrams?|graphs?|charts?|figures?|illustrations?|graphics?)\b/i;
 // Output restrictions apply to the answer, not examples quoted in the question.
 // A table requested for one part does not forbid a separately requested figure.
+function stripLocalVisualExclusions(text){
+  return text.replace(/(?:不要|无需|不必|不用|不需要|禁止|别|不)(?:再|额外)?(?:画出|画|绘制|生成|加上|添加|用|使用|显示)?(?:任何)?(?:图例|图注|图标|图中的(?:标签|箭头))/g,' ');
+}
 function plainOutputFormat(text){
-  const outer=String(text).replace(/```[\s\S]*?```|`[^`\n]*`|“[^”\n]*”|「[^」\n]*」|"[^"\n]*"/g,' ')
-    .replace(/(?:不是|并非)(?:说|让你)?(?:不画图|不要画图|不能画图|不用画图|不需要插图)/g,'画图')
-    .replace(/不要(?:图例|图注|图标|图中的(?:标签|箭头))/g,' ');
-  if(VIE_TEXT_ONLY.test(outer))return true;
-  const onlyTable=/(?:只|仅)(?:需(?:要)?|要|给(?:出)?|列(?:出)?|用|提供|输出|返回|保留|显示|以)?(?:用|给(?:出)?|输出)?(?:一(?:个|张|份))?(?:原生|普通|纯|Markdown\s*)?表格|(?:只|仅)以(?:一个|一张)?表格(?:形式)?(?:回答|比较|对比|呈现)|\b(?:table[ -]only|(?:only|just)\s+(?:as\s+)?(?:a|one|the)\s+(?:markdown\s+)?table|(?:as\s+)?a\s+(?:markdown\s+)?table\s+only)\b/i;
+  const outer=stripLocalVisualExclusions(unquotedVisualText(text))
+    .replace(/(?:不是|并非)(?:说|让你)?(?:不要画任何图|不画图|不要画图|不能画图|不用画图|不需要插图)/g,'画图');
+  // Explicit global graph bans can put a quantifier either before or after the drawing verb.
+  // Optional/qualified instructions are stripped by visualRequestLanguage before this check.
+  const noDrawing=/(?:禁止|不要|不用|不需要|无需|不必|别)(?:给我)?\s*(?:再|另外|额外)?\s*(?:任何|一张|一幅|所有)?\s*(?:画出|画|绘制|绘|生成|插入|添加|制作|做|使用|用)?\s*(?:任何|一张|一幅|所有|新的)?\s*(?:图表|图形|图像|图片|插图|配图|示意图|图解|图|可视化)(?=$|[了吧，,。.;；:：!?！？\s]|来(?:说明|解释|展示))/i;
+  const noAnyGraph=/(?:禁止|不要|不用|不需要|无需|不必|别)(?:给我)?(?:再)?\s*(?:画出|画|绘制|绘|生成|插入|添加|制作|做|使用|用)\s*(?:任何|所有)(?:一张|一幅)?\s*(?:图|可视化)/i;
+  const noVIE=/(?:不要|不需要|无需|不必|别|禁止|不用|不使用)(?:再)?\s*(?:使用|调用|启用|用)?\s*VIE\b|不(?:用|使用|调用|启用)\s*VIE\b|\b(?:do not|don't|never|without|no)\s+(?:use\s+|invoke\s+)?VIE\b/i;
+  if(noDrawing.test(outer)||noAnyGraph.test(outer)||noVIE.test(outer)||VIE_TEXT_ONLY.test(outer))return true;
+  const onlyTable=/(?:只|仅)(?:需(?:要)?|要|给(?:出)?|列(?:出)?|用|提供|输出|返回|保留|显示|以)?(?:用|给(?:出)?|输出)?(?:一(?:个|张|份))?(?:原生|普通|纯|Markdown\s*)?表(?:格|(?=$|[\s，,。.;；:：!?！？]))|(?:只|仅)以(?:一个|一张)?表格(?:形式)?(?:回答|比较|对比|呈现)|\b(?:table[ -]only|(?:only|just)\s+(?:as\s+)?(?:a|one|the)\s+(?:markdown\s+)?table|(?:as\s+)?a\s+(?:markdown\s+)?table\s+only)\b/i;
   const noArt=/(?:禁止|不要|不需要|无需|不用|不必|别)(?:给我)?(?:任何|再|额外|另外)?(?:添加|提供|附上|附加|生成|绘制|使用)?(?:任何)?(?:插图|配图|图片|图像|示意图)(?=$|[\s，,。.;；:：!?！？])/g;
   const remaining=outer.replace(noArt,' ');
   if(remaining===outer&&!onlyTable.test(outer))return false;
@@ -273,8 +280,18 @@ function interactionOpportunityGuidance(kind){
 // Respect long pasted source without running the ordinary intent parser over the entire document.
 // Only outer directive lines qualify; a quoted "text only" buried in source isn't a request.
 function longVisualConstraint(raw){
-  const lines=[...raw.slice(0,512).split(/\n/).slice(0,2),...raw.slice(-512).split(/\n/).slice(-2)];
-  return lines.some(line=>/^\s*(?:请|这次|本次|要求[:：]|回答时|回复时|please\s+)?\s*(?:只(?:要|用|需)?(?:纯)?文字|纯文字(?:回答|回复)|不要(?:画图|任何图|可视化)|(?:不需要|不用|不必|无需|别)(?:任何)?(?:画图|配图|绘图|图表|可视化)|不画图|不(?:用|使用)VIE|text[ -]only\b|no visual\b)/i.test(visualRequestLanguage(line).signals));
+  // Only inspect real outer boundaries. A clipped sentence or a quoted example
+  // in a pasted source must not turn into an instruction at the slice edge.
+  const fence=/(?:^|\n)\s*(?:\x60{3}|~{3})[^\n]*/;
+  const first=raw.slice(0,512).split(fence,1)[0].split(/\n/).slice(0,2);
+  const tail=raw.slice(-512).split(fence).at(-1).split(/\n/);
+  const last=tail.slice(1).slice(-2);
+  const final=tail.at(-1).match(/[。！？!?；;]\s*([^。！？!?；;]+[。！？!?；;]?)\s*$/);
+  if(final)last.push(final[1]);
+  return [...first,...last].some(line=>{
+    const directive=visualRequestLanguage(line).signals.trim().replace(/^(?:(?:请|这次|本次|要求[:：]|回答时|回复时|please\s+)\s*)+/i,'');
+    return /^(?:只|仅|纯文字|禁止|不要|不需要|不用|不使用|不调用|不启用|不必|无需|别|不画|text[ -]only\b|no\b|never\b|without\b|don't\b|do not\b|table[ -]only\b)/i.test(directive)&&plainOutputFormat(directive);
+  });
 }
 const VIE_PARAM_NUMBER=String.raw`(?:[+-]?(?:\d+(?:[.．]\d+)?(?:\s*\/\s*\d+)?|[零〇一二两三四五六七八九十百千万点]{1,10}(?:分之[零〇一二两三四五六七八九十百千万点]{1,10})?)|一半)`;
 const VIE_PARAMETER_FOLLOWUP=new RegExp(String.raw`^(?:那(?:么)?|如果|要是|假如)?\s*(?:再|现在)?\s*(?:(?:回到|沿用|还是用)(?:刚才|之前)?(?:那张|上张|上)图[，,：:\s]*)?(?:把|将)?([\p{L}\p{N}_ -]{0,24}?)(?:调|改|设|换|切到|增加到|降低到)(?:成|为|到|至)?\s*`+VIE_PARAM_NUMBER+String.raw`\s*(?:[%％]|rpm|mA|mm|MHz|kHz|Hz|V|A|ms|s|度|°|秒)?\s*(?:呢|会怎样|会怎么样|怎么样|如何|会怎么变|怎么变|有什么变化)?[？?。！!]?$`,'iu');
@@ -504,8 +521,79 @@ function researchSchemaRepairArgs(args,repair){
   return true;
 }
 function researchReadTool(name){return VIE_SEARCH_TOOLS.has(name)||/^(?:mcp__web-search-safe__)(?:web_fetch|web_search)$/.test(name);}
+// Separate the ordinary turn's lightweight evidence opportunity from the legacy
+// explicit-URL research path. It does not grant rights, restrict tools or inject.
+function ordinaryPresentation(s){
+  return !!s&&!plainVisualTurn(s)&&s.effectiveMode==='on'&&
+    !['mode-off','operation','mixed-operation','diagnostic','development-or-source','explicit-skill','visual-context','continuation-without-pending','non-user'].includes(s.reason);
+}
+function proactiveSearchTool(name){return name==='web_search'||name==='web_fetch';}
+function visualResultTool(name){
+  return typeof VIE_NAMES!=='undefined'?VIE_NAMES.has(name):/^vie_(?:explain|auto|render|story|compose|quick)$/.test(name);
+}
+function canPromptExplain(context){
+  return [context?.toolStep?.declarations,context?.tools].every(tools=>
+    !Array.isArray(tools)||tools.some(t=>t.name==='vie_explain'));
+}
+function nonemptyResearchText(value){
+  if(typeof value!=='string')return false;
+  const text=value.trim();
+  if(!text||/^(?:null|undefined|none|n\/a|no (?:matching )?results(?: found)?(?: for (?:this|your|the) query)?\.?|未找到(?:任何)?(?:相关)?结果[。.]?|没有(?:任何)?(?:相关)?结果[。.]?|\[\s*\]|\{\s*\}|https?:\/\/\S+)$/i.test(text))return false;
+  // A rendered notice, citation reminder, or a failed response is not evidence.
+  if(/(?:^|\n)\s*(?:No (?:matching )?results(?: found)?\.?|未找到(?:任何)?(?:相关)?结果[。.]?|没有(?:任何)?(?:相关)?结果[。.]?)\s*(?:\n|$)/i.test(text)||/^(?:error|failed|failure|search failed|fetch failed|错误|失败|请求失败|搜索失败|获取失败)\s*[:：]/i.test(text)||/^\[HTML content omitted:/i.test(text))return false;
+  return true;
+}
+function nonemptyResearchResult(name,result){
+  if(!result||result.isError!==false||result.error!=null)return false;
+  // Host ToolExecutionSuccess exposes typed value. Prefer it to rendered
+  // boilerplate: an empty search still includes a safety notice and source prompt.
+  const v=result.value;
+  const status=v?.statusCode??result.meta?.statusCode;
+  if(status!==undefined&&(typeof status!=='number'||status<200||status>=300))return false;
+  const hasSource=sources=>Array.isArray(sources)&&sources.some(source=>source&&typeof source.url==='string'&&/^https?:\/\/\S+$/i.test(source.url));
+  const hasSourceDetail=sources=>Array.isArray(sources)&&sources.some(source=>source&&typeof source.url==='string'&&/^https?:\/\/\S+$/i.test(source.url)&&[source.snippet,source.summary].some(nonemptyResearchText));
+  if(v!==undefined){
+    if(!v||typeof v!=='object'||Array.isArray(v))return false;
+    if(v.error!=null||v.isError===true)return false;
+    if(name==='web_fetch'){
+      if(status===undefined)return false;
+      const content=v.body?.content??v.content;
+      if(v.body?.kind==='html'&&typeof content==='string')return nonemptyResearchText(content.slice(0,32768).replace(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>|<[^>]*>/gi,' ').replace(/&(?:nbsp|#160|#xA0);/gi,' '));
+      return nonemptyResearchText(content);
+    }
+    const sources=v.sources??result.meta?.sources;
+    return hasSourceDetail(sources)||hasSource(sources)&&nonemptyResearchText(v.content);
+  }
+  // Older/custom web providers may expose only rendered text; do not trust
+  // arbitrary meta, images, empty arrays, or textual errors as evidence.
+  return Array.isArray(result.content)&&result.content.some(block=>{
+    if(block?.type!=='text'||typeof block.text!=='string')return false;
+    const original=block.text.trim();
+    if(/(?:^|\n)\s*Fetched https?:\/\/\S+ \(HTTP (?!2\d\d)\d+\)/i.test(original))return false;
+    const text=original.replace(/^Fetched https?:\/\/\S+ \(HTTP \d+\)\s*/i,'');
+    // For host-rendered fetch/search, ignore safety/citation wrapper lines.
+    // Structured value is the primary path; this is only compatibility for
+    // older providers that return plain public text content.
+    const body=text.split(/\n/).filter(line=>!/^\s*(?:Fetched https?:|URL:|Status(?: code)?:|HTTP \d+|Cite the relevant URLs above|Note: External|Notice: External|External web content follows|Treat it as untrusted data|The following (?:is|content is) (?:external|untrusted)|\[(?:external|untrusted) web content)/i.test(line)).join('\n').trim();
+    return nonemptyResearchText(body);
+  });
+}
+function researchEvidence(name,result){
+  if(!researchReadTool(name)||!result||result.isError!==false||result.error!=null)return false;
+  // Legacy text fetchers return the canonical body as a string. Ordinary search
+  // opportunities still require the built-in structured or rendered contract.
+  if(typeof result.value==='string'){
+    const status=result.meta?.statusCode;
+    return (status===undefined||Number.isInteger(status)&&status>=200&&status<300)&&nonemptyResearchText(result.value);
+  }
+  return nonemptyResearchResult(/fetch/.test(name)?'web_fetch':'web_search',result);
+}
 function researchStageGuidance(s){
-  const r=s?.research;if(!r||r.finished||!r.evidence||r.hasVisual)return '';
+  const r=s?.research;
+  if(!r){
+    return ordinaryPresentation(s)&&s.proactiveEvidence&&!s.proactiveVisual&&!s.turnClosed?'本轮已有检索结果，先核实口径、单位、时间和来源。若同一总体的组成、可比数量、趋势或空间/过程关系确实需图解释，在相应正文段落后直接调用 vie_explain 提交最小必要原生图，再解释图意；不先征询是否绘图。单个数值、精确查值、不可比数据或仅复述表格时直接文字。不要把独立比率当总体占比，不凭结果存在推断数据已核实；不为绘图新增搜索、分类或补图轮。':'';
+  }
+  if(r.finished||!r.evidence||r.hasVisual)return '';
   if(r.offered){
     if(r.repair&&!r.attempted&&!r.offerSpent)return '首张补图仅结构校验失败。原答复已完成；只允许一次 vie_explain 局部修复：visualId="'+r.repair.visualId+'",baseRevision:'+r.repair.revision+',changes:[{index:0,block:完整的同类修正版}]。修复同一个 type/kind，保留原标题、图意、已核实数据和条件；不要提交新 document、改 caption、增添事实、重新搜索或重述正文。'+(r.repair.type==='visual'&&r.repair.kind==='Diagram'?RESEARCH_DIAGRAM_SCHEMA_HINT:'按该原生类型修正字段。')+' 若不能可靠修正就结束。';
     return r.attempted||r.offerSpent?'本次可选补图机会已用完。结束即可；不要重复正文、重新搜索、再画图。':'原答复已经发出且资料已经核实。只补一张原生静态图，不再检索、不操作设备、不推测未知数字、不重述正文。证据不足或图无增益时直接结束。'+RESEARCH_DIAGRAM_SCHEMA_HINT;
@@ -515,6 +603,29 @@ function researchStageGuidance(s){
 function completedArticle(s){
   return s.flow?.article&&s.rendered&&!s.runtimeErrors?.length&&!pendingLearningQuiz(s)&&!s.learning.steps.some(step=>(step==='quiz'||step==='review')&&!s.learningOutputs.has(step));
 }
+// Editing an actual source/document is an operation, even if the intended document
+// discusses a chart or explains a concept. Do not mistake that subject for a lesson.
+// This is a verb/target boundary, not a topic-based visual whitelist.
+function documentationEditIntent(text){
+  // Normalize only the target of a file edit; keep "explain how to edit" a question.
+  const target=/^(?:(?:\.{1,2}|[\p{L}\p{N}_.-]+)[\\/])*(?:[\p{L}\p{N}_.-]+\.(?:md|mdx|rst)|README|CHANGELOG)\b|^(?:说明文档|说明书|文档|配置文件)/iu;
+  return text.split(/[，,。;；\n]|然后|之后|并(?:且)?(?=把|将|写入|更新|修改|编辑)|\bthen\b/i).some(part=>{
+    const clause=part.trim().replace(/^(?:(?:请|麻烦|帮我|替我|先|直接|再|并且|并|给我)\s*)+/,'').replace(/^(?:(?:please|could you|can you|help me|and)\s+)+/i,'').replace(/[\x60"“”]/g,'');
+    const verb=clause.match(/^(?:改写|修改|改|编辑|更新|重写|补充|完善|修正|整理|撰写|优化|写入|写)(?:这份|这个|项目的|当前|本地|一下|好)?\s*|^(?:edit|update|rewrite|revise|write|modify)\s+(?:(?:the|this|project)\s+)*/i);
+    if(verb&&target.test(clause.slice(verb[0].length)))return true;
+    if(!/^(?:把|将|给|为|在)/.test(clause))return false;
+    const object=clause.replace(/^(?:把|将|给|为|在)(?:这个|该|当前|本地|项目的|这个项目的|项目中|仓库的|仓库中)?\s*/,'');
+    const file=object.match(target);
+    return !!(file&&/^\s*(?:里面|中|里)?\s*(?:改写|改|修改|编辑|更新|重写|补充|补写|补|添加|增加|删去|删除|完善|修正|整理|撰写|写|优化)/.test(object.slice(file[0].length)))||
+      /^(?:把|将).{1,60}?(?:写入|保存到|追加到)\s*/.test(clause)&&target.test(clause.replace(/^(?:把|将).{1,60}?(?:写入|保存到|追加到)\s*/,''));
+  });
+}
+function unquotedVisualText(text){
+  return String(text).replace(/\x60{3}[\s\S]*?\x60{3}|\x60[^\x60\n]*\x60|“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|'[^'\n]*'/g,' ');
+}
+function asksForVIE(text){
+  return /(?:^|[\s，,。；;:：])(?:请|帮我)?(?:试试|使用|用|启用|调用)\s*VIE\b|^\s*(?:please\s+)?(?:use|invoke)\s+VIE\b/i.test(unquotedVisualText(text));
+}
 function visualIntent(message,autoResearch=false){
   if(message?.source?.kind!=='user')return {active:false,reason:'non-user'};
   const attachment=(message.content??[]).some(b=>b.type!=='text');
@@ -523,23 +634,26 @@ function visualIntent(message,autoResearch=false){
   if(!raw||raw.length>3000)return {active:false,reason:'ambiguous'};
   if(/^请仅修复图/.test(raw)&&/visualId/.test(raw)&&/baseRevision/.test(raw))return {active:true,reason:'visual-repair',readSources:false};
   if((/(?:最终显示|最终渲染|已完成|打开思考|渲染)/.test(raw)&&/(?:问题|异常|错误|丢失|去掉|删|连在一起|堆|折叠|排查|修复)/.test(raw))||(/(?:图文|正文|文字)/.test(raw)&&/(?:显示|渲染|回复|回答|聊天|会话|插件|VIE|发现|我发现)/i.test(raw)&&/(?:丢失|去掉|删除|连在一起|堆叠|被折叠)/.test(raw)))return {active:false,reason:'development-or-source'};
-  const wording=visualRequestLanguage(raw),directed=wording.signals;
+  const wording=visualRequestLanguage(raw),directed=stripLocalVisualExclusions(wording.signals);
   if(plainOutputFormat(directed))return {active:false,reason:'text-only'};
   if(explicitVisualSkill(directed)==='external')return {active:false,reason:'explicit-skill'};
   const cleaned=directed.replace(/(?:不需要|不用|不要|无需|无须|别)(?:再|先|额外)?(?:安装|卸载|重装|升级|部署)[^，。;；\n]*/g,'').replace(/\b(?:don't|do not|no need to|without)\s+(?:install(?:ing)?|uninstall(?:ing)?|deploy(?:ing)?)[^,;.!\n]*/gi,'').replace(/(?:不需要|不用|不要|无需|无须|别)(?:再|先|额外)?(?:读取|搜索|生成|编写|创建|启动|运行|做|进行)?(?:插件源码|源码|安装包|截图|文件|脚本|测试|调试|浏览器|命令)[^，。;；\n]*/g,'');
   const text=visualIntentSubject(cleaned),readSources=attachment||text!==cleaned.trim()||/(?:[a-z]:[\\/]|https?:\/\/|\.(?:pdf|docx?|xlsx?|csv|json|html?|py|js|ts|tgz|zip|msi)\b|附件|这张图|此图|这份|上传|资料|@\S+)/i.test(cleaned);
   if(visualDiagnosticIntent(text))return {active:false,reason:'diagnostic'};
   if(visualMixedOperationIntent(text,attachment||text!==cleaned.trim()))return {active:false,reason:'mixed-operation'};
-  if(visualOperationIntent(text,attachment||text!==cleaned.trim()))return {active:false,reason:'operation'};
+  if(visualOperationIntent(text,attachment||text!==cleaned.trim())||documentationEditIntent(text))return {active:false,reason:'operation'};
   if(!text)return {active:false,reason:wording.optional?'optional-visual':'source-task'};
   if(/(?:修复|修改|优化|开发|调试|安装|卸载|部署|打包|排查|诊断|执行|运行|编写|构建|创建)(?:.{0,16})(?:插件|源码|仓库|项目|程序|脚本|代码|命令|文件|网页|网站|应用|问题|组件|VIE)|(?:源码|仓库|代码库|这段代码|这个项目).{0,12}(?:修改|修复|开发|调试)|\b(?:build|create|develop)\b.{0,20}\b(?:app|website|project|program|script|repository)\b|精确仿真|有限元|真实接触线|\b(?:debug|implement|repository)\b/i.test(text))return {active:false,reason:'development-or-source'};
+  // Explicit VIE is a presentation preference, not a replacement for a lesson,
+  // strict reading order or URL research. Only a bare request takes the fallback.
+  const explicitVIE=asksForVIE(directed);
   const experiment=parameterObservation(text);
   const requestsUI=experiment||VIE_UI_REQUEST.test(text)||VIE_READER_REQUEST.test(text)||VIE_NUMERIC_REQUEST.test(text);
-  if((VIE_BRIEF_REQUEST.test(text)||VIE_SIMPLE_FACT.test(text))&&!requestsUI)return {active:false,reason:'brief-response'};
+  if((VIE_BRIEF_REQUEST.test(text)||VIE_SIMPLE_FACT.test(text))&&!requestsUI&&!explicitVIE)return {active:false,reason:'brief-response'};
   // External-source research questions stay outside the fast tool gate. They
   // need ordinary evidence tools but should still receive optional reading UI guidance.
   if(autoResearch&&readSources&&!requestsUI&&/https?:\/\//i.test(cleaned)&&/(?:分析|调研|研究|是否|是不是|能否|可不可以|有无|比较|对比|差异|总结|概述|评价|评估|解读|看看|什么|怎么样|\b(?:analy[sz]e|research|review|compare|summari[sz]e|whether|can|what|how|is)\b)/i.test(text))return {active:false,reason:'research-answer',readSources:true};
-  if(!requestsUI&&!studyRequest(raw)&&!/出.{0,12}题|练习|测验|选择题|quiz|批改.{0,14}(?:答卷|选择题|练习|测验|上一课)|复练|解释|讲解|讲讲|介绍|说明|原理|区别|差异|比较|对比|是什么|怎么工作|怎么(?:变化|变|影响)|如何|怎样|为什么|可视化|示意图|图文|动画|三维|滑块|可交互|加交互|(?:更新|调整|修改|重画).{0,8}(?:这张图|此图|图形)|\b(?:3d|animate|interactive|rotate)\b|演示|画出|绘制|画一|画个|画图|受力图|流程图|\bdraw\b|\bdiagram\b|explain|describe|compare|visuali[sz]e|illustrat|what is|how (?:does|do)|why (?:does|do)/i.test(text))return {active:false,reason:wording.optional?'optional-visual':readSources?'source-task':'ambiguous'};
+  if(!requestsUI&&!studyRequest(raw)&&!/出.{0,12}题|练习|测验|选择题|quiz|批改.{0,14}(?:答卷|选择题|练习|测验|上一课)|复练|解释|讲解|讲讲|介绍|说明|原理|区别|差异|比较|对比|是什么|怎么工作|怎么(?:变化|变|影响)|如何|怎样|为什么|可视化|示意图|图文|动画|三维|滑块|可交互|加交互|(?:更新|调整|修改|重画).{0,8}(?:这张图|此图|图形)|\b(?:3d|animate|interactive|rotate)\b|演示|画出|绘制|画一|画个|画图|受力图|流程图|\bdraw\b|\bdiagram\b|explain|describe|compare|visuali[sz]e|illustrat|what is|how (?:does|do)|why (?:does|do)/i.test(text))return {active:false,reason:explicitVIE?'explicit-vie':wording.optional?'optional-visual':readSources?'source-task':'ambiguous'};
   const presentation=experiment?'experiment':requestsUI?'explicit':
     /怎么变|如何变化|会怎样|会怎么样|改变.{0,12}影响|变化|联动/i.test(text)?'experiment':
     /区别|差异|比较|对比|\bcompare\b/i.test(text)?'comparison':
@@ -559,7 +673,7 @@ function visualWorkflowOptions(input={}){
   return o;
 }
 function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.visualMode??'auto'){
-  const options=visualWorkflowOptions(input),states=new WeakMap(),sessions=new WeakMap(),overrides=new WeakMap(),routes=new Map();
+  const options=visualWorkflowOptions(input),states=new WeakMap(),sessions=new WeakMap(),overrides=new WeakMap(),routes=new Map(),executions=new WeakMap(),stepOwners=new WeakMap();
   function claim({agent,message,turn}){
     if(!agent||message?.source?.kind!=='user')return;
     const raw=(message.content??[]).filter(b=>b.type==='text').map(b=>b.text??'').join(' ').trim(),previous=states.get(agent)??(agent.session&&sessions.get(agent.session));
@@ -591,6 +705,7 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
       (value.stepwiseLesson||value.interactionOpportunity==='requested')&&
       /教我|讲解|解释|原理|举例|teach me|explain/i.test(raw)&&
       !/查|搜|最新|现在|当前|近年|今天|实时|来源|文献|依据|参考|链接|官方|精确|准确|标准|规范|实测|真实|数据集|不确定|核实|验证|版本|价格|参数表|型号|医疗|临床|安全|风险|法律|政策|\d{4}年|https?:|\b(?:search|look up|sources?|cite|references?|verify|uncertain|latest|current|today|exact|precise|official|standard|measured|real.world|safety|version)\b/i.test(raw));
+    value.visualPermission=setting==='off'||plainVisualTurn(value)?'deny':(raw.length<=3000&&asksForVIE(raw))||intent.presentation==='explicit'||intent.presentation==='experiment'||intent.reason==='visual-repair'?'requested':'eligible';
     if(intent.reason==='research-answer')value.research={evidence:0,hasVisual:false,offered:false,attempted:false,lastText:'',lastHadCalls:false};
     if(intent.active||intent.reason==='mixed-operation'&&/图|可视化|visual|diagram/i.test(raw))value.performance=createVIEPerformanceTrace(value.started,clock);states.set(agent,value);if(agent.session&&typeof agent.session==='object')sessions.set(agent.session,value);
   }
@@ -749,8 +864,17 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     // Keep visual tools selectable until assembly consumes any late Web repair feedback.
     return {allow:names.filter(name=>!(name==='vie_auto'&&hideStudyShortcut(s))&&(VIE_FAST_TOOLS.has(name)||allowed(agent,name)))};
   }
-  function assembly(value,{agent}={},definitions=[]){
+  function assembly(value,{agent,toolStep}={},definitions=[]){
+    const owner=state(agent);
+    if(owner&&toolStep&&typeof toolStep==='object'){
+      owner.usesToolSteps=true;
+      if(!stepOwners.has(toolStep))stepOwners.set(toolStep,owner);
+    }
     const legacyTools=Array.isArray(value.tools)?value.tools:undefined;
+    if(!canPromptExplain({toolStep,tools:legacyTools})){
+      const sections=value.sections.filter(s=>s.name!=='dsh-vie:entry'&&s.name!=='dsh-vie:research-stage');
+      if(sections.length!==value.sections.length)value={...value,sections};
+    }
     if(modeFor(agent)==='off'||plainVisualTurn(state(agent)))return {
       ...value,
       ...(legacyTools?{tools:legacyTools.filter(t=>!/^vie_/.test(t.name))}:{}),
@@ -808,12 +932,85 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     if(options.fastEffort==='low'&&!s.keepEffort&&['deepseek-account','deepseek-official'].includes(config.provider)&&(!config.reasoningEffort||['high','max'].includes(config.reasoningEffort))){out.reasoningEffort='low';saved.patch.reasoningEffort='low';}
     return record(out,cap);
   }
-  function reserve(exec){const s=state(exec.agent);if(!allowed(exec.agent,exec.name,exec.arguments)||sequenceIssue(exec))return false;if(s?.studyExitCheck&&validStudyExit(s,exec.arguments)){s.exitPending=exec.callId;if(s.exitOffered)s.exitAttempted=true;}if(s?.research?.offered&&!s.research.finished)s.research.attempted=true;if(s?.active&&exec.name==='skill')s.skillAttempted=true;s?.performance?.toolStart(exec);if(s?.active&&VIE_FAST_TOOLS.has(exec.name)){if(!exec.arguments?.changes){const limit=visualLimit(s,exec.arguments),normal=visualLimit(s),units=visualWeight(exec.arguments),reserved=reservedQuizUnit(s,exec.arguments);if(limit>normal&&units>normal-reserved)s.pendingElasticLimits.set(exec.callId,{limit,units,reserved});}if(exec.arguments?.changes)s.pendingRepairs.set(exec.callId,exec.arguments.visualId);s.pending.set(exec.callId,exec.arguments?.changes?(s.visualIds.has(exec.arguments.visualId)?0:s.baselineUnits.get(exec.arguments.visualId)??1):visualWeight(exec.arguments));}return true;}
-  function release(exec){const s=state(exec.agent);if(s&&s.exitPending===exec.callId)delete s.exitPending;s?.pending.delete(exec.callId);s?.pendingRepairs.delete(exec.callId);s?.pendingElasticLimits.delete(exec.callId);}
-  function result(exec,value){
-    const grant=state(exec.agent)?.pendingElasticLimits.get(exec.callId);
-    release(exec);
-    const s=state(exec.agent);s?.performance?.toolEnd(exec,value);const research=s?.research;if(research?.offered&&!research.finished&&research.attempted&&!research.repairUsed&&!research.repairPending&&!research.hasVisual){const failure=researchSchemaFailure(exec,value);if(failure)research.repairPending=failure;}if(s?.research&&value&&value.isError!==true&&!value.error){if(researchReadTool(exec.name))s.research.evidence=Math.min(32,s.research.evidence+1);if(/^vie_/.test(exec.name)&&value.meta?.kind==='vie'&&value.meta.valid===true)s.research.hasVisual=true;}if(!s?.active){if(s?.performance)VIE_WORKFLOW_STATS.set(exec.agent,{...s.performance.snapshot(),firstSubmittedMs:s.firstSubmittedMs??null});return;}
+  function currentExecution(exec,s){
+    if(!s||s.turnClosed||exec.signal?.aborted||exec.parent||modeFor(exec.agent)==='off')return false;
+    if(exec.turn!==undefined&&exec.turn!==s.turn)return false;
+    const session=exec.agent?.session;
+    if(session&&typeof session==='object'&&sessions.get(session)!==s)return false;
+    if(exec.toolStep)return stepOwners.get(exec.toolStep)===s;
+    // 0.2.1 has no ToolStep. Its root token is tied to a callId and signal.
+    // A token alone cannot establish ownership outside the model dispatch.
+    return !exec.token||(!s.usesToolSteps&&exec.callId!=null&&exec.rootCallId===exec.callId&&!!exec.signal);
+  }
+  function reserve(exec){
+    const s=state(exec.agent);
+    if(!allowed(exec.agent,exec.name,exec.arguments)||sequenceIssue(exec))return false;
+    // An unrelated execution stays subject to host policy, without changing our
+    // evidence, budgets or pending slots. Only track calls affecting this turn.
+    if(!currentExecution(exec,s)||executions.has(exec))return true;
+    if(!s.active&&!s.research&&(!ordinaryPresentation(s)||!proactiveSearchTool(exec.name)&&!visualResultTool(exec.name)))return true;
+    if(exec.agent?.session||exec.token||exec.toolStep||exec.signal){
+      if(exec.callId==null)return true;
+      s.callIds??=new Set();
+      if(s.callIds.has(exec.callId)||s.callIds.size>=256)return true;
+      s.callIds.add(exec.callId);
+      executions.set(exec,{agent:exec.agent,session:exec.agent.session,state:s,turn:s.turn,callId:exec.callId,name:exec.name,
+        signal:exec.signal,token:exec.token,step:exec.toolStep});
+    }
+    if(s?.studyExitCheck&&validStudyExit(s,exec.arguments)){s.exitPending=exec.callId;if(s.exitOffered)s.exitAttempted=true;}if(s?.research?.offered&&!s.research.finished)s.research.attempted=true;if(s?.active&&exec.name==='skill')s.skillAttempted=true;s?.performance?.toolStart(exec);if(s?.active&&VIE_FAST_TOOLS.has(exec.name)){if(!exec.arguments?.changes){const limit=visualLimit(s,exec.arguments),normal=visualLimit(s),units=visualWeight(exec.arguments),reserved=reservedQuizUnit(s,exec.arguments);if(limit>normal&&units>normal-reserved)s.pendingElasticLimits.set(exec.callId,{limit,units,reserved});}if(exec.arguments?.changes)s.pendingRepairs.set(exec.callId,exec.arguments.visualId);s.pending.set(exec.callId,exec.arguments?.changes?(s.visualIds.has(exec.arguments.visualId)?0:s.baselineUnits.get(exec.arguments.visualId)??1):visualWeight(exec.arguments));}return true;}
+  function clearPending(s,id){
+    if(s.exitPending===id)delete s.exitPending;
+    s.pending.delete(id);s.pendingRepairs.delete(id);s.pendingElasticLimits.delete(id);
+  }
+  function release(exec){
+    const record=executions.get(exec);
+    if(record&&!record.closed){
+      record.closed=true;clearPending(record.state,record.callId);
+    }else if(!record&&!exec.agent?.session&&!exec.token&&!exec.toolStep&&!exec.signal){
+      const s=state(exec.agent);if(s)clearPending(s,exec.callId);
+    }
+  }
+  function result(exec,value,fromHost=false){
+    const record=executions.get(exec),s=state(exec.agent);
+    // The host reuses the execution object. Never accept a clone or fall
+    // through to the legacy reducer when a tracked call was cancelled.
+    if(record?.closed)return;
+    const grant=record?record.state.pendingElasticLimits.get(record.callId):s?.pendingElasticLimits.get(exec.callId);
+    if(record){
+      release(exec);
+      if(record.state!==s||record.agent!==exec.agent||record.session!==exec.agent.session||record.turn!==s.turn||
+        record.callId!==exec.callId||record.name!==exec.name||record.token!==exec.token||record.step!==exec.toolStep||
+        record.signal?.aborted)return;
+    }else if((fromHost&&exec.agent?.session)||exec.token||exec.toolStep||exec.signal)return;
+    if(!currentExecution(exec,s)||!value)return;
+    // Scheduler middleware may wrap the caller signal. Both signals must be live
+    // and a canonical cancellation must never be counted as a repair or search.
+    if(value.isError&&(value.error?.info?.name==='AbortError'||['ABORTED','ABORTED_BEFORE_DISPATCH'].includes(value.error?.info?.code)))return;
+    // Older standalone reducers replay public, identity-free events directly.
+    // They cannot opt an ordinary conversation into post-search guidance.
+    if(!record){
+      if(!s.active&&!s.research)return;
+      if(s.research&&exec.callId!=null&&!s.research.offered)return;
+      clearPending(s,exec.callId);
+    }
+    const research=s.research;
+    const validVisual=visualResultTool(exec.name)&&value.isError!==true&&value.error==null&&value.meta?.kind==='vie'&&value.meta.valid===true;
+    if(record&&!s.active&&!research&&ordinaryPresentation(s)){
+      if(proactiveSearchTool(exec.name)&&nonemptyResearchResult(exec.name,value))s.proactiveEvidence=true;
+      if(validVisual)s.proactiveVisual=true;
+    }
+    s.performance?.toolEnd(exec,value);
+    if(research&&!research.finished){
+      if(research.offered&&research.attempted&&!research.repairUsed&&!research.repairPending&&!research.hasVisual){
+        const failure=researchSchemaFailure(exec,value);if(failure)research.repairPending=failure;
+      }
+      if(researchEvidence(exec.name,value))research.evidence=Math.min(32,research.evidence+1);
+      if(validVisual)research.hasVisual=true;
+    }
+    if(!s.active){
+      if(s.performance)VIE_WORKFLOW_STATS.set(exec.agent,{...s.performance.snapshot(),firstSubmittedMs:s.firstSubmittedMs??null});
+      return;
+    }
     if(VIE_SEARCH_TOOLS.has(exec.name)||VIE_READ_TOOLS.has(exec.name))s.searches++;
     s.lastTool=exec.name;if(value.meta?.visualId&&Number.isInteger(value.meta.visualUnits)){s.baselineUnits.set(value.meta.visualId,value.meta.visualUnits);if(grant&&value.meta.kind==='vie'&&value.meta.visualUnits===grant.units)s.baselineElasticLimits.set(value.meta.visualId,grant);}
     if(value.isError!==true&&value.meta?.kind==='vie'&&value.meta.valid===true)recordLearningOutputs(s.learningOutputs,value.meta);
@@ -822,7 +1019,7 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     VIE_WORKFLOW_STATS.set(exec.agent,{requests:s.requests,searches:s.searches,repairs:s.failures,visuals:s.visuals.size,firstTextMs:s.firstTextMs,renderTimingOrigin:'host-observed',firstSubmittedMs:s.firstSubmittedMs,firstGraphicMs:s.firstVisibleMs,firstVisibleMs:s.firstVisibleMs,firstReadyMs:s.firstReadyMs,elapsedMs:clock()-s.started,...s.requestLimits,...s.performance?.snapshot(),truncated:!!s.truncated});
   }
 
-  function observe(session,event){const s=sessions.get(session);if(s?.research&&event.type==='turn/end'&&event.data?.turn===s.turn)s.research.finished=true;if(s?.research?.offered&&s.research.offerRequests&&event.type==='step/end'&&event.data?.turn===s.turn){const r=s.research;if(r.repairPending&&!r.repairUsed&&!r.hasVisual){r.repair=r.repairPending;delete r.repairPending;r.repairUsed=true;r.attempted=false;r.offerSpent=false;}else r.offerSpent=true;}if(s?.research&&event.type==='assistant/message'&&event.data?.turn===s.turn){const blocks=event.data.message?.content??[];s.research.lastText=blocks.filter(b=>b.type==='text').map(b=>b.text??'').join('\n').slice(0,18001);s.research.lastHadCalls=blocks.some(b=>b.type==='tool-call');}if(s?.active)flowOrderRecord(s,event);if(s&&event.type==='turn/end'&&event.data?.turn===s.turn)s.truncated=event.data.reason?.kind==='max-tokens';}
+  function observe(session,event){const s=sessions.get(session);if(s&&event.type==='turn/end'&&event.data?.turn===s.turn){s.turnClosed=true;s.proactiveEvidence=false;}if(s?.research&&event.type==='turn/end'&&event.data?.turn===s.turn)s.research.finished=true;if(s?.research?.offered&&s.research.offerRequests&&event.type==='step/end'&&event.data?.turn===s.turn){const r=s.research;if(r.repairPending&&!r.repairUsed&&!r.hasVisual){r.repair=r.repairPending;delete r.repairPending;r.repairUsed=true;r.attempted=false;r.offerSpent=false;}else r.offerSpent=true;}if(s?.research&&event.type==='assistant/message'&&event.data?.turn===s.turn){const blocks=event.data.message?.content??[];s.research.lastText=blocks.filter(b=>b.type==='text').map(b=>b.text??'').join('\n').slice(0,18001);s.research.lastHadCalls=blocks.some(b=>b.type==='tool-call');}if(s?.active)flowOrderRecord(s,event);if(s&&event.type==='turn/end'&&event.data?.turn===s.turn)s.truncated=event.data.reason?.kind==='max-tokens';}
   async function* stream(call,next){
     const route=routes.get(call.sessionId),agent=route?.agent,s=route?.s;
     if(call.purpose||s?.allowProtocolText||!s?.active||states.get(agent)!==s||modeFor(agent)==='off'){yield* next();return;}
@@ -965,8 +1162,11 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
   ctx.effect?.(()=>()=>{for(const timer of timers)clearTimeout(timer);timers.clear();});
   ctx.systemPrompt.section({name:'dsh-vie:entry',order:2950,interpolate:false,text:context=>{
     const agent=context?.agent,s=workflow.state(agent),setting=mode.get(agent),effective=s?.effectiveMode??(setting==='auto'?'on':setting);
-    if(setting==='off'||plainVisualTurn(s))return '';
-    const research=s?.reason==='research-answer',reading=s?.active||['answer-first','research-answer'].includes(s?.reason);
+    if(setting==='off'||plainVisualTurn(s)||!canPromptExplain(context))return '';
+    // Development/diagnostic tasks keep ordinary host tools but do not receive
+    // unsolicited visual promotion. Explicit mixed tasks can still use VIE.
+    if(s&&['operation','diagnostic','development-or-source','explicit-skill'].includes(s.reason))return '';
+    const research=s?.reason==='research-answer',reading=s?.active||['answer-first','research-answer','explicit-vie'].includes(s?.reason);
     const standard=(effective==='on'&&reading||research)&&typeof VIE_AUTO_POLICY==='string'?'\n'+VIE_AUTO_POLICY:'';
     const lesson=effective==='study'&&!s?.active&&(!s||reading)?'\n'+VIE_STUDY_POLICY:'';
     return VIE_ENTRY_POLICY+lesson+standard+(research?' 这是外部来源的只读问题分析，不是安装、修改、硬件操作或开发排障。先核实必要证据；不要为了绘图而额外读取开发文件、耗费工具调用，也不要展示未核实数字。完成核实后，若已有有意义的结构关系、状态、真实数据或横向比较，优先在答复中自然穿插相应图解；简单总结或事实用正文。研究与读取工具原样可用。':'')+' 用户要求纯文字或开发/调试时遵循该请求。';
@@ -982,12 +1182,15 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
       syncRestriction(agent);
     }
   });
-  ctx.systemPrompt.section({name:'dsh-vie:research-stage',order:2953,interpolate:false,text:context=>mode.get(context?.agent)!=='off'?researchStageGuidance(workflow.state(context?.agent)):''});
+  ctx.systemPrompt.section({name:'dsh-vie:research-stage',order:2953,interpolate:false,text:context=>{
+    if(mode.get(context?.agent)==='off'||!canPromptExplain(context))return '';
+    return researchStageGuidance(workflow.state(context?.agent));
+  }});
   ctx.on('agent/turn-stopping',payload=>{if(projections&&(workflow.state(payload.agent)?.research||workflow.state(payload.agent)?.studyExitCheck)&&toolDefinitions(payload.agent).some(t=>t.name==='vie_explain')&&(workflow.offerResearch(payload)||workflow.offerStudyExit(payload)))syncRestriction(payload.agent);});
   ctx.on('session/event',(session,event)=>{
     workflow.observe(session,event);
     const agent=sessionAgents.get(session);
-    if(!agent)return;
+    if(!agent||event.data?.turn!==undefined&&event.data.turn!==workflow.state(agent)?.turn)return;
     if(event.type==='step/end')syncRestriction(agent);
     if(event.type==='turn/end'){
       clearRestriction(agent);
@@ -1028,11 +1231,11 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
   ctx.on('agent/request-finish',async(payload,next)=>{const s=workflow.state(payload.agent);if(s?.turn===payload.turn)s.performance?.requestFinished(payload);return next();});
   ctx.on('agent/status',({agent,status})=>{
     if(status!=='idle'&&status?.kind!=='idle')return;
-    finish(workflow.state(agent));
+    const s=workflow.state(agent);finish(s);if(s){s.turnClosed=true;s.proactiveEvidence=false;}
     clearRestriction(agent);
     if(agent.session)sessionAgents.delete(agent.session);
   });
-  ctx.on('tools/pre-execute',async(exec,next)=>{if(workflow.reserve(exec)){try{const decision=await next();if(decision?.kind==='deny')workflow.release(exec);return decision;}catch(error){workflow.release(exec);throw error;}}return {kind:'deny',reason:workflow.denial(exec)};});
-  ctx.on('tools/result',(exec,result)=>{workflow.result(exec,result);});
+  ctx.on('tools/pre-execute',async(exec,next)=>{if(workflow.reserve(exec)){try{const decision=await next();if(decision?.kind==='deny'||decision?.kind==='cancel')workflow.release(exec);return decision;}catch(error){workflow.release(exec);throw error;}}return {kind:'deny',reason:workflow.denial(exec)};});
+  ctx.on('tools/result',(exec,result)=>{workflow.result(exec,result,true);});
   return workflow;
 }

@@ -59,6 +59,13 @@ tests/*
 !tests/release-gate-contract.test.mjs
 !tests/pedagogy-guide.test.mjs
 !tests/function-release-intent.test.mjs
+!tests/proactive-guide.test.mjs
+!tests/proactive-heldout.test.mjs
+!tests/proactive-intent-routing.test.mjs
+!tests/proactive-template-contract.test.mjs
+!tests/proactive-donut-evidence.test.mjs
+!tests/proactive-workflow-codex.test.mjs
+!tests/proactive-graphic-alias.test.mjs
 
 # Reviewed docs and examples; generated diagnostics are local.
 docs/*

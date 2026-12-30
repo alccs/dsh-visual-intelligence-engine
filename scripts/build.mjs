@@ -13,7 +13,13 @@ synchronizeVersion(root,version);
 const catalogContext={};vm.runInNewContext(fs.readFileSync(path.join(sourceRoot,'shared/catalog.js'),'utf8')+';this.reference=documentReference();this.policy=VIE_POLICY;',catalogContext);
 fs.mkdirSync(path.join(root,'docs'),{recursive:true});fs.writeFileSync(path.join(root,'docs/COMPONENTS.generated.md'),catalogContext.reference);
 fs.writeFileSync(path.join(root,'package/assets/components-reference.md'),catalogContext.reference);
-const skillPath=path.join(root,'package/assets/visual-lab-skill.md');const skill=fs.readFileSync(skillPath,'utf8').replace(/\r\n/g,'\n');fs.writeFileSync(skillPath,skill.replace(/^(# [^\n]+\n\n)[\s\S]*?(?=\n\n## )/,(_,heading)=>heading+catalogContext.policy));
+const experimentContext={};vm.runInNewContext(fs.readFileSync(path.join(sourceRoot,'shared/experiments.js'),'utf8')+';this.guide=experimentShortcutSkillGuide();',experimentContext);
+const skillPath=path.join(root,'package/assets/visual-lab-skill.md');const skill=fs.readFileSync(skillPath,'utf8').replace(/\r\n/g,'\n');
+const shortcutSection=/^(## 可选实验与兼容\n\n)[\s\S]*?(?=\n\nvie_quick\/vie_compose\/vie_story\/vie_render)/m;
+if(!shortcutSection.test(skill))throw Error('Missing managed optional experiment skill section');
+const updatedSkill=skill.replace(/^(# [^\n]+\n\n)[\s\S]*?(?=\n\n## )/,(_,heading)=>heading+catalogContext.policy)
+ .replace(shortcutSection,(_,heading)=>heading+experimentContext.guide);
+fs.writeFileSync(skillPath,updatedSkill);
 const buildFiles=folder=>fs.readdirSync(folder,{withFileTypes:true}).filter(entry=>!(folder.endsWith(path.join('assets','mobile'))&&entry.name.endsWith('.png'))).flatMap(entry=>entry.isDirectory()?buildFiles(path.join(folder,entry.name)):[path.join(folder,entry.name)]);
 const buildHash=createHash('sha256');for(const file of [...buildFiles(sourceRoot),...buildFiles(path.join(root,'package/assets')),path.join(root,'package/package.json')].sort()){buildHash.update(path.relative(root,file).replaceAll('\\','/'));const bytes=fs.readFileSync(file);buildHash.update(/\.(?:js|css|md|json|txt|svg)$/.test(file)?bytes.toString('utf8').replace(/\r\n/g,'\n'):bytes);}
 const buildId=buildHash.digest('hex').slice(0,16);

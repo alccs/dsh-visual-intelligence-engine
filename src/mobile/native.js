@@ -9,7 +9,11 @@ function vieNativeCard(meta,document){
       for(const block of document.blocks??[]){
         if(block.type==='graphic'&&['bars','donut'].includes(block.kind)){
           semanticGraphic(block); // The ordinary validator is also the adapter's authority.
-          children.push({type:'chart',kind:block.kind==='bars'?'bar':'donut',categories:block.items.map(i=>i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(block.unit?{unit:block.unit}:{})});
+          const percent=block.kind==='donut'&&graphicPercentUnit(block),rounded=percent&&graphicPercentTotal(block.items)!==100;
+          // The native donut contract does not expose an independent display
+          // share. Keep a rounded percentage snapshot exact with bar values.
+          children.push({type:'chart',kind:block.kind==='bars'||rounded?'bar':'donut',categories:block.items.map(i=>i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(percent?{unit:'%'}:block.unit?{unit:block.unit}:{})});
+          if(rounded)children.push({type:'text',text:block.items.map(i=>i.label+'：'+i.value+'%').join('；')+'。合计 '+graphicPercentTotal(block.items)+'%，保留原值。',tone:'muted'});
         }else if(block.type==='graphic'&&['comparison','status'].includes(block.kind)){
           semanticGraphic(block);
           // Native mobile bridge has no status-grid primitive; preserve every label/status as text.

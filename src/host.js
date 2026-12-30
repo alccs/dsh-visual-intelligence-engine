@@ -181,32 +181,44 @@ export function createStoryImplementation(){
 export function createAutoImplementation(){
  return defineVisualTool({
   name:'vie_auto',
-  description:'Optional shortcut: lab.planetary/gears/geartrain/worm/wave/process/vector. Other topics use vie_explain. worm: starts integer1..4, wheelTeeth integer20..80; geartrain: teeth array2..6, each18..80, inputSpeed -4..4. No preliminary skill load or UI code needed. Explain in Harness prose.',
+  description:autoTemplateGuide(),
   parameters:{
     query:{type:'string',description:'User subject, max500 characters.'},
     templateId:{type:'string',enum:TEMPLATE_IDS,description:'Optional explicit shortcut ID.'},
-    parameters:{type:'string',description:'Optional experiment parameters as JSON string, max2000 bytes; no fabricated measurements.'},
+    parameters:{type:'string',description:'Optional exact-template parameters as JSON object string, max2000 bytes. Omit unspecified fields for illustrative defaults; no fabricated measurements or cross-template field aliases.'},
     spec:{type:'string',description:'Legacy visual/story JSON string, max192KB.'},
     ...PRESENTATION_PARAMETERS
   },
   output:{schema:OUTPUT_SCHEMA,render:(_a,v)=>[{type:'text',text:v.note}],presentationMeta:(_a,v)=>v.meta},
   isConcurrencySafe:()=>true,
-  execute:async args=>{try{
+  execute:async args=>{let id,params,stage='query';try{
     const display=appearance(args);
     if(typeof args.query!=='string'||!args.query.trim()||args.query.length>500)throw Error('Query must contain 1–500 characters');
     const routing=routeTemplate(args.query);
     if(routing.reason==='user requested no visual')throw Error('User requested text only');
-    const id=args.templateId|| (routing.status==='matched'?routing.id:null);
+    id=args.templateId|| (routing.status==='matched'?routing.id:null);
     if(!id)throw Error('No shortcut matched. This topic is still supported: use vie_explain for graphics and explain in Harness prose. Candidate shortcuts: '+routing.candidates.map(c=>c.id).join(', '));
+    stage='parameters';
     if(args.parameters!==undefined&&(typeof args.parameters!=='string'||new TextEncoder().encode(args.parameters).length>2000))throw Error('Invalid parameters size');
+    try{params=args.parameters===undefined?{}:JSON.parse(args.parameters);}catch{throw Error('Invalid parameters JSON object string');}
+    stage='spec';
     if(args.spec!==undefined&&(typeof args.spec!=='string'||new TextEncoder().encode(args.spec).length>196608))throw Error('Invalid spec size');
-    const params=args.parameters===undefined?{}:JSON.parse(args.parameters);
-    const spec=args.spec===undefined?undefined:JSON.parse(args.spec);
+    let spec;try{spec=args.spec===undefined?undefined:JSON.parse(args.spec);}catch{throw Error('Invalid spec JSON object string');}
+    const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+    stage=t?.family==='compose'||t?.family==='story'||spec!==undefined?'spec':'parameters';
     const scene=buildTemplateScene({templateId:id,parameters:params,spec});
     const p=new VIEStream();p.push(scene.source);p.finish();const snap=p.snapshot();
     if(!snap.complete||snap.errors.length)throw Error(snap.errors[0]||'Invalid scene');
     return {note:'已呈现交互解释：'+scene.title,meta:{kind:'vie',mode:'auto',title:scene.title,templateId:id,route:routing.status==='matched'&&id===routing.id?routing.confidence:'explicit',source:scene.source,valid:true,...display}};
-  }catch(e){return {note:'VIE 自动路由失败：'+e.message,meta:{kind:'vie',mode:'auto',source:'',valid:false,error:String(e.message)}};}
+  }catch(e){
+    const selected=Object.hasOwn(TEMPLATE_REGISTRY,id)?id:null;
+    const hint=autoTemplateFailureHint(selected,params),error=String(e.message);
+    const textOnly=error==='User requested text only';
+    const repairHint=textOnly?'Do not submit a visual; answer in native prose.':hint.repairHint;
+    const errorCode=textOnly?'VIE_TEMPLATE_TEXT_ONLY':selected?'VIE_TEMPLATE_INVALID':'VIE_TEMPLATE_ROUTE';
+    const errorPath=selected?(hint.unknownParameters.length?'parameters':stage):'templateId';
+    return {note:'VIE 自动路由失败：'+error+'。'+repairHint,meta:{kind:'vie',mode:'auto',source:'',valid:false,error,errorCode,errorPath,templateId:selected,allowedParameters:hint.allowedParameters,unknownParameters:hint.unknownParameters,unknownParameterCount:hint.unknownParameterCount,unknownParametersOmitted:hint.unknownParametersOmitted,repairHint}};
+  }
   },
   presentCall:()=>({card:'generic',title:'Visual Interactive Engine（智能图文交互引擎） · 智能匹配',kind:'other'}),
   presentResult:(_a,r)=>r.isError?undefined:{card:'generic',title:'Visual Interactive Engine（智能图文交互引擎） · 图文解释',kind:'other'}

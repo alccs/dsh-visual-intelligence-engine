@@ -997,6 +997,36 @@ const TEMPLATE_REGISTRY=freezeEntries({
   'story.multi':{id:'story.multi',family:'story',title:'多画面图文',description:'一至四张可视化图文混排，动画优先',parameters:Object.freeze(['spec']),terms:Object.freeze([...story.zh,...story.en])}
 });
 const TEMPLATE_IDS=Object.freeze(Object.keys(TEMPLATE_REGISTRY));
+/** Resolve exact template fields. Legacy presets reuse their existing field
+ * lists; visual/story use spec only. */
+function templateParameterKeys(id){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ if(!t)return [];
+ if(t.family==='experiment')return Object.keys(EXPERIMENT_PARAMETERS[t.template]);
+ return t.family==='quick'?[...t.parameters]:[];
+}
+function describeAutoTemplate(id){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ if(!t)return '';
+ if(t.family==='experiment')return describeExperimentParameters(t.template);
+ if(t.family==='quick')return t.parameters.length?t.parameters.join(', '):'parameters={} only';
+ return 'Use spec object (JSON string), parameters omitted or {}; prefer vie_explain for new documents.';
+}
+function autoTemplateGuide(){
+ const full=new Set(['lab.gears','lab.worm','lab.geartrain']);
+ const experiments=TEMPLATE_IDS.filter(id=>TEMPLATE_REGISTRY[id].family==='experiment').map(id=>id+': '+(full.has(id)?describeAutoTemplate(id):templateParameterKeys(id).join(','))).join('; ');
+ return 'Optional exact shortcuts. parameters JSON string; omit only unspecified fields for illustrative defaults, never remap values. '+experiments+'. Full contract on error. Other topics use vie_explain. Explain in native prose.';
+}
+function autoTemplateFailureHint(id,parameters){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ const allowedParameters=templateParameterKeys(id);
+ const externalKeys=isPlain(parameters)?Object.keys(parameters).filter(k=>!allowedParameters.includes(k)):[];
+ const rejected=parameterDiagnostics(externalKeys),unknownParameters=rejected.names;
+ const details={allowedParameters,unknownParameters,unknownParameterCount:rejected.count,unknownParametersOmitted:rejected.omitted};
+ if(!t)return {...details,repairHint:'No matching shortcut. Use vie_explain (native document), or choose an exact supported template ID.'};
+ const instruction=t.family==='experiment'||t.family==='quick'?'Use parameters as a JSON object string, not spec. Omit only unspecified fields for illustrative defaults. Never discard or remap user values; if the shortcut does not fit, use vie_explain.':'Use a validated spec object as a JSON string, not parameters; for a new document prefer vie_explain.';
+ return {...details,repairHint:id+' contract: '+describeAutoTemplate(id)+'. '+(rejected.count?'Correct all unsupported fields reported as quoted diagnostic data; do not reinterpret names or values. ':'')+instruction};
+}
 function describeTemplateCatalog(){
  return TEMPLATE_IDS.map(id=>{const t=TEMPLATE_REGISTRY[id];return `${id}: ${t.description} (${t.parameters.join(',')||'无参数'})`;});
 }
@@ -1027,8 +1057,10 @@ function routeTemplate(query,{maxCandidates=3}={}){
  return {status:'matched',id:top.id,confidence:!second||top.score>=second.score+3?'high':'medium',candidates};
 }
 function buildTemplateScene({templateId,parameters={},spec}={}){
- const entry=TEMPLATE_REGISTRY[templateId];if(!entry)throw Error('Unknown template ID');
+ const entry=Object.hasOwn(TEMPLATE_REGISTRY,templateId)?TEMPLATE_REGISTRY[templateId]:null;if(!entry)throw Error('Unknown template ID');
  if(!isPlain(parameters))throw Error('Template parameters must be an object');
+ const unknown=Object.keys(parameters).filter(key=>!templateParameterKeys(templateId).includes(key));
+ if(unknown.length)throw Error('Template '+templateId+' has unsupported parameters: '+unsupportedParameterText(unknown));
  if(entry.family==='experiment'){
    if(spec!==undefined)throw Error('Interactive experiments use parameters, not spec');
    return {id:templateId,title:entry.title,family:entry.family,source:experimentSceneSource(entry.template,parameters)};

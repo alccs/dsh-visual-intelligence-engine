@@ -38,12 +38,12 @@ function sourceFor(title,text){if(!safe(text)||!safe(title))return null;const fi
 function classify(document){const native=[],legacy=[];for(const [i,b]of (document.blocks??[]).entries())if(b.type==='text')(sourceFor(b.title??'',b.body)!==null?native:legacy).push(i);return {format:'safe-markdown-v1',native,legacy};}
 return Object.freeze({safe,sourceFor,classify});})();
 
-const VIE_AUTO_POLICY="标准模式：先用正常聊天直接回答问题。需要数据对比时用自然 Markdown 表和可信来源；没有可靠数据时写清未知，不编数字、指标、来源或占位图。当图能揭示表格或文字难以看出的空间关系、状态变化、数量差异或趋势时，在结论后就地用一张原生图，接着读图解释原因和限制。原生 graphic 的 status 展示项目状态格及实际指标；comparison 展示同单位、多组横向数量对比；Diagram 展示关系；固定事实、静态数据/比较、只读研究优先简明正文或静态图。解释机制、步骤、可变参数或状态时，先判断能否通过一个有意义的输入/状态看到真实输出改变；能则优先一个小型可操作图（滑块、状态/步骤切换或原生交互），让读者试两个值/状态并在图后解释变化原因和保持不变的条件。没有可靠可变关系则静态或正文，不凑控件、学习阶段、练习、空指标或巨型仪表盘。示意值注明假设，不编造真实边界、数据或计算结果；图文、公式与读数同源，复核极值、退化和边界切换，明确不适用或未定义情况。单图可配正文，不同问题不强制同一篇 article，普通回答可纯文字。颜色表达状态而非装饰；状态同时用文字，图表数值明确单位、来源与限制。开场直接给有用结论，不说“我先分析/我将绘图”，工具参数修复也不播报。温度、室内外、测量对象、单位严格沿用题目；派生区间需复核起止两次阈值交点和时长，不能把峰值时刻误当作下降交点；插值注明估算。没有数据或条件支持的实测、因果与能耗判断不作确定结论。";
+const VIE_AUTO_POLICY="标准模式：开场直接给有用结论。不强制 article，独立图与原生正文自然交替；图文互补，普通回答可纯文字。固定事实、静态数据/比较、只读研究优先简明正文或静态图，按图的增益选。比较差距用同单位 graphic comparison，整体构成用 donut（同口径同分母、同期、互斥完整，禁止部分归一为整体）；走势用 chart，空间关系用 Diagram，status 展示真实状态及已知指标。没有可靠数据就说明未知，不为画图额外检索、不编数字、指标、来源或占位图。机制或步骤先判断输入能否带来真实变化；能则优先一个小型可操作图，让读者试两个值/状态，解释变化原因及不变条件；不凑控件、学习阶段、练习或巨型仪表盘。示意注明假设；图文、公式与读数同源，复核极值、退化和边界切换，说明未定义情况。颜色表达状态而非装饰，辅以文字；数值注明单位、来源与限制。不播报分析/绘图，工具参数修复也不播报。温度、室内外、测量对象、单位严格沿用题目；派生区间需复核起止两次阈值交点和时长，不能把峰值时刻误当作下降交点；插值注明估算。没有数据或条件支持的实测、因果与能耗判断不作确定结论。";
 const VIE_STUDY_POLICY="学习模式：一两句白话直接给结论，不预告绘图或计划；追问只补卡住的一步，不重讲整课。依用户先、再、最后等理解顺序逐点讲，沿用题目数值、符号、单位、标记，不另编条件。图文同源：公式、控件、读数和练习答案一致；复核典型值、极值、退化条件（相等、零值、边界切换）与范围，未定义不画作正常结果。推导时解释新量和每步为何成立；只要标准答案就直接作答。公式和表格留在原生正文，不套固定栏目。必要图解释关系，flow就地出现，图后解释关键标记和变化；读图与例题互补，不重复讲同一算例。短标签，小屏拥挤纵排、分组或说明移回正文，不把整图缩成小字。输入变化能帮助理解时才做一个真实微实验，不捏造精确相界、阈值或读数。整课末尾练一题，追问不强加。练习按需要用独立 learning.numeric 或 learning.questions（correct 从0开始），提交前不泄露答案或解析；用户不要练习就省略。";
 /** Shared authoring policy and document contracts consumed by validation and reference generation. */
 const VIE_POLICY="VIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。";
 const VIE_INTERACTION_POLICY="控件须真正影响结果，能改变图形或读数。静态说明可静态。每个独立机制可单独试两值并解读。分对象提交用graphic的kind:panel。函数滑块首选原生chart，免写JS。如document.controls:[{key:\"u\",label:\"输入\",min:0,max:5,step:0.1,value:2}],derive:{v:\"u*u\"}；chart设轴范围、bindings:{u:\"u\"},series:[{label:\"输出\",expr:\"x*x\",cursor:\"u\"}]，text用{{/derived/v|fixed:2}}。自由图bindings只更新VIE.state，不重跑JS；用VIE.svg({draw:({g,state})=>{...}})或VIE.onState，Canvas的draw自动重绘。";
-const VIE_ENTRY_POLICY="通用图解：先直接回答。正文、公式、代码和精确表格留在原生 Markdown；空间关系、趋势或过程确实看图更易懂时，在对应段落旁放图，下段解释图中具体变化。辨认形态可用同尺度分图，找差值/相位可用同轴；按问题决定，不按编号套版。能改变图形或读数才加控件，控件紧贴所控制的图。静态说明可静态。图文同源，校验典型值及极值、退化与边界切换，说明未定义条件。不要播报绘图、重复标题或全文；仅用真实工具。";
+const VIE_ENTRY_POLICY="通用图解：先直接回答。正文、公式、代码和精确表格留在原生 Markdown。结合问题与上下文，构成、差距、空间关系、趋势或过程有据且看图更清楚时，直接调用 vie_explain，在对应段落旁放图，下段解释具体变化或一个发现；不等用户点名，不询问是否要图。单值、只要表、图无增益或数据不足则用正文；用户不要图就不画。构成图须同期、同口径同分母、互斥且完整，否则用注明缺项的条形或表格。辨认形态可同尺度分图，差值/相位可同轴；不按编号套版。能改变图形或读数才加控件，控件紧贴图下；静态说明可静态。图文同源，校验典型值和极值、退化与边界切换，说明未定义条件。不要播报绘图、重复标题或全文；仅用真实工具。";
 const VIE_VISUAL_POLICY="Use real tools, never print protocol or pretend completion. Native prose, formulas and tables are first-class; use a graphic when its shape, relation or change adds information. Give an adjacent interpretation. Choose overlay, separate panels or a table by the comparison, not enumeration. Prefer native controls below the visual; bind meaningful controls and readouts to the same state; omit unnecessary reset buttons. Use native prose and focused visuals by default. Reserve article for an explicitly requested standalone illustrated article or one teaching point requiring simultaneous linked views. Shared inputs alone never justify merging distinct stages into one figure. For articles put layout/title/controls/derive before blocks for streaming. No fabricated data; label assumptions. visualId is a repair handle, not an image URL.";
 const DOCUMENT_PROPERTIES=Object.freeze({caption:{type:'string',description:'Compatibility alias for top-level caption (max 140 characters). Prefer the tool-level caption; explicit tool-level value takes precedence.'},type:{type:'string',enum:['learning'],description:'Compatibility shorthand. When blocks are stage objects with html, the engine wraps them into one learning block. In canonical documents, put type on each block, not at the document root.'},title:{type:'string',description:'Short title; if omitted, inferred from the first block title.'},controls:{type:'array',items:{type:'json'}},derive:{type:'json',description:'Optional 0–8 unique derived keys mapped to numeric expressions; omit constants and redundant values.'},layout:{type:'string',enum:['stack','grid','article'],description:'article: a continuous illustrated answer alternating a meaningful visual or local visual group with its substantive explanation. Use only for an explicitly requested standalone illustrated article or one point requiring simultaneous linked views; prose-only and single figure are valid routes; do not repeat in final prose. grid: comparable parallel views; stack: ordinary figure.'},blocks:{type:'array',required:true,description:'One meaningful graphic per concept; use native prose, lists, code blocks, equations and tables when graphics add no information. In article mode interleave a visual block or local group block with {type:"text",body:"..."}; ordinary single figure may stand alone. A local group is two to four related subfigures about one point, with one explanation; do not group independent chapters. Put layout/title/controls/derive before blocks for progressive preview. Flow example: [{type:"visual",kind:"Flow",spec:{title:"Process",nodes:[{id:"a",label:"Start"},{id:"b",label:"End"}],edges:[{from:"a",to:"b"}]}}]. For visual blocks put title inside spec.',items:{type:'json'}}});
 const VIE_ASSESSMENT_HELP=' For no-hints or final grading use learning {mode:"assessment",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.';
@@ -52,10 +52,10 @@ const DOCUMENT_CONTRACT=Object.freeze({
   blocks:{
     learning:{fields:['type','title','key','legend','note','stages','quiz','questions','numeric','baseHtml','baseMobileHtml','readouts','mode','answers'],help:'Shared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. For an independent numeric fill-in exercise use numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}; 1-6 fields, finite numeric answers, absolute tolerance defaults to 0. Do not mix numeric with quiz/questions/stages or with mode:"assessment". One final numeric block may follow the completed article visual/text pairs. Show feedback only after submission. Stages, quiz, questions or numeric required.'+VIE_ASSESSMENT_HELP},
     group:{fields:['type','layout','title','blocks'],help:'Article-only local group representing one teaching point: {type:"group",layout:"grid"|"stack",title?,blocks:[2-4 visual blocks]}. Children may be figure/chart/graphic/experiment/visual; no nested groups, text or learning. A group is followed by one article text block explaining the shared relationship, not one paragraph per child. Grid only for aligned comparisons or synchronized views, wraps on narrow screens; stack if vertical fits better. Each child consumes one visual unit; total article max four visual units.' },
-    graphic:{fields:['type','kind','title','items','unit','subtitle','note','metrics','controls','commit'],help:'For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.'},
+    graphic:{fields:['type','kind','title','items','unit','subtitle','note','metrics','controls','commit'],help:'Use type:"graphic", not "visual", for bars/donut/vectors/comparison/status/panel. For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.'},
     chart:{fields:['type','title','x','y','series','regions','controls','inputs','bindings','note'],help:'Formula/data line curves, region fills. Per chart: 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs. Combine same-style scatter points; for larger linked geometry use a bounded figure or separate focused charts. Series mark can be line (default), step, stem or scatter. Step/stem/scatter require discrete points, not expr. keyPoints/breaks are only allowed with expr; never add keyPoints or breaks to points series, including samples with a known peak. For line, stem or scatter either coordinate can be a declared local bound key, e.g. points:[["position","height"]]. Step x must be fixed and nondecreasing, y can be bound. Stem baseline defaults to 0, lies inside y range; single point is valid for stem/scatter. Use stem for discrete spectral lines or isolated impulses, scatter for samples, step for piecewise constant data; do not falsely connect distinct observations. Chart-level bindings map variable names to shared control/derived keys; do not repeat them inside series. Use PI or pi for the constant 3.14159 (explicitly bound lowercase pi keeps its variable value). For a moving point on a formula curve, set series[{label,expr,cursor}] with cursor equal to a local control or binding key for its x coordinate. To vary the curve, reference the bound parameter in expr. X axis supports optional scale:"log" with positive increasing min/max, positive raw coordinates, and real x values (not exponents); y stays linear. KeyPoints, breaks and cursor use actual x units. Formula variable: x regardless of axis label; powers: ** (not ^). Use stable sigmoid(z)=1/(1+exp(-z)) or tanh(z) for saturation; both take one argument. Legacy bounded decreasing logistic 1/(1+exp(clamp(z,-27,27))) approximates sigmoid(-z); use sigmoid(-z) instead.'},
     scienceMap:{fields:['type','spec'],help:'Data-only two-coordinate map with axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}}, regions:[{id,name,fill:"#RRGGBB",polygon:[[x,y],...],description?,label?:[x,y,text],phase?,mix?:[leftName,rightName]}], lines?:[{name,points:[[x,y],...]}], landmarks?:[[label,x,y,dx?,dy?]], boundaries?:[{name,x0,x1,y,note?}], presets?:[[label,x,y]], initial:[x,y], colors?,legend?,lookup?. Region phase indicates a declared single phase; mix explicitly means linear interpolation on a unique horizontal section, with left/right order. Without that physical meaning, omit mix. Boundary, overlap, unknown and missing data cannot yield inferred proportions. Use only for actual polygon/coordinate data with clear units/model/schematic limits, not arbitrary geometry or external data. lookup:{title,note?,points?:[{at,name,segments:[[name,fraction]],note?}],ranges?:[{min,max,name,segments:[[name,startFraction,endFraction?]],note?}]}; x ranges never overlap, fractions total one, exact point overrides and missing data remains unknown. No code.'},
-    visual:{fields:['type','kind','spec'],help:'Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.'},
+    visual:{fields:['type','kind','spec'],help:'Use type:"visual" with spec for Flow/RelationGraph/Timeline/Diagram/Animation only. Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.'},
     figure:{fields:['type','title','html','css','js','state','height','bindings'],help:'Reactive SVG: VIE.svg({root:"#plot",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,height?,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:"#lesson",key:"lesson",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Use one block per concept in article layout, or separate native flow calls with prose in between. bindings map state keys to shared controls/derived keys.'},
     experiment:{fields:['type','template','parameters','title'],help:'Optional existing experiment shortcut, never a topic restriction.'},
     text:{fields:['type','title','body'],help:'An opening definition is optional. Follow each visual with one or more text blocks. New subheadings and lists can use separate text. Use a string body with blank lines between paragraphs and an optional string title (max 100 UTF-16 units). Long bodies split automatically. Supports bold, inline code, headings, simple lists, safe short TeX and simple GFM tables; no HTML, links, images, fences, or arbitrary macros. Unsupported text remains inert; use ordinary native prose for detailed derivations. For mutable values, use {{/shared/duty|integer}}% and {{/derived/average|fixed:2}} V from the same controls/derive keys. Avoid repeating the article in the final reply.'}
@@ -119,7 +119,7 @@ function vieResultRevision(meta) {
 }
 
 const VIE_ENGINE_VERSION='0.35.0';
-const VIE_BUILD_ID='b3f48d1398e8ae52';
+const VIE_BUILD_ID='e982f4a0fc7c0e3c';
 
 /** Only bounded data crosses the frame/report boundary. Never accept instructions. */
 function cleanFigureWarnings(value){
@@ -145,10 +145,88 @@ const EXPERIMENT_CATALOG = Object.freeze({
   vector: { id:'lab.vector', title:'向量分解', timed:false, description:'拖动向量，观察水平与竖直分量', terms:['向量分解','向量','矢量','vector components','vector projection','vectors'] },
 });
 const EXPERIMENT_CASES = Object.freeze(['ring-fixed','sun-fixed','carrier-fixed']);
+/** One parameter contract supplies admitted fields, defaults, ranges and
+ * model guidance. Physical relations are checked after dependent defaults. */
+const experimentScalar=(value,min,max,integer=false)=>({value,min,max,integer,type:'number'});
+const experimentChoice=(value,choices)=>({value,choices,type:'choice'});
+const EXPERIMENT_PROCESS_NODE_FIELDS=Object.freeze(['id','label','detail']);
+const EXPERIMENT_PROCESS_EDGE_FIELDS=Object.freeze(['from','to','label']);
+const EXPERIMENT_PARAMETERS=Object.freeze({
+  planetary:{
+    sunTeeth:experimentScalar(36,18,100,true),planetTeeth:experimentScalar(27,18,72,true),
+    ringTeeth:experimentScalar(90,54,180,true),planetCount:experimentScalar(3,2,6,true),
+    module:experimentScalar(1,.1,10),initialCase:experimentChoice('ring-fixed',EXPERIMENT_CASES),inputSpeed:experimentScalar(1,-20,20)
+  },
+  gears:{
+    driverTeeth:experimentScalar(24,18,100,true),drivenTeeth:experimentScalar(48,18,180,true),
+    module:experimentScalar(1,.1,10),mesh:experimentChoice('external',['external','internal']),inputSpeed:experimentScalar(1,-20,20)
+  },
+  geartrain:{teeth:{value:[20,30,40],type:'teeth',minCount:2,maxCount:6,min:18,max:80},module:experimentScalar(1,.1,10),inputSpeed:experimentScalar(1,-4,4)},
+  worm:{starts:experimentScalar(2,1,4,true),wheelTeeth:experimentScalar(40,20,80,true),inputSpeed:experimentScalar(1,-4,4)},
+  wave:{amplitudeA:experimentScalar(1,0,2),amplitudeB:experimentScalar(1,0,2),phaseDegrees:experimentScalar(0,0,360),frequencyHz:experimentScalar(.4,.1,2),waveNumber:experimentScalar(2,1,5,true)},
+  vector:{magnitude:{...experimentScalar(4,0,5),step:.1},angle:experimentScalar(30,-180,180,true)},
+  process:{
+    title:{value:'观察、判断与行动',type:'text',max:90},
+    nodes:{value:[{id:'observe',label:'观察现象',detail:'先记录已有事实。'},{id:'check',label:'检查条件',detail:'用明确条件决定接下来的路径。'},{id:'act',label:'执行行动',detail:'沿当前分支继续，并检查结果。'}],type:'nodes',minCount:2,maxCount:10},
+    edges:{type:'edges',maxCount:18}
+  }
+});
+const EXPERIMENT_RELATIONS=Object.freeze({
+  planetary:'ringTeeth=sunTeeth+2*planetTeeth; (sunTeeth+ringTeeth)/planetCount must be integer; sufficient planet clearance. Omit unknown dependent teeth for derivation',
+  gears:'internal: drivenTeeth-driverTeeth >= 12 (teaching layout only)',
+  process:'Use known steps and valid node IDs; omitted edges link successive nodes'
+});
+function describeExperimentParameters(template){
+  return Object.entries(EXPERIMENT_PARAMETERS[template]).map(([key,p])=>{
+    if(p.type==='number')return key+' '+(p.integer?'int ':'')+p.min+'..'+p.max+(p.step?' step '+p.step:'');
+    if(p.type==='choice')return key+' '+p.choices.join('|');
+    if(p.type==='teeth')return key+' array '+p.minCount+'..'+p.maxCount+' ints '+p.min+'..'+p.max;
+    if(p.type==='text')return key+' text <= '+p.max+' chars';
+    if(p.type==='nodes')return key+' '+p.minCount+'..'+p.maxCount+' objects {id,label,detail?}';
+    return key+' 0..'+p.maxCount+' objects {from,to,label?}';
+  }).join(', ')+(EXPERIMENT_RELATIONS[template]?'; '+EXPERIMENT_RELATIONS[template]:'');
+}
+/** External field names are quoted diagnostics, not instructions. Retain exact
+ * short identifier names; redact unsuitable text and bound list size. */
+function parameterDiagnostics(keys){
+ const shown=keys.slice(0,24).map((key,i)=>/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(key)?key:'<field #'+(i+1)+' redacted>');
+ return {names:shown,count:keys.length,omitted:Math.max(0,keys.length-shown.length)};
+}
+function unsupportedParameterText(keys){
+ const d=parameterDiagnostics(keys);
+ return JSON.stringify(d.names)+(d.omitted?' (+'+d.omitted+' more fields)':'');
+}
+function experimentShortcutSkillGuide(){
+ return 'vie_auto 仅用于完全匹配的实验。parameters 为 JSON 字符串；未指定的参数可用示意默认值，用户给定参数不得丢弃、猜测或在实验间换义。\n\n'+Object.entries(EXPERIMENT_CATALOG).map(([template,entry])=>'- '+entry.id+'：'+describeExperimentParameters(template)).join('\n')+'\n\n不能匹配时用 vie_explain；通用主题仍然受支持。';
+}
+function experimentParameters(template,input){
+  const contract=EXPERIMENT_PARAMETERS[template];
+  experimentKeys(input,Object.keys(contract));
+  const defaults=Object.fromEntries(Object.entries(contract).filter(([,p])=>Object.hasOwn(p,'value')).map(([k,p])=>[k,Array.isArray(p.value)?JSON.parse(JSON.stringify(p.value)):p.value]));
+  return {...defaults,...input};
+}
+function validateExperimentParameters(template,p){
+  for(const [key,rule] of Object.entries(EXPERIMENT_PARAMETERS[template])){
+    if(rule.type==='number'){
+      experimentNumber(p[key],rule.min,rule.max,key,rule.integer);
+      if(rule.step&&Math.abs(p[key]*(1/rule.step)-Math.round(p[key]*(1/rule.step)))>1e-8)throw Error('Experiment: '+template+' '+key+' uses increments of '+rule.step);
+    }else if(rule.type==='choice'){
+      if(!rule.choices.includes(p[key]))throw Error('Experiment: unsupported '+key);
+    }else if(rule.type==='teeth'){
+      if(!Array.isArray(p[key])||p[key].length<rule.minCount||p[key].length>rule.maxCount)throw Error('GearTrain: teeth requires '+rule.minCount+'–'+rule.maxCount+' gears');
+      p[key]=p[key].map((z,i)=>experimentNumber(z,rule.min,rule.max,key+'['+i+']',true));
+    }else if(rule.type==='text')experimentText(p[key],rule.max,key);
+    else if(rule.type==='nodes'){
+      if(!Array.isArray(p[key])||p[key].length<rule.minCount||p[key].length>rule.maxCount)throw Error('Experiment: process requires '+rule.minCount+'–'+rule.maxCount+' nodes');
+    }else if(rule.type==='edges'&&p[key]!==undefined&&p[key]!==null&&(!Array.isArray(p[key])||p[key].length>rule.maxCount))throw Error('Experiment: too many process edges');
+  }
+  return p;
+}
 const experimentObject = x => x!==null && typeof x==='object' && !Array.isArray(x) && Object.getPrototypeOf(x)===Object.prototype;
 function experimentKeys(value, allowed, label='parameters') {
   if(!experimentObject(value))throw Error('Experiment: '+label+' must be an object');
-  for(const key of Object.keys(value))if(!allowed.includes(key))throw Error('Experiment: unsupported '+label+' field '+key);
+  const unknown=Object.keys(value).filter(key=>!allowed.includes(key));
+  if(unknown.length)throw Error('Experiment: unsupported '+label+' field'+(unknown.length===1?' ':'s ')+unsupportedParameterText(unknown));
 }
 function experimentNumber(value, min, max, name, integer=false) {
   if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max||integer&&!Number.isInteger(value))throw Error(`Experiment: ${name} must be ${integer?'an integer ':''}between ${min} and ${max}`);
@@ -161,12 +239,7 @@ function experimentText(value, max, name) {
 /** Bounded semantic models. All angles are radians; speeds are rad/s.
  * Straight external spur trains share one module and fixed parallel axes. */
 function normalizeGearTrain(input) {
-  experimentKeys(input,['teeth','module','inputSpeed']);
-  const p={teeth:[20,30,40],module:1,inputSpeed:1,...input};
-  if(!Array.isArray(p.teeth)||p.teeth.length<2||p.teeth.length>6)throw Error('GearTrain: teeth requires 2–6 gears');
-  p.teeth=p.teeth.map((z,i)=>experimentNumber(z,18,80,'teeth['+i+']',true));
-  experimentNumber(p.module,.1,10,'module');experimentNumber(p.inputSpeed,-4,4,'inputSpeed');
-  return p;
+  return validateExperimentParameters('geartrain',experimentParameters('geartrain',input));
 }
 function gearTrainModel(p,phase=0,inputSpeed=p.inputSpeed) {
   const radii=p.teeth.map(z=>z*p.module/2),centers=[radii[0]],rates=[1],initial=[0];
@@ -181,10 +254,7 @@ function gearTrainModel(p,phase=0,inputSpeed=p.inputSpeed) {
     transmissionRatio:1/rates.at(-1),width:centers.at(-1)+radii.at(-1)};
 }
 function normalizeWorm(input) {
-  experimentKeys(input,['starts','wheelTeeth','inputSpeed']);
-  const p={starts:2,wheelTeeth:40,inputSpeed:1,...input};
-  experimentNumber(p.starts,1,4,'starts',true);experimentNumber(p.wheelTeeth,20,80,'wheelTeeth',true);
-  experimentNumber(p.inputSpeed,-4,4,'inputSpeed');return p;
+  return validateExperimentParameters('worm',experimentParameters('worm',input));
 }
 function wormModel(p,phase=0,inputSpeed=p.inputSpeed) {
   const speedRatio=p.starts/p.wheelTeeth;
@@ -204,52 +274,29 @@ function normalizeExperiment(template, input={}) {
   if(template==='geartrain')return normalizeGearTrain(input);
   if(template==='worm')return normalizeWorm(input);
   if(template==='planetary') {
-    experimentKeys(input,['sunTeeth','planetTeeth','ringTeeth','planetCount','module','initialCase','inputSpeed']);
-    const p={sunTeeth:36,planetTeeth:27,ringTeeth:90,planetCount:3,module:1,initialCase:'ring-fixed',inputSpeed:1,...input};
+    const p=experimentParameters(template,input);
     const owns=k=>Object.hasOwn(input,k);
     if(!owns('ringTeeth')&&(owns('sunTeeth')||owns('planetTeeth')))p.ringTeeth=p.sunTeeth+2*p.planetTeeth;
     else if(owns('ringTeeth')&&owns('sunTeeth')&&!owns('planetTeeth'))p.planetTeeth=(p.ringTeeth-p.sunTeeth)/2;
     else if(owns('ringTeeth')&&owns('planetTeeth')&&!owns('sunTeeth'))p.sunTeeth=p.ringTeeth-2*p.planetTeeth;
-    experimentNumber(p.sunTeeth,18,100,'sunTeeth',true); experimentNumber(p.planetTeeth,18,72,'planetTeeth',true);
-    experimentNumber(p.ringTeeth,54,180,'ringTeeth',true); experimentNumber(p.planetCount,2,6,'planetCount',true);
-    experimentNumber(p.module,.1,10,'module'); experimentNumber(p.inputSpeed,-20,20,'inputSpeed');
-    if(!EXPERIMENT_CASES.includes(p.initialCase))throw Error('Experiment: unsupported planetary case');
+    validateExperimentParameters(template,p);
     if(p.ringTeeth!==p.sunTeeth+2*p.planetTeeth)throw Error('行星轮系需满足：齿圈齿数 = 太阳轮齿数 + 2 × 行星轮齿数');
     if((p.sunTeeth+p.ringTeeth)%p.planetCount!==0)throw Error('等角度装配需满足：(太阳轮齿数 + 齿圈齿数) / 行星轮个数为整数');
     if(p.planetTeeth+2>=(p.sunTeeth+p.planetTeeth)*Math.sin(Math.PI/p.planetCount))throw Error('相邻行星轮的齿顶间距不足；请减小行星轮或行星轮个数');
     return p;
   }
   if(template==='gears') {
-    experimentKeys(input,['driverTeeth','drivenTeeth','module','mesh','inputSpeed']);
-    const p={driverTeeth:24,drivenTeeth:48,module:1,mesh:'external',inputSpeed:1,...input};
-    experimentNumber(p.driverTeeth,18,100,'driverTeeth',true); experimentNumber(p.drivenTeeth,18,180,'drivenTeeth',true);
-    experimentNumber(p.module,.1,10,'module'); experimentNumber(p.inputSpeed,-20,20,'inputSpeed');
-    if(!['external','internal'].includes(p.mesh))throw Error('Experiment: unsupported mesh');
+    const p=validateExperimentParameters(template,experimentParameters(template,input));
     if(p.mesh==='internal'&&p.drivenTeeth-p.driverTeeth<12)throw Error('内啮合教学布局要求从动齿圈比主动轮至少多 12 齿；不代表完整干涉校核');
     return p;
   }
-  if(template==='wave') {
-    experimentKeys(input,['amplitudeA','amplitudeB','phaseDegrees','frequencyHz','waveNumber']);
-    const p={amplitudeA:1,amplitudeB:1,phaseDegrees:0,frequencyHz:.4,waveNumber:2,...input};
-    experimentNumber(p.amplitudeA,0,2,'amplitudeA'); experimentNumber(p.amplitudeB,0,2,'amplitudeB');
-    experimentNumber(p.phaseDegrees,0,360,'phaseDegrees'); experimentNumber(p.frequencyHz,.1,2,'frequencyHz');
-    experimentNumber(p.waveNumber,1,5,'waveNumber',true); return p;
-  }
-  if(template==='vector') {
-    experimentKeys(input,['magnitude','angle']); const p={magnitude:4,angle:30,...input};
-    experimentNumber(p.magnitude,0,5,'magnitude'); experimentNumber(p.angle,-180,180,'angle',true);
-    if(Math.abs(p.magnitude*10-Math.round(p.magnitude*10))>1e-8)throw Error('Experiment: vector magnitude uses increments of 0.1');
-    return p;
-  }
-  experimentKeys(input,['title','nodes','edges']);
-  const p={title:'观察、判断与行动',nodes:[{id:'observe',label:'观察现象',detail:'先记录已有事实。'},{id:'check',label:'检查条件',detail:'用明确条件决定接下来的路径。'},{id:'act',label:'执行行动',detail:'沿当前分支继续，并检查结果。'}],...input};
-  experimentText(p.title,90,'title');
-  if(!Array.isArray(p.nodes)||p.nodes.length<2||p.nodes.length>10)throw Error('Experiment: process requires 2–10 nodes');
-  p.nodes=p.nodes.map(node=>{experimentKeys(node,['id','label','detail'],'node');if(typeof node.id!=='string'||! /^[A-Za-z][A-Za-z0-9_-]{0,43}$/.test(node.id))throw Error('Experiment: invalid node id');return {id:node.id,label:experimentText(node.label,52,'label'),detail:experimentText(node.detail??'',160,'detail')};});
+  if(template==='wave'||template==='vector')return validateExperimentParameters(template,experimentParameters(template,input));
+  const p=validateExperimentParameters(template,experimentParameters(template,input));
+  p.nodes=p.nodes.map(node=>{experimentKeys(node,EXPERIMENT_PROCESS_NODE_FIELDS,'node');if(typeof node.id!=='string'||! /^[A-Za-z][A-Za-z0-9_-]{0,43}$/.test(node.id))throw Error('Experiment: invalid node id');return {id:node.id,label:experimentText(node.label,52,'label'),detail:experimentText(node.detail??'',160,'detail')};});
   const ids=new Set(p.nodes.map(n=>n.id));if(ids.size!==p.nodes.length)throw Error('Experiment: duplicate node id');
   p.edges=p.edges??p.nodes.slice(0,-1).map((n,i)=>({from:n.id,to:p.nodes[i+1].id,label:'继续'}));
-  if(!Array.isArray(p.edges)||p.edges.length>18)throw Error('Experiment: too many process edges');
-  p.edges=p.edges.map(edge=>{experimentKeys(edge,['from','to','label'],'edge');if(!ids.has(edge.from)||!ids.has(edge.to)||edge.from===edge.to)throw Error('Experiment: invalid process edge');return {from:edge.from,to:edge.to,label:experimentText(edge.label??'继续',45,'edge label')};});
+  validateExperimentParameters(template,p);
+  p.edges=p.edges.map(edge=>{experimentKeys(edge,EXPERIMENT_PROCESS_EDGE_FIELDS,'edge');if(!ids.has(edge.from)||!ids.has(edge.to)||edge.from===edge.to)throw Error('Experiment: invalid process edge');return {from:edge.from,to:edge.to,label:experimentText(edge.label??'继续',45,'edge label')};});
   return p;
 }
 function validateExperimentSpec(spec) {
@@ -699,6 +746,17 @@ function chartSeriesGeometry(series,spec,values,sx,sy){
 
 
 /** Cross-domain data graphics: the engine owns layout, labels and theme. */
+function graphicPercentUnit(input){
+  const unit=(input.unit??'').normalize('NFKC').trim();
+  if(unit)return /^(?:%|百分比|百分数|percent(?:age)?s?|pct|(?:百分比|百分数|占比|比例|percent(?:age)?)\s*\(\s*%\s*\)|\(\s*%\s*\))$/i.test(unit);
+  return /(?:\(\s*(?:%|百分比|百分数)\s*\)|\[\s*%\s*\]|单位\s*[:：]\s*%)$/.test((input.title??'').normalize('NFKC').trim());
+}
+function graphicPercentTotal(items){return Number(items.reduce((sum,item)=>sum+item.value,0).toPrecision(15));}
+function graphicPercentTolerance(items){
+  // A JSON number may lose trailing zeroes, so allow its displayed precision,
+  // but cap accumulated rounding at half a percentage point.
+  return Math.min(0.5,items.reduce((sum,{value})=>{const [digits,e='0']=String(value).split('e');const places=Math.max(0,(digits.split('.')[1]?.length??0)-Number(e));return sum+0.5*10**-places;},0));
+}
 function semanticGraphic(input){
   if(input?.kind==='panel')return semanticPanel(input);
   if(input&&['comparison','status'].includes(input.kind))return semanticDataGraphic(input);
@@ -712,8 +770,14 @@ function semanticGraphic(input){
   let graphic='';
   if(input.kind==='bars')graphic='<div class="graphic-bars">'+items.map(x=>`<div class="graphic-item"><div class="graphic-line"><span>${esc(x.label)}</span><strong>${num(x.value)} ${esc(unit)}</strong></div><div class="graphic-track"><div style="width:${100*x.value/max}%;background:${tone(x)}"></div></div></div>`).join('')+'</div>';
   else if(input.kind==='donut'){
-    if(total<=0)throw Error('Donut total must be positive');let start=0;const slices=items.map(x=>{const v=100*x.value/total,s=`${tone(x)} ${start}% ${start+v}%`;start+=v;return s;});
-    graphic=`<div class="graphic-split"><div class="graphic-donut" role="img" aria-label="${esc(title)}" style="background:conic-gradient(${slices.join(',')})"><div><strong>${num(total)}</strong><span>${esc(unit)}</span></div></div><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>${num(x.value)} <small>${(100*x.value/total).toFixed(1)}%</small></strong></div>`).join('')}</div></div>`;
+    if(/^(?:百分点|percentage\s*points?|p\.?p\.?)$/i.test(unit.normalize('NFKC').trim())||!unit.trim()&&/\(\s*百分点\s*\)$/.test(title.normalize('NFKC').trim()))throw Error('Percentage points measure differences, not parts of a whole; use bars or a signed chart instead of a donut.');
+    const percent=graphicPercentUnit(input),percentTotal=percent?graphicPercentTotal(items):0;
+    // A declared percentage is already a share of its stated denominator.
+    // Allow only a small rounding discrepancy; never make unknown categories up.
+    if(percent&&(items.some(x=>x.value>100)||Math.abs(percentTotal-100)>graphicPercentTolerance(items)+1e-12))throw Error(`Percentage donut totals ${percentTotal}%: provide a complete same-denominator composition (100%, allowing rounding at the given precision, capped at 0.5 percentage points). For partial shares or rates use bars/table; do not normalize or invent a remainder.`);
+    if(total<=0)throw Error('Donut total must be positive');let start=0;const slices=items.map((x,i)=>{const end=i===items.length-1?100:start+100*x.value/total,s=`${tone(x)} ${start}% ${end}%`;start=end;return s;});
+    graphic=`<div class="graphic-split"><div class="graphic-donut" role="img" aria-label="${esc(title)}" style="background:conic-gradient(${slices.join(',')})"><div><strong>${percent?percentTotal:num(total)}</strong><span>${percent?'%':esc(unit)}</span></div></div><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>${percent?`${x.value}%`:`${num(x.value)} <small>${(100*x.value/total).toFixed(1)}%</small>`}</strong></div>`).join('')}</div></div>`;
+    if(percent&&percentTotal!==100)graphic+=`<small class="graphic-note">提供的比例合计 ${percentTotal}%，接近 100%；扇区按合计闭合，标签保留原值。</small>`;
   }else{
     const scale=145/max;graphic=`<div class="graphic-split"><svg viewBox="0 0 360 360" role="img" aria-label="${esc(title)}"><path d="M20 180H340M180 340V20" stroke="var(--vie-muted)" opacity=".5"/><text x="333" y="173" fill="var(--vie-ink)" font-size="14">x</text><text x="190" y="25" fill="var(--vie-ink)" font-size="14">y</text>${items.map((x,i)=>{const px=180+x.x*scale,py=180-x.y*scale,angle=Math.atan2(-x.y,x.x)*180/Math.PI;return `<g stroke="${tone(x)}" fill="${tone(x)}"><path d="M180 180L${px} ${py}" stroke-width="3"/><path d="M-11 -5L0 0L-11 5Z" transform="translate(${px} ${py}) rotate(${angle})"/></g>`;}).join('')}</svg><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>(${num(x.x)}, ${num(x.y)}) ${esc(unit)}</strong></div>`).join('')}</div></div>`;
   }
@@ -7439,8 +7503,32 @@ function validateFigureDefinition(input,internalPreview=false){
   if(new TextEncoder().encode(JSON.stringify(result)).length>60000)throw Error('Figure exceeds serialized 60KB limit');
   return result;
 }
+/** A model sometimes uses the broad word "visual" for an engine-rendered
+ * graphic. Admit only unambiguous STATIC graphic aliases, using the complete
+ * existing graphic validator. Never discard fields or reinterpret a visual
+ * spec, interactive panel, unknown kind or invalid graphic. */
+function normalizeStaticGraphicAlias(block,strict=false){
+  if(!block||typeof block!=='object'||Array.isArray(block)||Object.getPrototypeOf(block)!==Object.prototype||
+     block.type!=='visual'||!['bars','donut','vectors','comparison','status'].includes(block.kind)||
+     Object.hasOwn(block,'spec')||Object.keys(block).some(key=>!DOCUMENT_CONTRACT.blocks.graphic.fields.includes(key)))return block;
+  const candidate={...block,type:'graphic'};
+  try{semanticGraphic(candidate);}catch(error){if(strict)throw error;return block;}
+  return candidate;
+}
+function normalizeGraphicDocumentAliases(document){
+  if(!Array.isArray(document.blocks)||document.blocks.length>12)return document;
+  let changed=false;
+  const normalize=block=>{const next=normalizeStaticGraphicAlias(block);changed||=next!==block;return next;};
+  const blocks=document.blocks.map(block=>{
+    if(block?.type!=='group'||!Array.isArray(block.blocks)||block.blocks.length>4)return normalize(block);
+    const children=block.blocks.map(normalize);
+    return children.some((child,i)=>child!==block.blocks[i])?{...block,blocks:children}:block;
+  });
+  return changed?{...document,blocks}:document;
+}
 function normalizeLearningDocumentAlias(input){
-  if(!input||typeof input!=='object'||Array.isArray(input)||Object.getPrototypeOf(input)!==Object.prototype||input.type===undefined)return input;
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.getPrototypeOf(input)!==Object.prototype)return input;
+  if(input.type===undefined)return normalizeGraphicDocumentAliases(input);
   if(input.type!=='learning')throw Error('Unknown document type: '+String(input.type));
   const {type,...document}=input;
   const blocks=document.blocks;
@@ -7578,6 +7666,7 @@ function validateDocumentSpec(input,{partialArticle=false}={}){
     if(block&&block.type===undefined&&block.kind===undefined&&typeof block.html==='string'&&Object.keys(block).every(k=>DOCUMENT_CONTRACT.blocks.figure.fields.includes(k)))block={type:'figure',...block};
     if(block&&['Flow','RelationGraph','Timeline','Diagram','Animation'].includes(block.kind)&&block.spec&&(!block.type||block.type==='visual')){const {title,...rest}=block;block={...rest,type:'visual',spec:{...block.spec,...(!block.spec.title&&title?{title}:{})}};}
     if(!block||typeof block!=='object'||Array.isArray(block))throw Error('Invalid document block');
+    block=normalizeStaticGraphicAlias(block,true);
     const contract=DOCUMENT_CONTRACT.blocks[block.type];if(contract)for(const key of Object.keys(block))if(!contract.fields.includes(key))throw Error('Unknown '+block.type+' field: '+key);
     if(insideGroup&&!['graphic','chart','visual','figure','experiment'].includes(block.type))throw Error('Group children must be existing visual blocks; nested groups, text and quizzes are not supported');
     if(block.type==='group'){
@@ -8801,6 +8890,36 @@ const TEMPLATE_REGISTRY=freezeEntries({
   'story.multi':{id:'story.multi',family:'story',title:'多画面图文',description:'一至四张可视化图文混排，动画优先',parameters:Object.freeze(['spec']),terms:Object.freeze([...story.zh,...story.en])}
 });
 const TEMPLATE_IDS=Object.freeze(Object.keys(TEMPLATE_REGISTRY));
+/** Resolve exact template fields. Legacy presets reuse their existing field
+ * lists; visual/story use spec only. */
+function templateParameterKeys(id){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ if(!t)return [];
+ if(t.family==='experiment')return Object.keys(EXPERIMENT_PARAMETERS[t.template]);
+ return t.family==='quick'?[...t.parameters]:[];
+}
+function describeAutoTemplate(id){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ if(!t)return '';
+ if(t.family==='experiment')return describeExperimentParameters(t.template);
+ if(t.family==='quick')return t.parameters.length?t.parameters.join(', '):'parameters={} only';
+ return 'Use spec object (JSON string), parameters omitted or {}; prefer vie_explain for new documents.';
+}
+function autoTemplateGuide(){
+ const full=new Set(['lab.gears','lab.worm','lab.geartrain']);
+ const experiments=TEMPLATE_IDS.filter(id=>TEMPLATE_REGISTRY[id].family==='experiment').map(id=>id+': '+(full.has(id)?describeAutoTemplate(id):templateParameterKeys(id).join(','))).join('; ');
+ return 'Optional exact shortcuts. parameters JSON string; omit only unspecified fields for illustrative defaults, never remap values. '+experiments+'. Full contract on error. Other topics use vie_explain. Explain in native prose.';
+}
+function autoTemplateFailureHint(id,parameters){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ const allowedParameters=templateParameterKeys(id);
+ const externalKeys=isPlain(parameters)?Object.keys(parameters).filter(k=>!allowedParameters.includes(k)):[];
+ const rejected=parameterDiagnostics(externalKeys),unknownParameters=rejected.names;
+ const details={allowedParameters,unknownParameters,unknownParameterCount:rejected.count,unknownParametersOmitted:rejected.omitted};
+ if(!t)return {...details,repairHint:'No matching shortcut. Use vie_explain (native document), or choose an exact supported template ID.'};
+ const instruction=t.family==='experiment'||t.family==='quick'?'Use parameters as a JSON object string, not spec. Omit only unspecified fields for illustrative defaults. Never discard or remap user values; if the shortcut does not fit, use vie_explain.':'Use a validated spec object as a JSON string, not parameters; for a new document prefer vie_explain.';
+ return {...details,repairHint:id+' contract: '+describeAutoTemplate(id)+'. '+(rejected.count?'Correct all unsupported fields reported as quoted diagnostic data; do not reinterpret names or values. ':'')+instruction};
+}
 function describeTemplateCatalog(){
  return TEMPLATE_IDS.map(id=>{const t=TEMPLATE_REGISTRY[id];return `${id}: ${t.description} (${t.parameters.join(',')||'无参数'})`;});
 }
@@ -8831,8 +8950,10 @@ function routeTemplate(query,{maxCandidates=3}={}){
  return {status:'matched',id:top.id,confidence:!second||top.score>=second.score+3?'high':'medium',candidates};
 }
 function buildTemplateScene({templateId,parameters={},spec}={}){
- const entry=TEMPLATE_REGISTRY[templateId];if(!entry)throw Error('Unknown template ID');
+ const entry=Object.hasOwn(TEMPLATE_REGISTRY,templateId)?TEMPLATE_REGISTRY[templateId]:null;if(!entry)throw Error('Unknown template ID');
  if(!isPlain(parameters))throw Error('Template parameters must be an object');
+ const unknown=Object.keys(parameters).filter(key=>!templateParameterKeys(templateId).includes(key));
+ if(unknown.length)throw Error('Template '+templateId+' has unsupported parameters: '+unsupportedParameterText(unknown));
  if(entry.family==='experiment'){
    if(spec!==undefined)throw Error('Interactive experiments use parameters, not spec');
    return {id:templateId,title:entry.title,family:entry.family,source:experimentSceneSource(entry.template,parameters)};

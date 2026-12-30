@@ -64,7 +64,17 @@ index为现有块的0起始编号；变更整体校验后提交，失败不覆�
 
 ## 可选实验与兼容
 
-vie_auto可选lab.planetary/gears/geartrain/worm/wave/process/vector。parameters是JSON字符串。worm starts为1..4、wheelTeeth为20..80整数；geartrain teeth为2..6轮、每轮18..80整数，inputSpeed为-4..4。例如 {"query":"蜗杆传动","templateId":"lab.worm","parameters":"{\"starts\":1,\"wheelTeeth\":20}"}。未匹配时用通用入口，不能声称主题不受支持。
+vie_auto 仅用于完全匹配的实验。parameters 为 JSON 字符串；未指定的参数可用示意默认值，用户给定参数不得丢弃、猜测或在实验间换义。
+
+- lab.planetary：sunTeeth int 18..100, planetTeeth int 18..72, ringTeeth int 54..180, planetCount int 2..6, module 0.1..10, initialCase ring-fixed|sun-fixed|carrier-fixed, inputSpeed -20..20; ringTeeth=sunTeeth+2*planetTeeth; (sunTeeth+ringTeeth)/planetCount must be integer; sufficient planet clearance. Omit unknown dependent teeth for derivation
+- lab.gears：driverTeeth int 18..100, drivenTeeth int 18..180, module 0.1..10, mesh external|internal, inputSpeed -20..20; internal: drivenTeeth-driverTeeth >= 12 (teaching layout only)
+- lab.geartrain：teeth array 2..6 ints 18..80, module 0.1..10, inputSpeed -4..4
+- lab.worm：starts int 1..4, wheelTeeth int 20..80, inputSpeed -4..4
+- lab.wave：amplitudeA 0..2, amplitudeB 0..2, phaseDegrees 0..360, frequencyHz 0.1..2, waveNumber int 1..5
+- lab.process：title text <= 90 chars, nodes 2..10 objects {id,label,detail?}, edges 0..18 objects {from,to,label?}; Use known steps and valid node IDs; omitted edges link successive nodes
+- lab.vector：magnitude 0..5 step 0.1, angle int -180..180
+
+不能匹配时用 vie_explain；通用主题仍然受支持。
 
 vie_quick/vie_compose/vie_story/vie_render继续兼容旧内容；通用齿轮图与动画没有主题关键词拦截。旧文字块不删除，旧历史位置迁移保持兼容。
 

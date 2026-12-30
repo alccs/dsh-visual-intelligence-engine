@@ -1,8 +1,8 @@
 /* VIE v0.35.0 — DSH Host entry. */
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { Script as VIEJavaScriptParser } from 'node:vm';
-const VIE_SKILL_CONTENT="# VIE 0.35.0 · 主图与正文分工\n\nVIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。\n\n## 默认做法\n\n需要图时才直接调用vie_explain；短事实、原生Markdown表格、代码块、TeX公式可以不出图。不必先加载技能、读取源码、写脚本或截图验收。优先chart/visual等紧凑组件，复杂图用自由figure。vie_auto仅在现有实验恰好适合时使用。单一原理不凑图。多个概念不自动选 article；正文、单图或共享状态的局部实验由内容决定。篇幅由问题决定。\n\n首选原生document对象，避免把整份JSON再转义成spec字符串：\n\n```json\n{\"document\":{\"title\":\"改变斜率\",\"blocks\":[{\"type\":\"chart\",\"title\":\"y=kx\",\"x\":{\"min\":0,\"max\":4,\"label\":\"x\"},\"y\":{\"min\":0,\"max\":12,\"label\":\"y\"},\"series\":[{\"label\":\"y=kx\",\"expr\":\"k*x\"}],\"controls\":[{\"key\":\"k\",\"label\":\"斜率k\",\"min\":1,\"max\":3,\"value\":2,\"step\":0.1}]}]}}\n```\n\n每个块使用type字段：chart、visual、figure、可选experiment。使用document.layout:\"article\"时，文本块{type:\"text\",body:\"…\"}承载相邻图的解释。按第一图、第一段、第二图、第二段编排，最终普通回复不再重复全篇。非article仍用Harness正文承载主解释。旧spec JSON字符串仍可用。默认flow按各次调用位置显示，独立于工具过程折叠；显式start将本轮各图统一前置，tail/process保留原用途。\n\n## 分段图文讲解\n\n不同关系用原生正文串联。明确要求连续图文专题或局部实验需要共享状态时才选 article；一个关系一图足够即结束。并列仅用于真实对比或同源交互。\n\n单个figure也不要制作多章节拼贴：“连接结构、驱动原理、传输时序”应分别出图并在中间解释，不要缩进同一SVG的①②③小面板。此规则按讲解概念划分，适用于任意主题。more仅保留为旧版兼容提示，省略或false不会提前禁用补图和修图。\n\n不要写 `![图](visual-...)`，visualId仅是修复句柄，不是图片地址。历史记录若原本就是一次调用后输出一整篇文字，没有段落锚点，不能凭猜测重排；重新生成时使用上述分段调用。\n\n## 通用组件\n\nchart包含title、x/y:{min,max,label}（x可加scale:\"log\"，min/max、坐标均为真实正数，表达式x是真实量而非指数；y仍线性）、series:[{label,expr或points:[[x,y],...],tone?}]，可选controls、regions、note。controls最多4个，每个含key/label/min/max/value/可选step；series最多6条，每条最多256点；regions最多8个{label,points,tone?}。expr允许安全数学运算与sin/cos/sqrt/exp/log/sigmoid/tanh/min/max/clamp/if等函数，不执行任意JS。tone可用primary/secondary/accent/muted/warning。\n\nvisual:{kind,spec}。kind为Flow、RelationGraph、Timeline、Diagram、Animation。Flow/RelationGraph用nodes:[{id,label,detail?}]、edges:[{from,to,label?}]，Timeline用items:[{id,at,label,detail?}]。由引擎处理布局。\n\n## 一个参数驱动多张图\n\n在document.controls定义共享滑块，chart.bindings显式关联表达式局部变量与共享key；不按同名变量自动联动。\n\n```json\n{\"document\":{\"title\":\"同一个速度\",\"controls\":[{\"key\":\"speed\",\"label\":\"速度v\",\"min\":1,\"max\":6,\"value\":3,\"step\":0.5}],\"blocks\":[{\"type\":\"chart\",\"title\":\"位移\",\"x\":{\"min\":0,\"max\":10},\"y\":{\"min\":0,\"max\":60},\"series\":[{\"label\":\"s=vt\",\"expr\":\"v*x\"}],\"bindings\":{\"v\":\"speed\"}},{\"type\":\"chart\",\"title\":\"速度\",\"x\":{\"min\":0,\"max\":10},\"y\":{\"min\":0,\"max\":6},\"series\":[{\"label\":\"v\",\"expr\":\"v\"}],\"bindings\":{\"v\":\"speed\"}}]}}\n```\n\n共享参数在本地联动，不调用模型；原有块局部controls保持独立。\n\n## 局部修复\n\n工具结果返回visualId与revision。参数错误会指出blocks[index]并保留可解析草稿；只替换出错块：\n\n```json\n{\"visualId\":\"visual-1\",\"baseRevision\":1,\"changes\":[{\"index\":0,\"block\":{\"type\":\"figure\",\"title\":\"修复主图\",\"html\":\"<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='35' fill='#5483ef'/></svg>\"}}]}\n```\n\nindex为现有块的0起始编号；变更整体校验后提交，失败不覆盖有效基线，过期revision被拒绝。缓存按agent隔离，仅保留本进程最近4份草稿；重启/清理后REPAIR_BASE_MISSING需重交document。不可解析的旧spec不能可靠定位完整块，改用document对象，不宽松执行错误脚本。\n\n## 自由figure\n\n{type:\"figure\",title,html,css?,js?,state?,height?}。html只提交body片段，可用SVG/Canvas/原生WebGL；不要另建独立HTML文件。最多12块/4个figure；单figure60KB，html16KB/css8KB/js32KB，height80..1000（低于160调整为160）仅为初始高度，实际随内容自适应。已提供基础控件样式和--vie-*主题变量；不要自行固定页面高度或强制显示滚动条。\n\n脚本在opaque-origin sandbox iframe中执行，无宿主DOM权限，不可使用CDN/fetch/网络导入；本地内置Three.js通过VIE.scene3d使用。window.VIE提供state、setState、theme、visible、reducedMotion、reportError；vie:themechange/vie:visibilitychange可用于重画。动画默认暂停，提供播放/暂停与复位；不要逐帧上报状态。页面重挂载保留编辑，刷新时在本地checkpoint与完整source一致时恢复有效参数。操作参数可进入继续提问草稿，由用户发送。\n\n协议有效或iframe ready不代表画面已通过像素验收，也不代表科学正确；说明概念示意/近似与专业仿真的范围。不写无界循环，不伪造来源。沙箱不承诺完整CPU/内存隔离。\n\n## 流程与预算\n\n普通讲解只开放VIE、VIE技能与可用网页检索，开发/附件/文件/纯文字请求保持正常流程。默认继承用户输出额度与推理强度，出图后在Harness正文正常解释；没有两句话或1024 token限制。\n\n默认最多3张概念图、2次失败参数修复（尚无成功图时额外保留1次纠错，仍受总请求上限约束）、2次资料读取/检索，总请求上限8次（第8次只输出正文）。默认输出额度与推理均继承Harness（fastMaxTokens:0、fastProseTokens:0、fastEffort:inherit）。low推理和额度上限仅为显式配置选项。token截断后继续接着未完成部分，不重画已有图、不重新检索，不重复套用VIE额度。默认fastRequestMs:0关闭强制首图超时；仅显式配置10000..300000ms才由可用宿主取消钩子停止并显示提示。已有图后的正文与截断续写不启用该看门狗；当前宿主缺取消接口时仅保留额度限制。60秒是额外检索预算。资料任务保留必要读取能力，普通绘图不进入终端开发。首图成功后停止检索；每图后使用Harness正文解释再调用下一图。继续保留未完成任务与资料范围，不修改全局模型配置。\n\n## 可选实验与兼容\n\nvie_auto可选lab.planetary/gears/geartrain/worm/wave/process/vector。parameters是JSON字符串。worm starts为1..4、wheelTeeth为20..80整数；geartrain teeth为2..6轮、每轮18..80整数，inputSpeed为-4..4。例如 {\"query\":\"蜗杆传动\",\"templateId\":\"lab.worm\",\"parameters\":\"{\\\"starts\\\":1,\\\"wheelTeeth\\\":20}\"}。未匹配时用通用入口，不能声称主题不受支持。\n\nvie_quick/vie_compose/vie_story/vie_render继续兼容旧内容；通用齿轮图与动画没有主题关键词拦截。旧文字块不删除，旧历史位置迁移保持兼容。\n\n\n## 通用数据图形\n\n无需代码：`{type:\"graphic\",kind:\"bars\"或\"donut\",title:\"短标题\",unit:\"单位\",items:[{label:\"名称\",value:3}]}`；向量用`kind:\"vectors\",items:[{label:\"F\",x:3,y:4}]`。模型只提供数据，VIE处理配色与响应式布局。长解释仍写Harness正文。曲线可声明keyPoints与breaks（横坐标数组），相图等优先使用核对过的数据points；有界采样不保证任意函数的全部细节。\n\n\n## 内置二维 SDK（0.30）\n\n无需安装或加载外部库。一般参数优先 document.controls + figure.bindings，避免另写滑块与同步逻辑。自绘使用 SVG 助手；大量像素或连续曲线使用 Canvas。API 只负责绘图和时钟，不验证领域规律。\n\n尺寸、位置、比例或过程可变化时，优先提供能改变图形或读数的交互。静态概念仍可静态，勿添加无效滑块。bindings 只更新 `VIE.state`，不会自动重跑脚本；不存在引擎提供的全局 `state`。\n\n参数联动优先使用受管 SVG：\n\n```js\nVIE.svg({root:'#plot',width:520,height:260,\n  draw:({g,state,theme,width,height})=>{\n    g.rect({at:[40,80],width:Number(state.size),height:60,fill:'primary'});\n    g.label({at:[300,30],text:'尺寸 '+state.size,anchor:'start'});\n  }});\n```\n\n每次绘制前引擎清空该 SVG 的图元、连线和标签，随后用最新 state 重建。回调中只绘图，不注册监听、定时器或写回状态。状态/主题变化与复位自动触发重绘；离屏完成首次绘制后暂停，回到可见区使用最新状态。返回的 clear/redraw/dispose 可显式清空、请求重绘及清理；不要在 draw 中递归调用 redraw。旧的手动更新写法继续兼容：\n\n```js\nconst g = VIE.svg({root:'#plot', width:520, height:260});\nconst arrow = g.arrow({from:[100,180], to:[320,90], label:'F'});\ng.angle({at:[100,180], radius:40, from:0, to:30, label:'α'});\ng.dimension({from:[100,180], to:[320,180], offset:35, label:'L'});\nVIE.onState(s => arrow.set({to:[100 + Number(s.force),90]}));\n```\n\nhtml 提供 `<div id=\"plot\"></div>`。circle 使用 at/radius；rect 使用 at/width/height；line/arrow/dimension 使用 from/to；curve 使用 points 数组；path 使用 d；label 使用 at/text。tone 为 primary/secondary/accent/muted/warning/ink/bg，fill 可为 true 或上述色名。group({translate:[x,y],rotate:角度,scale:倍数}) 下可继续创建图形，group.set 更新变换。角度按数学方向、单位度；其他坐标遵循 SVG 向下为正。\n\n```js\nconst g = VIE.svg({root:'#motion',width:520,height:220});\nconst p = g.circle({at:[60,110],radius:12,fill:'primary'});\nVIE.animate({root:'#motion',duration:4000,stateKey:'motion',\n  render:({progress}) => p.set({at:[60+380*progress,110]})});\n```\n\n默认暂停，用户可播放/暂停、单步、复位和拖动进度；duration 为毫秒，loop:false 为单次播放。stateKey 可选，用于恢复已保存的位置；恢复后默认暂停。controls:false 可隐藏时间控件。render 中只更新画面，勿调用 setState 写回时钟。隐藏时暂停计时，重新显示不补跳；减少动态效果偏好会关闭自动播放。\n\n`VIE.canvas({root:'#wave',height:240,draw:({ctx,width,height,state,theme})=>{...}})` 自动处理尺寸、像素比、主题与状态变化；ctx 使用逻辑像素。VIE.onState/onTheme 返回取消订阅函数；图形助手返回 dispose。自行创建定时器/监听器时用 VIE.onDispose 清理。\n\n先输出完整 html，再补 css/js，可提前显示静态预览；未完成的脚本与 HTML 事件不执行，预览控件不可操作。完成后原图就地启用交互。单图不应为了预览而堆入整篇解释。\n\n出错结果包含 errorCode、errorPath、repairHint。沿 errorPath 修正对应块，使用 visualId/baseRevision/changes，勿重复生成已成功的图；运行错误可由客户端反馈到下一次模型请求，受已有预算约束；也可由用户生成修复草稿，不自动发送聊天消息。\n\n\n## 0.30 兼容与三维补充\n\n常用二维写法：g.label({at:[x,y],text})、g.circle({at:[x,y],radius})、g.rect({at:[x,y],width,height,radius})。同时兼容 label/rect 的 x/y、circle 的 cx/cy/r、size、color、stroke、opacity；label 对齐优先用 anchor:'start'|'middle'|'end'，也兼容 align:'left'|'center'|'right'（或 start/middle/end），同时传入时 anchor 优先。strokeWidth 表示线宽，rect.width 只表示矩形宽度，不能重复同名属性。主题名与普通 CSS 颜色都可用。小于12的文字调整为12，并保留窄屏局部平移。figure.height 可为80..1000，低于160时按160起始显示。\n\n坐标图优先原生 chart。自由图需要数据坐标时：\n\n```js\nconst g=VIE.svg({root:'#p',width:560,height:300});\nconst p=g.coordinates({x:[0,100],y:[100,600],bounds:[70,45,450,210]});\np.line({from:[0,183],to:[100,183],tone:'muted'});\np.marker({at:[61.9,183],label:'数据点'});\n```\n\n坐标转换、marker位置和数值读数来自同一 at。p.point([x,y]) 返回像素，p.series(points,style)绘制数据折线。它不验证材料常数或相区规律；不要把想象的像素点当真实数据。\n\n三维讲解直接用离线 SDK，不加载 mech-sim 等项目开发技能，不安装 npm、下载 CDN 或写外部 HTML：\n\n```js\nconst s=VIE.scene3d({root:'#scene',height:300});\nconst rotor=s.group();\nrotor.cylinder({radius:.3,height:3,tone:'muted'});\nrotor.helix({radius:.4,height:3,turns:4,tube:.06,tone:'accent'});\nVIE.animate({root:'#scene',duration:5000,\n  render:({progress})=>rotor.set({rotation:[0,progress*Math.PI*2,0]})});\n```\n\nhtml 提供 `<div id=\"scene\"></div>`。s 的 box 使用 size:[w,h,d]；sphere 使用 radius；cylinder 使用 radius/height；torus 使用 radius/tube；helix 使用 radius/height/turns/tube；mesh 使用 positions:xyz扁平数组与可选indices；line 使用 points:xyz数组。几何均支持 at:[x,y,z]、rotation:[rx,ry,rz]（弧度）、color/tone、opacity。group 可嵌套，返回 set/remove。s.THREE 为真实的本地Three.js，s.scene/camera/renderer 可供必要扩展，修改原对象后调用s.redraw。相机、光照、旋转/缩放/复位、尺寸适配、主题及卸载清理由运行时提供。默认暂停，本地播放使用VIE.animate；不假装已验证真实齿面接触、材料或有限元结果。WebGL不可用时明确反馈，不反复启动浏览器或重建渲染器。\n\n工具valid只表示结构、语法与可确定SDK参数校验。renderStatus:submitted 尚未证明浏览器运行。可用客户端将ready/error通过受限通道反馈到下一次模型请求，最多等待300ms；错误按visualId/revision对应，仅修报错图块，不重画已成功图，也不越过已有请求/修复预算。无客户端反馈时保留submitted，不能声称像素验收通过；用户也可点击“修复这张图”把诊断放入提问草稿。\n\n\n## A 式共享控件\n\n按钮、滑块、数字框、开关与页签沿用默认中性样式，图形内容仍自由配色和布局。参数优先document.controls，操作优先VIE.ui.toolbar。工具栏item.variant及set(id,{variant})接受primary、secondary、ghost，缺省secondary；不要为普通讲解重写一套控件CSS。\n\n## Live text and progressive article ordering\n\nChoose visuals only for meaningful relationships, data, structures or processes. A direct factual answer may stay pure prose, one useful figure is sufficient; do not add filler graphics. Article text supports paragraphs, **bold**, inline code and simple lists, not HTML or complex TeX. Keep detailed mathematical derivations in native prose. For an interactive article, emit `layout`, `title`, `controls` and `derive` BEFORE `blocks`. The initial chart/prose becomes usable while later blocks are generated.\nUse one shared duty input and derive the average voltage exactly once; do not repeat slider state or hard-code a changing readout in the paragraph.\nExample prose: `At {{/shared/duty|integer}}% duty, the average is {{/derived/average|fixed:2}} V.`\nA later chart can bind that same derived average. Use bounded numeric placeholders only; never execute template scripts or pretend they are arbitrary JavaScript.\n\n## 按需选择表达、局部图组与数字填写\n\n“有必要才画图”“不要为了画图而画图”是按需约束。术语、单位、简短结论直接回答；代码用原生代码块、精确数值用Markdown表格、推导用原生TeX。不用图填充版面。静态关系优先原生chart/visual/graphic；参数确实影响内容才加入控件与简明同源读数。\n\n一张图能说明一个知识点，就用一张。多张互补子图共同说明同一关系、共享状态或真实对照时，可用 article 局部group：{type:\"group\",layout:\"grid\"|\"stack\",title?,blocks:[2-4 visual blocks]}。子图为figure/chart/graphic/experiment/visual，不含文字、学习题或嵌套组；随后一个text段解读共同关系。grid窄屏折为纵排；每张子图计视觉预算。不同知识点保持图文顺序，不堆图。\n\nchart.series可设mark:\"line\"|\"step\"|\"stem\"|\"scatter\"（默认line）。后三类需离散points而非expr；step的x不递减；stem baseline默认0且在y轴范围内，单点stem/scatter有效。离散频谱用stem、离散采样用scatter、阶梯信号用step、连续关系用line，不虚构中间点。\n\n独立数值填写用learning.numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}；1–6个字段，答案为有限数字，非负绝对误差tolerance默认0。不与quiz/questions/stages或mode:\"assessment\"混用，提交前不显示答案。无须为每个问题追加练习。\n";
-const VIE_COMPONENT_REFERENCE="# VIE component reference (generated)\n\n学习模式：一两句白话直接给结论，不预告绘图或计划；追问只补卡住的一步，不重讲整课。依用户先、再、最后等理解顺序逐点讲，沿用题目数值、符号、单位、标记，不另编条件。图文同源：公式、控件、读数和练习答案一致；复核典型值、极值、退化条件（相等、零值、边界切换）与范围，未定义不画作正常结果。推导时解释新量和每步为何成立；只要标准答案就直接作答。公式和表格留在原生正文，不套固定栏目。必要图解释关系，flow就地出现，图后解释关键标记和变化；读图与例题互补，不重复讲同一算例。短标签，小屏拥挤纵排、分组或说明移回正文，不把整图缩成小字。输入变化能帮助理解时才做一个真实微实验，不捏造精确相界、阈值或读数。整课末尾练一题，追问不强加。练习按需要用独立 learning.numeric 或 learning.questions（correct 从0开始），提交前不泄露答案或解析；用户不要练习就省略。\n\nVIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。\n\nDocument fields: caption, type, title, controls, derive, layout, blocks\n\n## learning\n\nFields: type, title, key, legend, note, stages, quiz, questions, numeric, baseHtml, baseMobileHtml, readouts, mode, answers\n\nShared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. For an independent numeric fill-in exercise use numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}; 1-6 fields, finite numeric answers, absolute tolerance defaults to 0. Do not mix numeric with quiz/questions/stages or with mode:\"assessment\". One final numeric block may follow the completed article visual/text pairs. Show feedback only after submission. Stages, quiz, questions or numeric required. For no-hints or final grading use learning {mode:\"assessment\",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.\n\n## group\n\nFields: type, layout, title, blocks\n\nArticle-only local group representing one teaching point: {type:\"group\",layout:\"grid\"|\"stack\",title?,blocks:[2-4 visual blocks]}. Children may be figure/chart/graphic/experiment/visual; no nested groups, text or learning. A group is followed by one article text block explaining the shared relationship, not one paragraph per child. Grid only for aligned comparisons or synchronized views, wraps on narrow screens; stack if vertical fits better. Each child consumes one visual unit; total article max four visual units.\n\n## graphic\n\nFields: type, kind, title, items, unit, subtitle, note, metrics, controls, commit\n\nFor a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.\n\n## chart\n\nFields: type, title, x, y, series, regions, controls, inputs, bindings, note\n\nFormula/data line curves, region fills. Per chart: 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs. Combine same-style scatter points; for larger linked geometry use a bounded figure or separate focused charts. Series mark can be line (default), step, stem or scatter. Step/stem/scatter require discrete points, not expr. keyPoints/breaks are only allowed with expr; never add keyPoints or breaks to points series, including samples with a known peak. For line, stem or scatter either coordinate can be a declared local bound key, e.g. points:[[\"position\",\"height\"]]. Step x must be fixed and nondecreasing, y can be bound. Stem baseline defaults to 0, lies inside y range; single point is valid for stem/scatter. Use stem for discrete spectral lines or isolated impulses, scatter for samples, step for piecewise constant data; do not falsely connect distinct observations. Chart-level bindings map variable names to shared control/derived keys; do not repeat them inside series. Use PI or pi for the constant 3.14159 (explicitly bound lowercase pi keeps its variable value). For a moving point on a formula curve, set series[{label,expr,cursor}] with cursor equal to a local control or binding key for its x coordinate. To vary the curve, reference the bound parameter in expr. X axis supports optional scale:\"log\" with positive increasing min/max, positive raw coordinates, and real x values (not exponents); y stays linear. KeyPoints, breaks and cursor use actual x units. Formula variable: x regardless of axis label; powers: ** (not ^). Use stable sigmoid(z)=1/(1+exp(-z)) or tanh(z) for saturation; both take one argument. Legacy bounded decreasing logistic 1/(1+exp(clamp(z,-27,27))) approximates sigmoid(-z); use sigmoid(-z) instead.\n\n## scienceMap\n\nFields: type, spec\n\nData-only two-coordinate map with axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}}, regions:[{id,name,fill:\"#RRGGBB\",polygon:[[x,y],...],description?,label?:[x,y,text],phase?,mix?:[leftName,rightName]}], lines?:[{name,points:[[x,y],...]}], landmarks?:[[label,x,y,dx?,dy?]], boundaries?:[{name,x0,x1,y,note?}], presets?:[[label,x,y]], initial:[x,y], colors?,legend?,lookup?. Region phase indicates a declared single phase; mix explicitly means linear interpolation on a unique horizontal section, with left/right order. Without that physical meaning, omit mix. Boundary, overlap, unknown and missing data cannot yield inferred proportions. Use only for actual polygon/coordinate data with clear units/model/schematic limits, not arbitrary geometry or external data. lookup:{title,note?,points?:[{at,name,segments:[[name,fraction]],note?}],ranges?:[{min,max,name,segments:[[name,startFraction,endFraction?]],note?}]}; x ranges never overlap, fractions total one, exact point overrides and missing data remains unknown. No code.\n\n## visual\n\nFields: type, kind, spec\n\nFlow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.\n\n## figure\n\nFields: type, title, html, css, js, state, height, bindings\n\nReactive SVG: VIE.svg({root:\"#plot\",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,height?,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:\"#lesson\",key:\"lesson\",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Use one block per concept in article layout, or separate native flow calls with prose in between. bindings map state keys to shared controls/derived keys.\n\n## experiment\n\nFields: type, template, parameters, title\n\nOptional existing experiment shortcut, never a topic restriction.\n\n## text\n\nFields: type, title, body\n\nAn opening definition is optional. Follow each visual with one or more text blocks. New subheadings and lists can use separate text. Use a string body with blank lines between paragraphs and an optional string title (max 100 UTF-16 units). Long bodies split automatically. Supports bold, inline code, headings, simple lists, safe short TeX and simple GFM tables; no HTML, links, images, fences, or arbitrary macros. Unsupported text remains inert; use ordinary native prose for detailed derivations. For mutable values, use {{/shared/duty|integer}}% and {{/derived/average|fixed:2}} V from the same controls/derive keys. Avoid repeating the article in the final reply.\n\n## Controls\n\n- slider → Slider\n- number → NumberInput\n- select → SegmentedControl\n- toggle → Toggle\n\nControls are numeric. Sliders include a numeric entry; optional unit is bounded to 16 characters. Parameters sit below graphics in a compact responsive panel. toggle uses 0/1; select uses options [{label,value}]. derive maps unique keys to bounded numeric expressions. layout is stack (default) or grid.\n";
+const VIE_SKILL_CONTENT="# VIE 0.35.0 · 主图与正文分工\n\nVIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。\n\n## 默认做法\n\n需要图时才直接调用vie_explain；短事实、原生Markdown表格、代码块、TeX公式可以不出图。不必先加载技能、读取源码、写脚本或截图验收。优先chart/visual等紧凑组件，复杂图用自由figure。vie_auto仅在现有实验恰好适合时使用。单一原理不凑图。多个概念不自动选 article；正文、单图或共享状态的局部实验由内容决定。篇幅由问题决定。\n\n首选原生document对象，避免把整份JSON再转义成spec字符串：\n\n```json\n{\"document\":{\"title\":\"改变斜率\",\"blocks\":[{\"type\":\"chart\",\"title\":\"y=kx\",\"x\":{\"min\":0,\"max\":4,\"label\":\"x\"},\"y\":{\"min\":0,\"max\":12,\"label\":\"y\"},\"series\":[{\"label\":\"y=kx\",\"expr\":\"k*x\"}],\"controls\":[{\"key\":\"k\",\"label\":\"斜率k\",\"min\":1,\"max\":3,\"value\":2,\"step\":0.1}]}]}}\n```\n\n每个块使用type字段：chart、visual、figure、可选experiment。使用document.layout:\"article\"时，文本块{type:\"text\",body:\"…\"}承载相邻图的解释。按第一图、第一段、第二图、第二段编排，最终普通回复不再重复全篇。非article仍用Harness正文承载主解释。旧spec JSON字符串仍可用。默认flow按各次调用位置显示，独立于工具过程折叠；显式start将本轮各图统一前置，tail/process保留原用途。\n\n## 分段图文讲解\n\n不同关系用原生正文串联。明确要求连续图文专题或局部实验需要共享状态时才选 article；一个关系一图足够即结束。并列仅用于真实对比或同源交互。\n\n单个figure也不要制作多章节拼贴：“连接结构、驱动原理、传输时序”应分别出图并在中间解释，不要缩进同一SVG的①②③小面板。此规则按讲解概念划分，适用于任意主题。more仅保留为旧版兼容提示，省略或false不会提前禁用补图和修图。\n\n不要写 `![图](visual-...)`，visualId仅是修复句柄，不是图片地址。历史记录若原本就是一次调用后输出一整篇文字，没有段落锚点，不能凭猜测重排；重新生成时使用上述分段调用。\n\n## 通用组件\n\nchart包含title、x/y:{min,max,label}（x可加scale:\"log\"，min/max、坐标均为真实正数，表达式x是真实量而非指数；y仍线性）、series:[{label,expr或points:[[x,y],...],tone?}]，可选controls、regions、note。controls最多4个，每个含key/label/min/max/value/可选step；series最多6条，每条最多256点；regions最多8个{label,points,tone?}。expr允许安全数学运算与sin/cos/sqrt/exp/log/sigmoid/tanh/min/max/clamp/if等函数，不执行任意JS。tone可用primary/secondary/accent/muted/warning。\n\nvisual:{kind,spec}。kind为Flow、RelationGraph、Timeline、Diagram、Animation。Flow/RelationGraph用nodes:[{id,label,detail?}]、edges:[{from,to,label?}]，Timeline用items:[{id,at,label,detail?}]。由引擎处理布局。\n\n## 一个参数驱动多张图\n\n在document.controls定义共享滑块，chart.bindings显式关联表达式局部变量与共享key；不按同名变量自动联动。\n\n```json\n{\"document\":{\"title\":\"同一个速度\",\"controls\":[{\"key\":\"speed\",\"label\":\"速度v\",\"min\":1,\"max\":6,\"value\":3,\"step\":0.5}],\"blocks\":[{\"type\":\"chart\",\"title\":\"位移\",\"x\":{\"min\":0,\"max\":10},\"y\":{\"min\":0,\"max\":60},\"series\":[{\"label\":\"s=vt\",\"expr\":\"v*x\"}],\"bindings\":{\"v\":\"speed\"}},{\"type\":\"chart\",\"title\":\"速度\",\"x\":{\"min\":0,\"max\":10},\"y\":{\"min\":0,\"max\":6},\"series\":[{\"label\":\"v\",\"expr\":\"v\"}],\"bindings\":{\"v\":\"speed\"}}]}}\n```\n\n共享参数在本地联动，不调用模型；原有块局部controls保持独立。\n\n## 局部修复\n\n工具结果返回visualId与revision。参数错误会指出blocks[index]并保留可解析草稿；只替换出错块：\n\n```json\n{\"visualId\":\"visual-1\",\"baseRevision\":1,\"changes\":[{\"index\":0,\"block\":{\"type\":\"figure\",\"title\":\"修复主图\",\"html\":\"<svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='35' fill='#5483ef'/></svg>\"}}]}\n```\n\nindex为现有块的0起始编号；变更整体校验后提交，失败不覆盖有效基线，过期revision被拒绝。缓存按agent隔离，仅保留本进程最近4份草稿；重启/清理后REPAIR_BASE_MISSING需重交document。不可解析的旧spec不能可靠定位完整块，改用document对象，不宽松执行错误脚本。\n\n## 自由figure\n\n{type:\"figure\",title,html,css?,js?,state?,height?}。html只提交body片段，可用SVG/Canvas/原生WebGL；不要另建独立HTML文件。最多12块/4个figure；单figure60KB，html16KB/css8KB/js32KB，height80..1000（低于160调整为160）仅为初始高度，实际随内容自适应。已提供基础控件样式和--vie-*主题变量；不要自行固定页面高度或强制显示滚动条。\n\n脚本在opaque-origin sandbox iframe中执行，无宿主DOM权限，不可使用CDN/fetch/网络导入；本地内置Three.js通过VIE.scene3d使用。window.VIE提供state、setState、theme、visible、reducedMotion、reportError；vie:themechange/vie:visibilitychange可用于重画。动画默认暂停，提供播放/暂停与复位；不要逐帧上报状态。页面重挂载保留编辑，刷新时在本地checkpoint与完整source一致时恢复有效参数。操作参数可进入继续提问草稿，由用户发送。\n\n协议有效或iframe ready不代表画面已通过像素验收，也不代表科学正确；说明概念示意/近似与专业仿真的范围。不写无界循环，不伪造来源。沙箱不承诺完整CPU/内存隔离。\n\n## 流程与预算\n\n普通讲解只开放VIE、VIE技能与可用网页检索，开发/附件/文件/纯文字请求保持正常流程。默认继承用户输出额度与推理强度，出图后在Harness正文正常解释；没有两句话或1024 token限制。\n\n默认最多3张概念图、2次失败参数修复（尚无成功图时额外保留1次纠错，仍受总请求上限约束）、2次资料读取/检索，总请求上限8次（第8次只输出正文）。默认输出额度与推理均继承Harness（fastMaxTokens:0、fastProseTokens:0、fastEffort:inherit）。low推理和额度上限仅为显式配置选项。token截断后继续接着未完成部分，不重画已有图、不重新检索，不重复套用VIE额度。默认fastRequestMs:0关闭强制首图超时；仅显式配置10000..300000ms才由可用宿主取消钩子停止并显示提示。已有图后的正文与截断续写不启用该看门狗；当前宿主缺取消接口时仅保留额度限制。60秒是额外检索预算。资料任务保留必要读取能力，普通绘图不进入终端开发。首图成功后停止检索；每图后使用Harness正文解释再调用下一图。继续保留未完成任务与资料范围，不修改全局模型配置。\n\n## 可选实验与兼容\n\nvie_auto 仅用于完全匹配的实验。parameters 为 JSON 字符串；未指定的参数可用示意默认值，用户给定参数不得丢弃、猜测或在实验间换义。\n\n- lab.planetary：sunTeeth int 18..100, planetTeeth int 18..72, ringTeeth int 54..180, planetCount int 2..6, module 0.1..10, initialCase ring-fixed|sun-fixed|carrier-fixed, inputSpeed -20..20; ringTeeth=sunTeeth+2*planetTeeth; (sunTeeth+ringTeeth)/planetCount must be integer; sufficient planet clearance. Omit unknown dependent teeth for derivation\n- lab.gears：driverTeeth int 18..100, drivenTeeth int 18..180, module 0.1..10, mesh external|internal, inputSpeed -20..20; internal: drivenTeeth-driverTeeth >= 12 (teaching layout only)\n- lab.geartrain：teeth array 2..6 ints 18..80, module 0.1..10, inputSpeed -4..4\n- lab.worm：starts int 1..4, wheelTeeth int 20..80, inputSpeed -4..4\n- lab.wave：amplitudeA 0..2, amplitudeB 0..2, phaseDegrees 0..360, frequencyHz 0.1..2, waveNumber int 1..5\n- lab.process：title text <= 90 chars, nodes 2..10 objects {id,label,detail?}, edges 0..18 objects {from,to,label?}; Use known steps and valid node IDs; omitted edges link successive nodes\n- lab.vector：magnitude 0..5 step 0.1, angle int -180..180\n\n不能匹配时用 vie_explain；通用主题仍然受支持。\n\nvie_quick/vie_compose/vie_story/vie_render继续兼容旧内容；通用齿轮图与动画没有主题关键词拦截。旧文字块不删除，旧历史位置迁移保持兼容。\n\n\n## 通用数据图形\n\n无需代码：`{type:\"graphic\",kind:\"bars\"或\"donut\",title:\"短标题\",unit:\"单位\",items:[{label:\"名称\",value:3}]}`；向量用`kind:\"vectors\",items:[{label:\"F\",x:3,y:4}]`。模型只提供数据，VIE处理配色与响应式布局。长解释仍写Harness正文。曲线可声明keyPoints与breaks（横坐标数组），相图等优先使用核对过的数据points；有界采样不保证任意函数的全部细节。\n\n\n## 内置二维 SDK（0.30）\n\n无需安装或加载外部库。一般参数优先 document.controls + figure.bindings，避免另写滑块与同步逻辑。自绘使用 SVG 助手；大量像素或连续曲线使用 Canvas。API 只负责绘图和时钟，不验证领域规律。\n\n尺寸、位置、比例或过程可变化时，优先提供能改变图形或读数的交互。静态概念仍可静态，勿添加无效滑块。bindings 只更新 `VIE.state`，不会自动重跑脚本；不存在引擎提供的全局 `state`。\n\n参数联动优先使用受管 SVG：\n\n```js\nVIE.svg({root:'#plot',width:520,height:260,\n  draw:({g,state,theme,width,height})=>{\n    g.rect({at:[40,80],width:Number(state.size),height:60,fill:'primary'});\n    g.label({at:[300,30],text:'尺寸 '+state.size,anchor:'start'});\n  }});\n```\n\n每次绘制前引擎清空该 SVG 的图元、连线和标签，随后用最新 state 重建。回调中只绘图，不注册监听、定时器或写回状态。状态/主题变化与复位自动触发重绘；离屏完成首次绘制后暂停，回到可见区使用最新状态。返回的 clear/redraw/dispose 可显式清空、请求重绘及清理；不要在 draw 中递归调用 redraw。旧的手动更新写法继续兼容：\n\n```js\nconst g = VIE.svg({root:'#plot', width:520, height:260});\nconst arrow = g.arrow({from:[100,180], to:[320,90], label:'F'});\ng.angle({at:[100,180], radius:40, from:0, to:30, label:'α'});\ng.dimension({from:[100,180], to:[320,180], offset:35, label:'L'});\nVIE.onState(s => arrow.set({to:[100 + Number(s.force),90]}));\n```\n\nhtml 提供 `<div id=\"plot\"></div>`。circle 使用 at/radius；rect 使用 at/width/height；line/arrow/dimension 使用 from/to；curve 使用 points 数组；path 使用 d；label 使用 at/text。tone 为 primary/secondary/accent/muted/warning/ink/bg，fill 可为 true 或上述色名。group({translate:[x,y],rotate:角度,scale:倍数}) 下可继续创建图形，group.set 更新变换。角度按数学方向、单位度；其他坐标遵循 SVG 向下为正。\n\n```js\nconst g = VIE.svg({root:'#motion',width:520,height:220});\nconst p = g.circle({at:[60,110],radius:12,fill:'primary'});\nVIE.animate({root:'#motion',duration:4000,stateKey:'motion',\n  render:({progress}) => p.set({at:[60+380*progress,110]})});\n```\n\n默认暂停，用户可播放/暂停、单步、复位和拖动进度；duration 为毫秒，loop:false 为单次播放。stateKey 可选，用于恢复已保存的位置；恢复后默认暂停。controls:false 可隐藏时间控件。render 中只更新画面，勿调用 setState 写回时钟。隐藏时暂停计时，重新显示不补跳；减少动态效果偏好会关闭自动播放。\n\n`VIE.canvas({root:'#wave',height:240,draw:({ctx,width,height,state,theme})=>{...}})` 自动处理尺寸、像素比、主题与状态变化；ctx 使用逻辑像素。VIE.onState/onTheme 返回取消订阅函数；图形助手返回 dispose。自行创建定时器/监听器时用 VIE.onDispose 清理。\n\n先输出完整 html，再补 css/js，可提前显示静态预览；未完成的脚本与 HTML 事件不执行，预览控件不可操作。完成后原图就地启用交互。单图不应为了预览而堆入整篇解释。\n\n出错结果包含 errorCode、errorPath、repairHint。沿 errorPath 修正对应块，使用 visualId/baseRevision/changes，勿重复生成已成功的图；运行错误可由客户端反馈到下一次模型请求，受已有预算约束；也可由用户生成修复草稿，不自动发送聊天消息。\n\n\n## 0.30 兼容与三维补充\n\n常用二维写法：g.label({at:[x,y],text})、g.circle({at:[x,y],radius})、g.rect({at:[x,y],width,height,radius})。同时兼容 label/rect 的 x/y、circle 的 cx/cy/r、size、color、stroke、opacity；label 对齐优先用 anchor:'start'|'middle'|'end'，也兼容 align:'left'|'center'|'right'（或 start/middle/end），同时传入时 anchor 优先。strokeWidth 表示线宽，rect.width 只表示矩形宽度，不能重复同名属性。主题名与普通 CSS 颜色都可用。小于12的文字调整为12，并保留窄屏局部平移。figure.height 可为80..1000，低于160时按160起始显示。\n\n坐标图优先原生 chart。自由图需要数据坐标时：\n\n```js\nconst g=VIE.svg({root:'#p',width:560,height:300});\nconst p=g.coordinates({x:[0,100],y:[100,600],bounds:[70,45,450,210]});\np.line({from:[0,183],to:[100,183],tone:'muted'});\np.marker({at:[61.9,183],label:'数据点'});\n```\n\n坐标转换、marker位置和数值读数来自同一 at。p.point([x,y]) 返回像素，p.series(points,style)绘制数据折线。它不验证材料常数或相区规律；不要把想象的像素点当真实数据。\n\n三维讲解直接用离线 SDK，不加载 mech-sim 等项目开发技能，不安装 npm、下载 CDN 或写外部 HTML：\n\n```js\nconst s=VIE.scene3d({root:'#scene',height:300});\nconst rotor=s.group();\nrotor.cylinder({radius:.3,height:3,tone:'muted'});\nrotor.helix({radius:.4,height:3,turns:4,tube:.06,tone:'accent'});\nVIE.animate({root:'#scene',duration:5000,\n  render:({progress})=>rotor.set({rotation:[0,progress*Math.PI*2,0]})});\n```\n\nhtml 提供 `<div id=\"scene\"></div>`。s 的 box 使用 size:[w,h,d]；sphere 使用 radius；cylinder 使用 radius/height；torus 使用 radius/tube；helix 使用 radius/height/turns/tube；mesh 使用 positions:xyz扁平数组与可选indices；line 使用 points:xyz数组。几何均支持 at:[x,y,z]、rotation:[rx,ry,rz]（弧度）、color/tone、opacity。group 可嵌套，返回 set/remove。s.THREE 为真实的本地Three.js，s.scene/camera/renderer 可供必要扩展，修改原对象后调用s.redraw。相机、光照、旋转/缩放/复位、尺寸适配、主题及卸载清理由运行时提供。默认暂停，本地播放使用VIE.animate；不假装已验证真实齿面接触、材料或有限元结果。WebGL不可用时明确反馈，不反复启动浏览器或重建渲染器。\n\n工具valid只表示结构、语法与可确定SDK参数校验。renderStatus:submitted 尚未证明浏览器运行。可用客户端将ready/error通过受限通道反馈到下一次模型请求，最多等待300ms；错误按visualId/revision对应，仅修报错图块，不重画已成功图，也不越过已有请求/修复预算。无客户端反馈时保留submitted，不能声称像素验收通过；用户也可点击“修复这张图”把诊断放入提问草稿。\n\n\n## A 式共享控件\n\n按钮、滑块、数字框、开关与页签沿用默认中性样式，图形内容仍自由配色和布局。参数优先document.controls，操作优先VIE.ui.toolbar。工具栏item.variant及set(id,{variant})接受primary、secondary、ghost，缺省secondary；不要为普通讲解重写一套控件CSS。\n\n## Live text and progressive article ordering\n\nChoose visuals only for meaningful relationships, data, structures or processes. A direct factual answer may stay pure prose, one useful figure is sufficient; do not add filler graphics. Article text supports paragraphs, **bold**, inline code and simple lists, not HTML or complex TeX. Keep detailed mathematical derivations in native prose. For an interactive article, emit `layout`, `title`, `controls` and `derive` BEFORE `blocks`. The initial chart/prose becomes usable while later blocks are generated.\nUse one shared duty input and derive the average voltage exactly once; do not repeat slider state or hard-code a changing readout in the paragraph.\nExample prose: `At {{/shared/duty|integer}}% duty, the average is {{/derived/average|fixed:2}} V.`\nA later chart can bind that same derived average. Use bounded numeric placeholders only; never execute template scripts or pretend they are arbitrary JavaScript.\n\n## 按需选择表达、局部图组与数字填写\n\n“有必要才画图”“不要为了画图而画图”是按需约束。术语、单位、简短结论直接回答；代码用原生代码块、精确数值用Markdown表格、推导用原生TeX。不用图填充版面。静态关系优先原生chart/visual/graphic；参数确实影响内容才加入控件与简明同源读数。\n\n一张图能说明一个知识点，就用一张。多张互补子图共同说明同一关系、共享状态或真实对照时，可用 article 局部group：{type:\"group\",layout:\"grid\"|\"stack\",title?,blocks:[2-4 visual blocks]}。子图为figure/chart/graphic/experiment/visual，不含文字、学习题或嵌套组；随后一个text段解读共同关系。grid窄屏折为纵排；每张子图计视觉预算。不同知识点保持图文顺序，不堆图。\n\nchart.series可设mark:\"line\"|\"step\"|\"stem\"|\"scatter\"（默认line）。后三类需离散points而非expr；step的x不递减；stem baseline默认0且在y轴范围内，单点stem/scatter有效。离散频谱用stem、离散采样用scatter、阶梯信号用step、连续关系用line，不虚构中间点。\n\n独立数值填写用learning.numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}；1–6个字段，答案为有限数字，非负绝对误差tolerance默认0。不与quiz/questions/stages或mode:\"assessment\"混用，提交前不显示答案。无须为每个问题追加练习。\n";
+const VIE_COMPONENT_REFERENCE="# VIE component reference (generated)\n\n学习模式：一两句白话直接给结论，不预告绘图或计划；追问只补卡住的一步，不重讲整课。依用户先、再、最后等理解顺序逐点讲，沿用题目数值、符号、单位、标记，不另编条件。图文同源：公式、控件、读数和练习答案一致；复核典型值、极值、退化条件（相等、零值、边界切换）与范围，未定义不画作正常结果。推导时解释新量和每步为何成立；只要标准答案就直接作答。公式和表格留在原生正文，不套固定栏目。必要图解释关系，flow就地出现，图后解释关键标记和变化；读图与例题互补，不重复讲同一算例。短标签，小屏拥挤纵排、分组或说明移回正文，不把整图缩成小字。输入变化能帮助理解时才做一个真实微实验，不捏造精确相界、阈值或读数。整课末尾练一题，追问不强加。练习按需要用独立 learning.numeric 或 learning.questions（correct 从0开始），提交前不泄露答案或解析；用户不要练习就省略。\n\nVIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。\n\nDocument fields: caption, type, title, controls, derive, layout, blocks\n\n## learning\n\nFields: type, title, key, legend, note, stages, quiz, questions, numeric, baseHtml, baseMobileHtml, readouts, mode, answers\n\nShared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. For an independent numeric fill-in exercise use numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}; 1-6 fields, finite numeric answers, absolute tolerance defaults to 0. Do not mix numeric with quiz/questions/stages or with mode:\"assessment\". One final numeric block may follow the completed article visual/text pairs. Show feedback only after submission. Stages, quiz, questions or numeric required. For no-hints or final grading use learning {mode:\"assessment\",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.\n\n## group\n\nFields: type, layout, title, blocks\n\nArticle-only local group representing one teaching point: {type:\"group\",layout:\"grid\"|\"stack\",title?,blocks:[2-4 visual blocks]}. Children may be figure/chart/graphic/experiment/visual; no nested groups, text or learning. A group is followed by one article text block explaining the shared relationship, not one paragraph per child. Grid only for aligned comparisons or synchronized views, wraps on narrow screens; stack if vertical fits better. Each child consumes one visual unit; total article max four visual units.\n\n## graphic\n\nFields: type, kind, title, items, unit, subtitle, note, metrics, controls, commit\n\nUse type:\"graphic\", not \"visual\", for bars/donut/vectors/comparison/status/panel. For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.\n\n## chart\n\nFields: type, title, x, y, series, regions, controls, inputs, bindings, note\n\nFormula/data line curves, region fills. Per chart: 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs. Combine same-style scatter points; for larger linked geometry use a bounded figure or separate focused charts. Series mark can be line (default), step, stem or scatter. Step/stem/scatter require discrete points, not expr. keyPoints/breaks are only allowed with expr; never add keyPoints or breaks to points series, including samples with a known peak. For line, stem or scatter either coordinate can be a declared local bound key, e.g. points:[[\"position\",\"height\"]]. Step x must be fixed and nondecreasing, y can be bound. Stem baseline defaults to 0, lies inside y range; single point is valid for stem/scatter. Use stem for discrete spectral lines or isolated impulses, scatter for samples, step for piecewise constant data; do not falsely connect distinct observations. Chart-level bindings map variable names to shared control/derived keys; do not repeat them inside series. Use PI or pi for the constant 3.14159 (explicitly bound lowercase pi keeps its variable value). For a moving point on a formula curve, set series[{label,expr,cursor}] with cursor equal to a local control or binding key for its x coordinate. To vary the curve, reference the bound parameter in expr. X axis supports optional scale:\"log\" with positive increasing min/max, positive raw coordinates, and real x values (not exponents); y stays linear. KeyPoints, breaks and cursor use actual x units. Formula variable: x regardless of axis label; powers: ** (not ^). Use stable sigmoid(z)=1/(1+exp(-z)) or tanh(z) for saturation; both take one argument. Legacy bounded decreasing logistic 1/(1+exp(clamp(z,-27,27))) approximates sigmoid(-z); use sigmoid(-z) instead.\n\n## scienceMap\n\nFields: type, spec\n\nData-only two-coordinate map with axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}}, regions:[{id,name,fill:\"#RRGGBB\",polygon:[[x,y],...],description?,label?:[x,y,text],phase?,mix?:[leftName,rightName]}], lines?:[{name,points:[[x,y],...]}], landmarks?:[[label,x,y,dx?,dy?]], boundaries?:[{name,x0,x1,y,note?}], presets?:[[label,x,y]], initial:[x,y], colors?,legend?,lookup?. Region phase indicates a declared single phase; mix explicitly means linear interpolation on a unique horizontal section, with left/right order. Without that physical meaning, omit mix. Boundary, overlap, unknown and missing data cannot yield inferred proportions. Use only for actual polygon/coordinate data with clear units/model/schematic limits, not arbitrary geometry or external data. lookup:{title,note?,points?:[{at,name,segments:[[name,fraction]],note?}],ranges?:[{min,max,name,segments:[[name,startFraction,endFraction?]],note?}]}; x ranges never overlap, fractions total one, exact point overrides and missing data remains unknown. No code.\n\n## visual\n\nFields: type, kind, spec\n\nUse type:\"visual\" with spec for Flow/RelationGraph/Timeline/Diagram/Animation only. Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.\n\n## figure\n\nFields: type, title, html, css, js, state, height, bindings\n\nReactive SVG: VIE.svg({root:\"#plot\",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,height?,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:\"#lesson\",key:\"lesson\",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Use one block per concept in article layout, or separate native flow calls with prose in between. bindings map state keys to shared controls/derived keys.\n\n## experiment\n\nFields: type, template, parameters, title\n\nOptional existing experiment shortcut, never a topic restriction.\n\n## text\n\nFields: type, title, body\n\nAn opening definition is optional. Follow each visual with one or more text blocks. New subheadings and lists can use separate text. Use a string body with blank lines between paragraphs and an optional string title (max 100 UTF-16 units). Long bodies split automatically. Supports bold, inline code, headings, simple lists, safe short TeX and simple GFM tables; no HTML, links, images, fences, or arbitrary macros. Unsupported text remains inert; use ordinary native prose for detailed derivations. For mutable values, use {{/shared/duty|integer}}% and {{/derived/average|fixed:2}} V from the same controls/derive keys. Avoid repeating the article in the final reply.\n\n## Controls\n\n- slider → Slider\n- number → NumberInput\n- select → SegmentedControl\n- toggle → Toggle\n\nControls are numeric. Sliders include a numeric entry; optional unit is bounded to 16 characters. Parameters sit below graphics in a compact responsive panel. toggle uses 0/1; select uses options [{label,value}]. derive maps unique keys to bounded numeric expressions. layout is stack (default) or grid.\n";
 /* Prototype only. Optional public DSH MarkdownText, never raw host session identity. */
 const VIE_NATIVE_ARTICLE_MARKDOWN=true; // ISOLATED enabled QA candidate; review before release.
 const VIEHostProsePolicy=(()=>{
@@ -39,12 +39,12 @@ function sourceFor(title,text){if(!safe(text)||!safe(title))return null;const fi
 function classify(document){const native=[],legacy=[];for(const [i,b]of (document.blocks??[]).entries())if(b.type==='text')(sourceFor(b.title??'',b.body)!==null?native:legacy).push(i);return {format:'safe-markdown-v1',native,legacy};}
 return Object.freeze({safe,sourceFor,classify});})();
 
-const VIE_AUTO_POLICY="标准模式：先用正常聊天直接回答问题。需要数据对比时用自然 Markdown 表和可信来源；没有可靠数据时写清未知，不编数字、指标、来源或占位图。当图能揭示表格或文字难以看出的空间关系、状态变化、数量差异或趋势时，在结论后就地用一张原生图，接着读图解释原因和限制。原生 graphic 的 status 展示项目状态格及实际指标；comparison 展示同单位、多组横向数量对比；Diagram 展示关系；固定事实、静态数据/比较、只读研究优先简明正文或静态图。解释机制、步骤、可变参数或状态时，先判断能否通过一个有意义的输入/状态看到真实输出改变；能则优先一个小型可操作图（滑块、状态/步骤切换或原生交互），让读者试两个值/状态并在图后解释变化原因和保持不变的条件。没有可靠可变关系则静态或正文，不凑控件、学习阶段、练习、空指标或巨型仪表盘。示意值注明假设，不编造真实边界、数据或计算结果；图文、公式与读数同源，复核极值、退化和边界切换，明确不适用或未定义情况。单图可配正文，不同问题不强制同一篇 article，普通回答可纯文字。颜色表达状态而非装饰；状态同时用文字，图表数值明确单位、来源与限制。开场直接给有用结论，不说“我先分析/我将绘图”，工具参数修复也不播报。温度、室内外、测量对象、单位严格沿用题目；派生区间需复核起止两次阈值交点和时长，不能把峰值时刻误当作下降交点；插值注明估算。没有数据或条件支持的实测、因果与能耗判断不作确定结论。";
+const VIE_AUTO_POLICY="标准模式：开场直接给有用结论。不强制 article，独立图与原生正文自然交替；图文互补，普通回答可纯文字。固定事实、静态数据/比较、只读研究优先简明正文或静态图，按图的增益选。比较差距用同单位 graphic comparison，整体构成用 donut（同口径同分母、同期、互斥完整，禁止部分归一为整体）；走势用 chart，空间关系用 Diagram，status 展示真实状态及已知指标。没有可靠数据就说明未知，不为画图额外检索、不编数字、指标、来源或占位图。机制或步骤先判断输入能否带来真实变化；能则优先一个小型可操作图，让读者试两个值/状态，解释变化原因及不变条件；不凑控件、学习阶段、练习或巨型仪表盘。示意注明假设；图文、公式与读数同源，复核极值、退化和边界切换，说明未定义情况。颜色表达状态而非装饰，辅以文字；数值注明单位、来源与限制。不播报分析/绘图，工具参数修复也不播报。温度、室内外、测量对象、单位严格沿用题目；派生区间需复核起止两次阈值交点和时长，不能把峰值时刻误当作下降交点；插值注明估算。没有数据或条件支持的实测、因果与能耗判断不作确定结论。";
 const VIE_STUDY_POLICY="学习模式：一两句白话直接给结论，不预告绘图或计划；追问只补卡住的一步，不重讲整课。依用户先、再、最后等理解顺序逐点讲，沿用题目数值、符号、单位、标记，不另编条件。图文同源：公式、控件、读数和练习答案一致；复核典型值、极值、退化条件（相等、零值、边界切换）与范围，未定义不画作正常结果。推导时解释新量和每步为何成立；只要标准答案就直接作答。公式和表格留在原生正文，不套固定栏目。必要图解释关系，flow就地出现，图后解释关键标记和变化；读图与例题互补，不重复讲同一算例。短标签，小屏拥挤纵排、分组或说明移回正文，不把整图缩成小字。输入变化能帮助理解时才做一个真实微实验，不捏造精确相界、阈值或读数。整课末尾练一题，追问不强加。练习按需要用独立 learning.numeric 或 learning.questions（correct 从0开始），提交前不泄露答案或解析；用户不要练习就省略。";
 /** Shared authoring policy and document contracts consumed by validation and reference generation. */
 const VIE_POLICY="VIE面向任意主题：先选最有效的表达，不是每个问题或每段正文都要出图。短事实、公式推导、代码及精确表格用Harness原生正文；图用于揭示关系、结构、过程、趋势或参数变化。一张图够就停止；同一个知识点的互补子图可组成一个局部group，用一段文字解读，真实对比才并排。数据图优先graphic/chart，流程优先原生Flow。可通过改变参数、条件或步骤揭示因果关系的机制，优先一个最小而真正可操作的交互；静态事实无此需求不加控件。自由图用SVG/Canvas或内置VIE.scene3d；三维的Three.js、相机和几何已本地提供。复用VIE.svg、VIE.animate、VIE.ui.toolbar/readouts以及document.controls/bindings，不重复生成控件、坐标轴和箭头。document.controls在图下紧凑排列，slider自带数值输入，可选unit。控件沿用A式中性UI，图形自由配色。同一主图的多个阶段优先learning数据块的baseHtml+stages.patches，仅给各步变化与values读数；旧stage.html仍可用。回答用原生正文组织；确需同一局部交互反馈或明确要求连续图文专题时可用 article。多张独立图配原生正文，不要并行堆砌独立图，不把章节塞进同一个SVG。并列用于真实比较或共享交互。文章里的解读写在text段；文章外的详细推导、原生公式与表格可由Harness正文渲染。曲线、端点、标注、箭头与读数使用同一组数据和g.coordinates映射；保留实际连接与方向，明确单位、来源、假设，未知数值标为示意。窄屏保持完整图形与可读标注，需要时分步或展开。选择题使用learning.questions，correct必填且从0开始；数值填空使用独立learning.numeric，输入答案后反馈；两类均不在提交前泄露答案。调用真实工具，visualId不是图片URL；修图使用visualId/baseRevision/changes保留其他图。优先局部替换；结构化块可用updates修改已有字段。仅已提交或waiting不等于已经显示成功。";
 const VIE_INTERACTION_POLICY="控件须真正影响结果，能改变图形或读数。静态说明可静态。每个独立机制可单独试两值并解读。分对象提交用graphic的kind:panel。函数滑块首选原生chart，免写JS。如document.controls:[{key:\"u\",label:\"输入\",min:0,max:5,step:0.1,value:2}],derive:{v:\"u*u\"}；chart设轴范围、bindings:{u:\"u\"},series:[{label:\"输出\",expr:\"x*x\",cursor:\"u\"}]，text用{{/derived/v|fixed:2}}。自由图bindings只更新VIE.state，不重跑JS；用VIE.svg({draw:({g,state})=>{...}})或VIE.onState，Canvas的draw自动重绘。";
-const VIE_ENTRY_POLICY="通用图解：先直接回答。正文、公式、代码和精确表格留在原生 Markdown；空间关系、趋势或过程确实看图更易懂时，在对应段落旁放图，下段解释图中具体变化。辨认形态可用同尺度分图，找差值/相位可用同轴；按问题决定，不按编号套版。能改变图形或读数才加控件，控件紧贴所控制的图。静态说明可静态。图文同源，校验典型值及极值、退化与边界切换，说明未定义条件。不要播报绘图、重复标题或全文；仅用真实工具。";
+const VIE_ENTRY_POLICY="通用图解：先直接回答。正文、公式、代码和精确表格留在原生 Markdown。结合问题与上下文，构成、差距、空间关系、趋势或过程有据且看图更清楚时，直接调用 vie_explain，在对应段落旁放图，下段解释具体变化或一个发现；不等用户点名，不询问是否要图。单值、只要表、图无增益或数据不足则用正文；用户不要图就不画。构成图须同期、同口径同分母、互斥且完整，否则用注明缺项的条形或表格。辨认形态可同尺度分图，差值/相位可同轴；不按编号套版。能改变图形或读数才加控件，控件紧贴图下；静态说明可静态。图文同源，校验典型值和极值、退化与边界切换，说明未定义条件。不要播报绘图、重复标题或全文；仅用真实工具。";
 const VIE_VISUAL_POLICY="Use real tools, never print protocol or pretend completion. Native prose, formulas and tables are first-class; use a graphic when its shape, relation or change adds information. Give an adjacent interpretation. Choose overlay, separate panels or a table by the comparison, not enumeration. Prefer native controls below the visual; bind meaningful controls and readouts to the same state; omit unnecessary reset buttons. Use native prose and focused visuals by default. Reserve article for an explicitly requested standalone illustrated article or one teaching point requiring simultaneous linked views. Shared inputs alone never justify merging distinct stages into one figure. For articles put layout/title/controls/derive before blocks for streaming. No fabricated data; label assumptions. visualId is a repair handle, not an image URL.";
 const DOCUMENT_PROPERTIES=Object.freeze({caption:{type:'string',description:'Compatibility alias for top-level caption (max 140 characters). Prefer the tool-level caption; explicit tool-level value takes precedence.'},type:{type:'string',enum:['learning'],description:'Compatibility shorthand. When blocks are stage objects with html, the engine wraps them into one learning block. In canonical documents, put type on each block, not at the document root.'},title:{type:'string',description:'Short title; if omitted, inferred from the first block title.'},controls:{type:'array',items:{type:'json'}},derive:{type:'json',description:'Optional 0–8 unique derived keys mapped to numeric expressions; omit constants and redundant values.'},layout:{type:'string',enum:['stack','grid','article'],description:'article: a continuous illustrated answer alternating a meaningful visual or local visual group with its substantive explanation. Use only for an explicitly requested standalone illustrated article or one point requiring simultaneous linked views; prose-only and single figure are valid routes; do not repeat in final prose. grid: comparable parallel views; stack: ordinary figure.'},blocks:{type:'array',required:true,description:'One meaningful graphic per concept; use native prose, lists, code blocks, equations and tables when graphics add no information. In article mode interleave a visual block or local group block with {type:"text",body:"..."}; ordinary single figure may stand alone. A local group is two to four related subfigures about one point, with one explanation; do not group independent chapters. Put layout/title/controls/derive before blocks for progressive preview. Flow example: [{type:"visual",kind:"Flow",spec:{title:"Process",nodes:[{id:"a",label:"Start"},{id:"b",label:"End"}],edges:[{from:"a",to:"b"}]}}]. For visual blocks put title inside spec.',items:{type:'json'}}});
 const VIE_ASSESSMENT_HELP=' For no-hints or final grading use learning {mode:"assessment",title,questions:[{question,options:[{label}],correct,unknown?,concept?,explanation?}]}. correct and unknown are zero-based; unknown is a distinct optional choice. Omit answers on new tests. Set answers:[optionIndex,...] only for a completed previous answer sheet; the engine computes the grade.';
@@ -53,10 +53,10 @@ const DOCUMENT_CONTRACT=Object.freeze({
   blocks:{
     learning:{fields:['type','title','key','legend','note','stages','quiz','questions','numeric','baseHtml','baseMobileHtml','readouts','mode','answers'],help:'Shared SVG: baseHtml once, stages[{label,patches?:[{target:id,attrs?,text?,visible?}],values?}], readouts?:[{id,label,unit?}]. Every stage is applied from base; no repeated SVG or JS. Validated generic learning UI, no JavaScript needed. Use questions:[{title?,question,options:[{label,feedback?}],correct,explanation?}] for 1–32 question exercises. Optional quiz:{question,options:[{label,feedback}],correct:1}. For an independent numeric fill-in exercise use numeric:{question,fields:[{label,answer,unit?,tolerance?}],explanation?}; 1-6 fields, finite numeric answers, absolute tolerance defaults to 0. Do not mix numeric with quiz/questions/stages or with mode:"assessment". One final numeric block may follow the completed article visual/text pairs. Show feedback only after submission. Stages, quiz, questions or numeric required.'+VIE_ASSESSMENT_HELP},
     group:{fields:['type','layout','title','blocks'],help:'Article-only local group representing one teaching point: {type:"group",layout:"grid"|"stack",title?,blocks:[2-4 visual blocks]}. Children may be figure/chart/graphic/experiment/visual; no nested groups, text or learning. A group is followed by one article text block explaining the shared relationship, not one paragraph per child. Grid only for aligned comparisons or synchronized views, wraps on narrow screens; stack if vertical fits better. Each child consumes one visual unit; total article max four visual units.' },
-    graphic:{fields:['type','kind','title','items','unit','subtitle','note','metrics','controls','commit'],help:'For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.'},
+    graphic:{fields:['type','kind','title','items','unit','subtitle','note','metrics','controls','commit'],help:'Use type:"graphic", not "visual", for bars/donut/vectors/comparison/status/panel. For a local interactive panel use kind:panel, controls:[1–4 local controls], items:[{key,label,unit?,offset?,format?}] linked to controls. Formats hex:4/bin:8 pad integers. Optional commit:{label,by:selectorKey,value:otherKey,initial?} applies only to the selected target and keeps other values. Engine-rendered bars/donut/vectors: items:[{label,value}] or vectors [{label,x,y}], optional tone. Generic comparison: items:[{group,label,value,tone?}], 2–12 entries; same unit, common zero axis; status: items:[{label,status,tone?}], 1–24 entries. For comparison/status optional subtitle, note (source or limitation), metrics:[{label,value,unit?,tone?}] only with known finite values. Tones: primary, secondary, accent, warning, muted, success, danger (success/danger for comparison/status only). No HTML/CSS/JS required.'},
     chart:{fields:['type','title','x','y','series','regions','controls','inputs','bindings','note'],help:'Formula/data line curves, region fills. Per chart: 1–6 series, at most 4 controls, 4 shared bindings and 8 derived inputs. Combine same-style scatter points; for larger linked geometry use a bounded figure or separate focused charts. Series mark can be line (default), step, stem or scatter. Step/stem/scatter require discrete points, not expr. keyPoints/breaks are only allowed with expr; never add keyPoints or breaks to points series, including samples with a known peak. For line, stem or scatter either coordinate can be a declared local bound key, e.g. points:[["position","height"]]. Step x must be fixed and nondecreasing, y can be bound. Stem baseline defaults to 0, lies inside y range; single point is valid for stem/scatter. Use stem for discrete spectral lines or isolated impulses, scatter for samples, step for piecewise constant data; do not falsely connect distinct observations. Chart-level bindings map variable names to shared control/derived keys; do not repeat them inside series. Use PI or pi for the constant 3.14159 (explicitly bound lowercase pi keeps its variable value). For a moving point on a formula curve, set series[{label,expr,cursor}] with cursor equal to a local control or binding key for its x coordinate. To vary the curve, reference the bound parameter in expr. X axis supports optional scale:"log" with positive increasing min/max, positive raw coordinates, and real x values (not exponents); y stays linear. KeyPoints, breaks and cursor use actual x units. Formula variable: x regardless of axis label; powers: ** (not ^). Use stable sigmoid(z)=1/(1+exp(-z)) or tanh(z) for saturation; both take one argument. Legacy bounded decreasing logistic 1/(1+exp(clamp(z,-27,27))) approximates sigmoid(-z); use sigmoid(-z) instead.'},
     scienceMap:{fields:['type','spec'],help:'Data-only two-coordinate map with axes:{x,y:{label,unit?,min,max,step,decimals?,ticks?}}, regions:[{id,name,fill:"#RRGGBB",polygon:[[x,y],...],description?,label?:[x,y,text],phase?,mix?:[leftName,rightName]}], lines?:[{name,points:[[x,y],...]}], landmarks?:[[label,x,y,dx?,dy?]], boundaries?:[{name,x0,x1,y,note?}], presets?:[[label,x,y]], initial:[x,y], colors?,legend?,lookup?. Region phase indicates a declared single phase; mix explicitly means linear interpolation on a unique horizontal section, with left/right order. Without that physical meaning, omit mix. Boundary, overlap, unknown and missing data cannot yield inferred proportions. Use only for actual polygon/coordinate data with clear units/model/schematic limits, not arbitrary geometry or external data. lookup:{title,note?,points?:[{at,name,segments:[[name,fraction]],note?}],ranges?:[{min,max,name,segments:[[name,startFraction,endFraction?]],note?}]}; x ranges never overlap, fractions total one, exact point overrides and missing data remains unknown. No code.'},
-    visual:{fields:['type','kind','spec'],help:'Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.'},
+    visual:{fields:['type','kind','spec'],help:'Use type:"visual" with spec for Flow/RelationGraph/Timeline/Diagram/Animation only. Flow {title,nodes:[{id,label,detail?}],edges:[{from,to,label?}],presentation?:overview|guided} uses topology-based overview or guided navigation, defaults by session mode; controls are reusable across subjects. RelationGraph, Timeline, Diagram and Animation also supported. Diagram coordinates may bind /shared/key or /derived/key.'},
     figure:{fields:['type','title','html','css','js','state','height','bindings'],help:'Reactive SVG: VIE.svg({root:"#plot",width:520,height:260,draw:({g,state})=>{g.circle({at:[state.x,80],radius:8});}}). The engine clears/rebuilds on state/theme changes. bindings only update VIE.state; they do not rerun JS. Manual VIE.onState(s=>handle.set(...)) remains supported. Prefer a meaningful control for variable relationships/processes; static explanations may stay static. Built-in SDK: VIE.scene3d({root,height}) provides offline Three.js, camera/light/orbit/zoom and box/sphere/cylinder/torus/helix/mesh/group; use VIE.animate for motion, no CDN/npm/project setup. VIE.svg({root,width,height}) -> line/arrow/circle/rect/path/curve/angle/dimension/axes/label/group; geometry uses [x,y] points (x/y and cx/cy/r aliases accepted); strokeWidth is stroke thickness, rect.width is geometry. g.coordinates({x:[min,max],y:[min,max],bounds:[left,top,width,height]}) maps data with point/line/series/marker. Returned handles have set(next). VIE.canvas({root,height?,draw}), VIE.animate({root,duration,stateKey,render}) reuse state, resize and transport controls. For complex Canvas layouts, figure.height sizes the frame, not the Canvas; when needed, set Canvas height (e.g. 300) or CSS height/min-height. At narrow widths reduce padding, wrap labels using measureText, and keep a usable plot area. Prefer DOM readouts and native controls. SDK details are in the skill. Learning UI: VIE.mountLearning({root:"#lesson",key:"lesson",title,legend?,note?,stages:[{label,title,caption,html,mobileHtml?}],quiz?:{question,options:[{label,feedback}],correct:0}}) supplies generic stages, local quiz feedback and state. One focused diagram in an isolated HTML/CSS/JS sandbox; do not pack independent chapters into numbered SVG mini-panels. Use one block per concept in article layout, or separate native flow calls with prose in between. bindings map state keys to shared controls/derived keys.'},
     experiment:{fields:['type','template','parameters','title'],help:'Optional existing experiment shortcut, never a topic restriction.'},
     text:{fields:['type','title','body'],help:'An opening definition is optional. Follow each visual with one or more text blocks. New subheadings and lists can use separate text. Use a string body with blank lines between paragraphs and an optional string title (max 100 UTF-16 units). Long bodies split automatically. Supports bold, inline code, headings, simple lists, safe short TeX and simple GFM tables; no HTML, links, images, fences, or arbitrary macros. Unsupported text remains inert; use ordinary native prose for detailed derivations. For mutable values, use {{/shared/duty|integer}}% and {{/derived/average|fixed:2}} V from the same controls/derive keys. Avoid repeating the article in the final reply.'}
@@ -120,7 +120,7 @@ function vieResultRevision(meta) {
 }
 
 const VIE_ENGINE_VERSION='0.35.0';
-const VIE_BUILD_ID='b3f48d1398e8ae52';
+const VIE_BUILD_ID='e982f4a0fc7c0e3c';
 
 /** Only bounded data crosses the frame/report boundary. Never accept instructions. */
 function cleanFigureWarnings(value){
@@ -146,10 +146,88 @@ const EXPERIMENT_CATALOG = Object.freeze({
   vector: { id:'lab.vector', title:'向量分解', timed:false, description:'拖动向量，观察水平与竖直分量', terms:['向量分解','向量','矢量','vector components','vector projection','vectors'] },
 });
 const EXPERIMENT_CASES = Object.freeze(['ring-fixed','sun-fixed','carrier-fixed']);
+/** One parameter contract supplies admitted fields, defaults, ranges and
+ * model guidance. Physical relations are checked after dependent defaults. */
+const experimentScalar=(value,min,max,integer=false)=>({value,min,max,integer,type:'number'});
+const experimentChoice=(value,choices)=>({value,choices,type:'choice'});
+const EXPERIMENT_PROCESS_NODE_FIELDS=Object.freeze(['id','label','detail']);
+const EXPERIMENT_PROCESS_EDGE_FIELDS=Object.freeze(['from','to','label']);
+const EXPERIMENT_PARAMETERS=Object.freeze({
+  planetary:{
+    sunTeeth:experimentScalar(36,18,100,true),planetTeeth:experimentScalar(27,18,72,true),
+    ringTeeth:experimentScalar(90,54,180,true),planetCount:experimentScalar(3,2,6,true),
+    module:experimentScalar(1,.1,10),initialCase:experimentChoice('ring-fixed',EXPERIMENT_CASES),inputSpeed:experimentScalar(1,-20,20)
+  },
+  gears:{
+    driverTeeth:experimentScalar(24,18,100,true),drivenTeeth:experimentScalar(48,18,180,true),
+    module:experimentScalar(1,.1,10),mesh:experimentChoice('external',['external','internal']),inputSpeed:experimentScalar(1,-20,20)
+  },
+  geartrain:{teeth:{value:[20,30,40],type:'teeth',minCount:2,maxCount:6,min:18,max:80},module:experimentScalar(1,.1,10),inputSpeed:experimentScalar(1,-4,4)},
+  worm:{starts:experimentScalar(2,1,4,true),wheelTeeth:experimentScalar(40,20,80,true),inputSpeed:experimentScalar(1,-4,4)},
+  wave:{amplitudeA:experimentScalar(1,0,2),amplitudeB:experimentScalar(1,0,2),phaseDegrees:experimentScalar(0,0,360),frequencyHz:experimentScalar(.4,.1,2),waveNumber:experimentScalar(2,1,5,true)},
+  vector:{magnitude:{...experimentScalar(4,0,5),step:.1},angle:experimentScalar(30,-180,180,true)},
+  process:{
+    title:{value:'观察、判断与行动',type:'text',max:90},
+    nodes:{value:[{id:'observe',label:'观察现象',detail:'先记录已有事实。'},{id:'check',label:'检查条件',detail:'用明确条件决定接下来的路径。'},{id:'act',label:'执行行动',detail:'沿当前分支继续，并检查结果。'}],type:'nodes',minCount:2,maxCount:10},
+    edges:{type:'edges',maxCount:18}
+  }
+});
+const EXPERIMENT_RELATIONS=Object.freeze({
+  planetary:'ringTeeth=sunTeeth+2*planetTeeth; (sunTeeth+ringTeeth)/planetCount must be integer; sufficient planet clearance. Omit unknown dependent teeth for derivation',
+  gears:'internal: drivenTeeth-driverTeeth >= 12 (teaching layout only)',
+  process:'Use known steps and valid node IDs; omitted edges link successive nodes'
+});
+function describeExperimentParameters(template){
+  return Object.entries(EXPERIMENT_PARAMETERS[template]).map(([key,p])=>{
+    if(p.type==='number')return key+' '+(p.integer?'int ':'')+p.min+'..'+p.max+(p.step?' step '+p.step:'');
+    if(p.type==='choice')return key+' '+p.choices.join('|');
+    if(p.type==='teeth')return key+' array '+p.minCount+'..'+p.maxCount+' ints '+p.min+'..'+p.max;
+    if(p.type==='text')return key+' text <= '+p.max+' chars';
+    if(p.type==='nodes')return key+' '+p.minCount+'..'+p.maxCount+' objects {id,label,detail?}';
+    return key+' 0..'+p.maxCount+' objects {from,to,label?}';
+  }).join(', ')+(EXPERIMENT_RELATIONS[template]?'; '+EXPERIMENT_RELATIONS[template]:'');
+}
+/** External field names are quoted diagnostics, not instructions. Retain exact
+ * short identifier names; redact unsuitable text and bound list size. */
+function parameterDiagnostics(keys){
+ const shown=keys.slice(0,24).map((key,i)=>/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(key)?key:'<field #'+(i+1)+' redacted>');
+ return {names:shown,count:keys.length,omitted:Math.max(0,keys.length-shown.length)};
+}
+function unsupportedParameterText(keys){
+ const d=parameterDiagnostics(keys);
+ return JSON.stringify(d.names)+(d.omitted?' (+'+d.omitted+' more fields)':'');
+}
+function experimentShortcutSkillGuide(){
+ return 'vie_auto 仅用于完全匹配的实验。parameters 为 JSON 字符串；未指定的参数可用示意默认值，用户给定参数不得丢弃、猜测或在实验间换义。\n\n'+Object.entries(EXPERIMENT_CATALOG).map(([template,entry])=>'- '+entry.id+'：'+describeExperimentParameters(template)).join('\n')+'\n\n不能匹配时用 vie_explain；通用主题仍然受支持。';
+}
+function experimentParameters(template,input){
+  const contract=EXPERIMENT_PARAMETERS[template];
+  experimentKeys(input,Object.keys(contract));
+  const defaults=Object.fromEntries(Object.entries(contract).filter(([,p])=>Object.hasOwn(p,'value')).map(([k,p])=>[k,Array.isArray(p.value)?JSON.parse(JSON.stringify(p.value)):p.value]));
+  return {...defaults,...input};
+}
+function validateExperimentParameters(template,p){
+  for(const [key,rule] of Object.entries(EXPERIMENT_PARAMETERS[template])){
+    if(rule.type==='number'){
+      experimentNumber(p[key],rule.min,rule.max,key,rule.integer);
+      if(rule.step&&Math.abs(p[key]*(1/rule.step)-Math.round(p[key]*(1/rule.step)))>1e-8)throw Error('Experiment: '+template+' '+key+' uses increments of '+rule.step);
+    }else if(rule.type==='choice'){
+      if(!rule.choices.includes(p[key]))throw Error('Experiment: unsupported '+key);
+    }else if(rule.type==='teeth'){
+      if(!Array.isArray(p[key])||p[key].length<rule.minCount||p[key].length>rule.maxCount)throw Error('GearTrain: teeth requires '+rule.minCount+'–'+rule.maxCount+' gears');
+      p[key]=p[key].map((z,i)=>experimentNumber(z,rule.min,rule.max,key+'['+i+']',true));
+    }else if(rule.type==='text')experimentText(p[key],rule.max,key);
+    else if(rule.type==='nodes'){
+      if(!Array.isArray(p[key])||p[key].length<rule.minCount||p[key].length>rule.maxCount)throw Error('Experiment: process requires '+rule.minCount+'–'+rule.maxCount+' nodes');
+    }else if(rule.type==='edges'&&p[key]!==undefined&&p[key]!==null&&(!Array.isArray(p[key])||p[key].length>rule.maxCount))throw Error('Experiment: too many process edges');
+  }
+  return p;
+}
 const experimentObject = x => x!==null && typeof x==='object' && !Array.isArray(x) && Object.getPrototypeOf(x)===Object.prototype;
 function experimentKeys(value, allowed, label='parameters') {
   if(!experimentObject(value))throw Error('Experiment: '+label+' must be an object');
-  for(const key of Object.keys(value))if(!allowed.includes(key))throw Error('Experiment: unsupported '+label+' field '+key);
+  const unknown=Object.keys(value).filter(key=>!allowed.includes(key));
+  if(unknown.length)throw Error('Experiment: unsupported '+label+' field'+(unknown.length===1?' ':'s ')+unsupportedParameterText(unknown));
 }
 function experimentNumber(value, min, max, name, integer=false) {
   if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max||integer&&!Number.isInteger(value))throw Error(`Experiment: ${name} must be ${integer?'an integer ':''}between ${min} and ${max}`);
@@ -162,12 +240,7 @@ function experimentText(value, max, name) {
 /** Bounded semantic models. All angles are radians; speeds are rad/s.
  * Straight external spur trains share one module and fixed parallel axes. */
 function normalizeGearTrain(input) {
-  experimentKeys(input,['teeth','module','inputSpeed']);
-  const p={teeth:[20,30,40],module:1,inputSpeed:1,...input};
-  if(!Array.isArray(p.teeth)||p.teeth.length<2||p.teeth.length>6)throw Error('GearTrain: teeth requires 2–6 gears');
-  p.teeth=p.teeth.map((z,i)=>experimentNumber(z,18,80,'teeth['+i+']',true));
-  experimentNumber(p.module,.1,10,'module');experimentNumber(p.inputSpeed,-4,4,'inputSpeed');
-  return p;
+  return validateExperimentParameters('geartrain',experimentParameters('geartrain',input));
 }
 function gearTrainModel(p,phase=0,inputSpeed=p.inputSpeed) {
   const radii=p.teeth.map(z=>z*p.module/2),centers=[radii[0]],rates=[1],initial=[0];
@@ -182,10 +255,7 @@ function gearTrainModel(p,phase=0,inputSpeed=p.inputSpeed) {
     transmissionRatio:1/rates.at(-1),width:centers.at(-1)+radii.at(-1)};
 }
 function normalizeWorm(input) {
-  experimentKeys(input,['starts','wheelTeeth','inputSpeed']);
-  const p={starts:2,wheelTeeth:40,inputSpeed:1,...input};
-  experimentNumber(p.starts,1,4,'starts',true);experimentNumber(p.wheelTeeth,20,80,'wheelTeeth',true);
-  experimentNumber(p.inputSpeed,-4,4,'inputSpeed');return p;
+  return validateExperimentParameters('worm',experimentParameters('worm',input));
 }
 function wormModel(p,phase=0,inputSpeed=p.inputSpeed) {
   const speedRatio=p.starts/p.wheelTeeth;
@@ -205,52 +275,29 @@ function normalizeExperiment(template, input={}) {
   if(template==='geartrain')return normalizeGearTrain(input);
   if(template==='worm')return normalizeWorm(input);
   if(template==='planetary') {
-    experimentKeys(input,['sunTeeth','planetTeeth','ringTeeth','planetCount','module','initialCase','inputSpeed']);
-    const p={sunTeeth:36,planetTeeth:27,ringTeeth:90,planetCount:3,module:1,initialCase:'ring-fixed',inputSpeed:1,...input};
+    const p=experimentParameters(template,input);
     const owns=k=>Object.hasOwn(input,k);
     if(!owns('ringTeeth')&&(owns('sunTeeth')||owns('planetTeeth')))p.ringTeeth=p.sunTeeth+2*p.planetTeeth;
     else if(owns('ringTeeth')&&owns('sunTeeth')&&!owns('planetTeeth'))p.planetTeeth=(p.ringTeeth-p.sunTeeth)/2;
     else if(owns('ringTeeth')&&owns('planetTeeth')&&!owns('sunTeeth'))p.sunTeeth=p.ringTeeth-2*p.planetTeeth;
-    experimentNumber(p.sunTeeth,18,100,'sunTeeth',true); experimentNumber(p.planetTeeth,18,72,'planetTeeth',true);
-    experimentNumber(p.ringTeeth,54,180,'ringTeeth',true); experimentNumber(p.planetCount,2,6,'planetCount',true);
-    experimentNumber(p.module,.1,10,'module'); experimentNumber(p.inputSpeed,-20,20,'inputSpeed');
-    if(!EXPERIMENT_CASES.includes(p.initialCase))throw Error('Experiment: unsupported planetary case');
+    validateExperimentParameters(template,p);
     if(p.ringTeeth!==p.sunTeeth+2*p.planetTeeth)throw Error('行星轮系需满足：齿圈齿数 = 太阳轮齿数 + 2 × 行星轮齿数');
     if((p.sunTeeth+p.ringTeeth)%p.planetCount!==0)throw Error('等角度装配需满足：(太阳轮齿数 + 齿圈齿数) / 行星轮个数为整数');
     if(p.planetTeeth+2>=(p.sunTeeth+p.planetTeeth)*Math.sin(Math.PI/p.planetCount))throw Error('相邻行星轮的齿顶间距不足；请减小行星轮或行星轮个数');
     return p;
   }
   if(template==='gears') {
-    experimentKeys(input,['driverTeeth','drivenTeeth','module','mesh','inputSpeed']);
-    const p={driverTeeth:24,drivenTeeth:48,module:1,mesh:'external',inputSpeed:1,...input};
-    experimentNumber(p.driverTeeth,18,100,'driverTeeth',true); experimentNumber(p.drivenTeeth,18,180,'drivenTeeth',true);
-    experimentNumber(p.module,.1,10,'module'); experimentNumber(p.inputSpeed,-20,20,'inputSpeed');
-    if(!['external','internal'].includes(p.mesh))throw Error('Experiment: unsupported mesh');
+    const p=validateExperimentParameters(template,experimentParameters(template,input));
     if(p.mesh==='internal'&&p.drivenTeeth-p.driverTeeth<12)throw Error('内啮合教学布局要求从动齿圈比主动轮至少多 12 齿；不代表完整干涉校核');
     return p;
   }
-  if(template==='wave') {
-    experimentKeys(input,['amplitudeA','amplitudeB','phaseDegrees','frequencyHz','waveNumber']);
-    const p={amplitudeA:1,amplitudeB:1,phaseDegrees:0,frequencyHz:.4,waveNumber:2,...input};
-    experimentNumber(p.amplitudeA,0,2,'amplitudeA'); experimentNumber(p.amplitudeB,0,2,'amplitudeB');
-    experimentNumber(p.phaseDegrees,0,360,'phaseDegrees'); experimentNumber(p.frequencyHz,.1,2,'frequencyHz');
-    experimentNumber(p.waveNumber,1,5,'waveNumber',true); return p;
-  }
-  if(template==='vector') {
-    experimentKeys(input,['magnitude','angle']); const p={magnitude:4,angle:30,...input};
-    experimentNumber(p.magnitude,0,5,'magnitude'); experimentNumber(p.angle,-180,180,'angle',true);
-    if(Math.abs(p.magnitude*10-Math.round(p.magnitude*10))>1e-8)throw Error('Experiment: vector magnitude uses increments of 0.1');
-    return p;
-  }
-  experimentKeys(input,['title','nodes','edges']);
-  const p={title:'观察、判断与行动',nodes:[{id:'observe',label:'观察现象',detail:'先记录已有事实。'},{id:'check',label:'检查条件',detail:'用明确条件决定接下来的路径。'},{id:'act',label:'执行行动',detail:'沿当前分支继续，并检查结果。'}],...input};
-  experimentText(p.title,90,'title');
-  if(!Array.isArray(p.nodes)||p.nodes.length<2||p.nodes.length>10)throw Error('Experiment: process requires 2–10 nodes');
-  p.nodes=p.nodes.map(node=>{experimentKeys(node,['id','label','detail'],'node');if(typeof node.id!=='string'||! /^[A-Za-z][A-Za-z0-9_-]{0,43}$/.test(node.id))throw Error('Experiment: invalid node id');return {id:node.id,label:experimentText(node.label,52,'label'),detail:experimentText(node.detail??'',160,'detail')};});
+  if(template==='wave'||template==='vector')return validateExperimentParameters(template,experimentParameters(template,input));
+  const p=validateExperimentParameters(template,experimentParameters(template,input));
+  p.nodes=p.nodes.map(node=>{experimentKeys(node,EXPERIMENT_PROCESS_NODE_FIELDS,'node');if(typeof node.id!=='string'||! /^[A-Za-z][A-Za-z0-9_-]{0,43}$/.test(node.id))throw Error('Experiment: invalid node id');return {id:node.id,label:experimentText(node.label,52,'label'),detail:experimentText(node.detail??'',160,'detail')};});
   const ids=new Set(p.nodes.map(n=>n.id));if(ids.size!==p.nodes.length)throw Error('Experiment: duplicate node id');
   p.edges=p.edges??p.nodes.slice(0,-1).map((n,i)=>({from:n.id,to:p.nodes[i+1].id,label:'继续'}));
-  if(!Array.isArray(p.edges)||p.edges.length>18)throw Error('Experiment: too many process edges');
-  p.edges=p.edges.map(edge=>{experimentKeys(edge,['from','to','label'],'edge');if(!ids.has(edge.from)||!ids.has(edge.to)||edge.from===edge.to)throw Error('Experiment: invalid process edge');return {from:edge.from,to:edge.to,label:experimentText(edge.label??'继续',45,'edge label')};});
+  validateExperimentParameters(template,p);
+  p.edges=p.edges.map(edge=>{experimentKeys(edge,EXPERIMENT_PROCESS_EDGE_FIELDS,'edge');if(!ids.has(edge.from)||!ids.has(edge.to)||edge.from===edge.to)throw Error('Experiment: invalid process edge');return {from:edge.from,to:edge.to,label:experimentText(edge.label??'继续',45,'edge label')};});
   return p;
 }
 function validateExperimentSpec(spec) {
@@ -665,6 +712,17 @@ function chartSeriesGeometry(series,spec,values,sx,sy){
 
 
 /** Cross-domain data graphics: the engine owns layout, labels and theme. */
+function graphicPercentUnit(input){
+  const unit=(input.unit??'').normalize('NFKC').trim();
+  if(unit)return /^(?:%|百分比|百分数|percent(?:age)?s?|pct|(?:百分比|百分数|占比|比例|percent(?:age)?)\s*\(\s*%\s*\)|\(\s*%\s*\))$/i.test(unit);
+  return /(?:\(\s*(?:%|百分比|百分数)\s*\)|\[\s*%\s*\]|单位\s*[:：]\s*%)$/.test((input.title??'').normalize('NFKC').trim());
+}
+function graphicPercentTotal(items){return Number(items.reduce((sum,item)=>sum+item.value,0).toPrecision(15));}
+function graphicPercentTolerance(items){
+  // A JSON number may lose trailing zeroes, so allow its displayed precision,
+  // but cap accumulated rounding at half a percentage point.
+  return Math.min(0.5,items.reduce((sum,{value})=>{const [digits,e='0']=String(value).split('e');const places=Math.max(0,(digits.split('.')[1]?.length??0)-Number(e));return sum+0.5*10**-places;},0));
+}
 function semanticGraphic(input){
   if(input?.kind==='panel')return semanticPanel(input);
   if(input&&['comparison','status'].includes(input.kind))return semanticDataGraphic(input);
@@ -678,8 +736,14 @@ function semanticGraphic(input){
   let graphic='';
   if(input.kind==='bars')graphic='<div class="graphic-bars">'+items.map(x=>`<div class="graphic-item"><div class="graphic-line"><span>${esc(x.label)}</span><strong>${num(x.value)} ${esc(unit)}</strong></div><div class="graphic-track"><div style="width:${100*x.value/max}%;background:${tone(x)}"></div></div></div>`).join('')+'</div>';
   else if(input.kind==='donut'){
-    if(total<=0)throw Error('Donut total must be positive');let start=0;const slices=items.map(x=>{const v=100*x.value/total,s=`${tone(x)} ${start}% ${start+v}%`;start+=v;return s;});
-    graphic=`<div class="graphic-split"><div class="graphic-donut" role="img" aria-label="${esc(title)}" style="background:conic-gradient(${slices.join(',')})"><div><strong>${num(total)}</strong><span>${esc(unit)}</span></div></div><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>${num(x.value)} <small>${(100*x.value/total).toFixed(1)}%</small></strong></div>`).join('')}</div></div>`;
+    if(/^(?:百分点|percentage\s*points?|p\.?p\.?)$/i.test(unit.normalize('NFKC').trim())||!unit.trim()&&/\(\s*百分点\s*\)$/.test(title.normalize('NFKC').trim()))throw Error('Percentage points measure differences, not parts of a whole; use bars or a signed chart instead of a donut.');
+    const percent=graphicPercentUnit(input),percentTotal=percent?graphicPercentTotal(items):0;
+    // A declared percentage is already a share of its stated denominator.
+    // Allow only a small rounding discrepancy; never make unknown categories up.
+    if(percent&&(items.some(x=>x.value>100)||Math.abs(percentTotal-100)>graphicPercentTolerance(items)+1e-12))throw Error(`Percentage donut totals ${percentTotal}%: provide a complete same-denominator composition (100%, allowing rounding at the given precision, capped at 0.5 percentage points). For partial shares or rates use bars/table; do not normalize or invent a remainder.`);
+    if(total<=0)throw Error('Donut total must be positive');let start=0;const slices=items.map((x,i)=>{const end=i===items.length-1?100:start+100*x.value/total,s=`${tone(x)} ${start}% ${end}%`;start=end;return s;});
+    graphic=`<div class="graphic-split"><div class="graphic-donut" role="img" aria-label="${esc(title)}" style="background:conic-gradient(${slices.join(',')})"><div><strong>${percent?percentTotal:num(total)}</strong><span>${percent?'%':esc(unit)}</span></div></div><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>${percent?`${x.value}%`:`${num(x.value)} <small>${(100*x.value/total).toFixed(1)}%</small>`}</strong></div>`).join('')}</div></div>`;
+    if(percent&&percentTotal!==100)graphic+=`<small class="graphic-note">提供的比例合计 ${percentTotal}%，接近 100%；扇区按合计闭合，标签保留原值。</small>`;
   }else{
     const scale=145/max;graphic=`<div class="graphic-split"><svg viewBox="0 0 360 360" role="img" aria-label="${esc(title)}"><path d="M20 180H340M180 340V20" stroke="var(--vie-muted)" opacity=".5"/><text x="333" y="173" fill="var(--vie-ink)" font-size="14">x</text><text x="190" y="25" fill="var(--vie-ink)" font-size="14">y</text>${items.map((x,i)=>{const px=180+x.x*scale,py=180-x.y*scale,angle=Math.atan2(-x.y,x.x)*180/Math.PI;return `<g stroke="${tone(x)}" fill="${tone(x)}"><path d="M180 180L${px} ${py}" stroke-width="3"/><path d="M-11 -5L0 0L-11 5Z" transform="translate(${px} ${py}) rotate(${angle})"/></g>`;}).join('')}</svg><div class="graphic-list">${items.map(x=>`<div class="graphic-line"><span><i style="background:${tone(x)}"></i>${esc(x.label)}</span><strong>(${num(x.x)}, ${num(x.y)}) ${esc(unit)}</strong></div>`).join('')}</div></div>`;
   }
@@ -7405,8 +7469,32 @@ function validateFigureDefinition(input,internalPreview=false){
   if(new TextEncoder().encode(JSON.stringify(result)).length>60000)throw Error('Figure exceeds serialized 60KB limit');
   return result;
 }
+/** A model sometimes uses the broad word "visual" for an engine-rendered
+ * graphic. Admit only unambiguous STATIC graphic aliases, using the complete
+ * existing graphic validator. Never discard fields or reinterpret a visual
+ * spec, interactive panel, unknown kind or invalid graphic. */
+function normalizeStaticGraphicAlias(block,strict=false){
+  if(!block||typeof block!=='object'||Array.isArray(block)||Object.getPrototypeOf(block)!==Object.prototype||
+     block.type!=='visual'||!['bars','donut','vectors','comparison','status'].includes(block.kind)||
+     Object.hasOwn(block,'spec')||Object.keys(block).some(key=>!DOCUMENT_CONTRACT.blocks.graphic.fields.includes(key)))return block;
+  const candidate={...block,type:'graphic'};
+  try{semanticGraphic(candidate);}catch(error){if(strict)throw error;return block;}
+  return candidate;
+}
+function normalizeGraphicDocumentAliases(document){
+  if(!Array.isArray(document.blocks)||document.blocks.length>12)return document;
+  let changed=false;
+  const normalize=block=>{const next=normalizeStaticGraphicAlias(block);changed||=next!==block;return next;};
+  const blocks=document.blocks.map(block=>{
+    if(block?.type!=='group'||!Array.isArray(block.blocks)||block.blocks.length>4)return normalize(block);
+    const children=block.blocks.map(normalize);
+    return children.some((child,i)=>child!==block.blocks[i])?{...block,blocks:children}:block;
+  });
+  return changed?{...document,blocks}:document;
+}
 function normalizeLearningDocumentAlias(input){
-  if(!input||typeof input!=='object'||Array.isArray(input)||Object.getPrototypeOf(input)!==Object.prototype||input.type===undefined)return input;
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.getPrototypeOf(input)!==Object.prototype)return input;
+  if(input.type===undefined)return normalizeGraphicDocumentAliases(input);
   if(input.type!=='learning')throw Error('Unknown document type: '+String(input.type));
   const {type,...document}=input;
   const blocks=document.blocks;
@@ -7544,6 +7632,7 @@ function validateDocumentSpec(input,{partialArticle=false}={}){
     if(block&&block.type===undefined&&block.kind===undefined&&typeof block.html==='string'&&Object.keys(block).every(k=>DOCUMENT_CONTRACT.blocks.figure.fields.includes(k)))block={type:'figure',...block};
     if(block&&['Flow','RelationGraph','Timeline','Diagram','Animation'].includes(block.kind)&&block.spec&&(!block.type||block.type==='visual')){const {title,...rest}=block;block={...rest,type:'visual',spec:{...block.spec,...(!block.spec.title&&title?{title}:{})}};}
     if(!block||typeof block!=='object'||Array.isArray(block))throw Error('Invalid document block');
+    block=normalizeStaticGraphicAlias(block,true);
     const contract=DOCUMENT_CONTRACT.blocks[block.type];if(contract)for(const key of Object.keys(block))if(!contract.fields.includes(key))throw Error('Unknown '+block.type+' field: '+key);
     if(insideGroup&&!['graphic','chart','visual','figure','experiment'].includes(block.type))throw Error('Group children must be existing visual blocks; nested groups, text and quizzes are not supported');
     if(block.type==='group'){
@@ -8767,6 +8856,36 @@ const TEMPLATE_REGISTRY=freezeEntries({
   'story.multi':{id:'story.multi',family:'story',title:'多画面图文',description:'一至四张可视化图文混排，动画优先',parameters:Object.freeze(['spec']),terms:Object.freeze([...story.zh,...story.en])}
 });
 const TEMPLATE_IDS=Object.freeze(Object.keys(TEMPLATE_REGISTRY));
+/** Resolve exact template fields. Legacy presets reuse their existing field
+ * lists; visual/story use spec only. */
+function templateParameterKeys(id){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ if(!t)return [];
+ if(t.family==='experiment')return Object.keys(EXPERIMENT_PARAMETERS[t.template]);
+ return t.family==='quick'?[...t.parameters]:[];
+}
+function describeAutoTemplate(id){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ if(!t)return '';
+ if(t.family==='experiment')return describeExperimentParameters(t.template);
+ if(t.family==='quick')return t.parameters.length?t.parameters.join(', '):'parameters={} only';
+ return 'Use spec object (JSON string), parameters omitted or {}; prefer vie_explain for new documents.';
+}
+function autoTemplateGuide(){
+ const full=new Set(['lab.gears','lab.worm','lab.geartrain']);
+ const experiments=TEMPLATE_IDS.filter(id=>TEMPLATE_REGISTRY[id].family==='experiment').map(id=>id+': '+(full.has(id)?describeAutoTemplate(id):templateParameterKeys(id).join(','))).join('; ');
+ return 'Optional exact shortcuts. parameters JSON string; omit only unspecified fields for illustrative defaults, never remap values. '+experiments+'. Full contract on error. Other topics use vie_explain. Explain in native prose.';
+}
+function autoTemplateFailureHint(id,parameters){
+ const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+ const allowedParameters=templateParameterKeys(id);
+ const externalKeys=isPlain(parameters)?Object.keys(parameters).filter(k=>!allowedParameters.includes(k)):[];
+ const rejected=parameterDiagnostics(externalKeys),unknownParameters=rejected.names;
+ const details={allowedParameters,unknownParameters,unknownParameterCount:rejected.count,unknownParametersOmitted:rejected.omitted};
+ if(!t)return {...details,repairHint:'No matching shortcut. Use vie_explain (native document), or choose an exact supported template ID.'};
+ const instruction=t.family==='experiment'||t.family==='quick'?'Use parameters as a JSON object string, not spec. Omit only unspecified fields for illustrative defaults. Never discard or remap user values; if the shortcut does not fit, use vie_explain.':'Use a validated spec object as a JSON string, not parameters; for a new document prefer vie_explain.';
+ return {...details,repairHint:id+' contract: '+describeAutoTemplate(id)+'. '+(rejected.count?'Correct all unsupported fields reported as quoted diagnostic data; do not reinterpret names or values. ':'')+instruction};
+}
 function describeTemplateCatalog(){
  return TEMPLATE_IDS.map(id=>{const t=TEMPLATE_REGISTRY[id];return `${id}: ${t.description} (${t.parameters.join(',')||'无参数'})`;});
 }
@@ -8797,8 +8916,10 @@ function routeTemplate(query,{maxCandidates=3}={}){
  return {status:'matched',id:top.id,confidence:!second||top.score>=second.score+3?'high':'medium',candidates};
 }
 function buildTemplateScene({templateId,parameters={},spec}={}){
- const entry=TEMPLATE_REGISTRY[templateId];if(!entry)throw Error('Unknown template ID');
+ const entry=Object.hasOwn(TEMPLATE_REGISTRY,templateId)?TEMPLATE_REGISTRY[templateId]:null;if(!entry)throw Error('Unknown template ID');
  if(!isPlain(parameters))throw Error('Template parameters must be an object');
+ const unknown=Object.keys(parameters).filter(key=>!templateParameterKeys(templateId).includes(key));
+ if(unknown.length)throw Error('Template '+templateId+' has unsupported parameters: '+unsupportedParameterText(unknown));
  if(entry.family==='experiment'){
    if(spec!==undefined)throw Error('Interactive experiments use parameters, not spec');
    return {id:templateId,title:entry.title,family:entry.family,source:experimentSceneSource(entry.template,parameters)};
@@ -9123,15 +9244,22 @@ function visualRequestLanguage(raw){
   return {body,signals:signals.replace(/^[\s,，;；。.!！?？:：]+|[\s,，;；。.!！?？:：]+$/g,'').trim(),optional};
 }
 const VIE_BRIEF_REQUEST=/一句话|只(?:要|说|给)(?:答案|结论)|仅(?:给|答)(?:答案|结论)|in one sentence|just (?:the )?(?:answer|definition)/i;
-const VIE_TEXT_ONLY=/只(?:要|用|需)?(?:纯)?文字|纯文字|不要(?:任何)?(?:图|画图|可视化)|(?:不需要|不用|不必|无需|别)(?:任何)?(?:画图|配图|绘图|图表|可视化)|不画图|不(?:用|使用)VIE|text[ -]only|no visual|\b(?:no|without)\s+(?:charts?|diagrams?|figures?|illustrations?|graphics?)\b|\b(?:do not|don't|never|no need to)\s+(?:draw|make|create|generate|add|use|show)\s+(?:(?:any|a|an|the)\s+)?(?:visuals?|diagrams?|charts?|figures?|illustrations?|graphics?)\b/i;
+const VIE_TEXT_ONLY=/只(?:要|用|需)?(?:纯)?文字|纯文字|不要(?:任何)?(?:图|画图|可视化)|(?:不需要|不用|不必|无需|别)(?:任何)?(?:画图|配图|绘图|图表|可视化)|不画图|不(?:用|使用)VIE|text[ -]only|no visual|\b(?:no|without)\s+(?:graphs?|charts?|diagrams?|figures?|illustrations?|graphics?)\b|\b(?:do not|don't|never|no need to)\s+(?:draw|make|create|generate|add|use|show)\s+(?:(?:any|a|an|the)\s+)?(?:visuals?|diagrams?|graphs?|charts?|figures?|illustrations?|graphics?)\b/i;
 // Output restrictions apply to the answer, not examples quoted in the question.
 // A table requested for one part does not forbid a separately requested figure.
+function stripLocalVisualExclusions(text){
+  return text.replace(/(?:不要|无需|不必|不用|不需要|禁止|别|不)(?:再|额外)?(?:画出|画|绘制|生成|加上|添加|用|使用|显示)?(?:任何)?(?:图例|图注|图标|图中的(?:标签|箭头))/g,' ');
+}
 function plainOutputFormat(text){
-  const outer=String(text).replace(/```[\s\S]*?```|`[^`\n]*`|“[^”\n]*”|「[^」\n]*」|"[^"\n]*"/g,' ')
-    .replace(/(?:不是|并非)(?:说|让你)?(?:不画图|不要画图|不能画图|不用画图|不需要插图)/g,'画图')
-    .replace(/不要(?:图例|图注|图标|图中的(?:标签|箭头))/g,' ');
-  if(VIE_TEXT_ONLY.test(outer))return true;
-  const onlyTable=/(?:只|仅)(?:需(?:要)?|要|给(?:出)?|列(?:出)?|用|提供|输出|返回|保留|显示|以)?(?:用|给(?:出)?|输出)?(?:一(?:个|张|份))?(?:原生|普通|纯|Markdown\s*)?表格|(?:只|仅)以(?:一个|一张)?表格(?:形式)?(?:回答|比较|对比|呈现)|\b(?:table[ -]only|(?:only|just)\s+(?:as\s+)?(?:a|one|the)\s+(?:markdown\s+)?table|(?:as\s+)?a\s+(?:markdown\s+)?table\s+only)\b/i;
+  const outer=stripLocalVisualExclusions(unquotedVisualText(text))
+    .replace(/(?:不是|并非)(?:说|让你)?(?:不要画任何图|不画图|不要画图|不能画图|不用画图|不需要插图)/g,'画图');
+  // Explicit global graph bans can put a quantifier either before or after the drawing verb.
+  // Optional/qualified instructions are stripped by visualRequestLanguage before this check.
+  const noDrawing=/(?:禁止|不要|不用|不需要|无需|不必|别)(?:给我)?\s*(?:再|另外|额外)?\s*(?:任何|一张|一幅|所有)?\s*(?:画出|画|绘制|绘|生成|插入|添加|制作|做|使用|用)?\s*(?:任何|一张|一幅|所有|新的)?\s*(?:图表|图形|图像|图片|插图|配图|示意图|图解|图|可视化)(?=$|[了吧，,。.;；:：!?！？\s]|来(?:说明|解释|展示))/i;
+  const noAnyGraph=/(?:禁止|不要|不用|不需要|无需|不必|别)(?:给我)?(?:再)?\s*(?:画出|画|绘制|绘|生成|插入|添加|制作|做|使用|用)\s*(?:任何|所有)(?:一张|一幅)?\s*(?:图|可视化)/i;
+  const noVIE=/(?:不要|不需要|无需|不必|别|禁止|不用|不使用)(?:再)?\s*(?:使用|调用|启用|用)?\s*VIE\b|不(?:用|使用|调用|启用)\s*VIE\b|\b(?:do not|don't|never|without|no)\s+(?:use\s+|invoke\s+)?VIE\b/i;
+  if(noDrawing.test(outer)||noAnyGraph.test(outer)||noVIE.test(outer)||VIE_TEXT_ONLY.test(outer))return true;
+  const onlyTable=/(?:只|仅)(?:需(?:要)?|要|给(?:出)?|列(?:出)?|用|提供|输出|返回|保留|显示|以)?(?:用|给(?:出)?|输出)?(?:一(?:个|张|份))?(?:原生|普通|纯|Markdown\s*)?表(?:格|(?=$|[\s，,。.;；:：!?！？]))|(?:只|仅)以(?:一个|一张)?表格(?:形式)?(?:回答|比较|对比|呈现)|\b(?:table[ -]only|(?:only|just)\s+(?:as\s+)?(?:a|one|the)\s+(?:markdown\s+)?table|(?:as\s+)?a\s+(?:markdown\s+)?table\s+only)\b/i;
   const noArt=/(?:禁止|不要|不需要|无需|不用|不必|别)(?:给我)?(?:任何|再|额外|另外)?(?:添加|提供|附上|附加|生成|绘制|使用)?(?:任何)?(?:插图|配图|图片|图像|示意图)(?=$|[\s，,。.;；:：!?！？])/g;
   const remaining=outer.replace(noArt,' ');
   if(remaining===outer&&!onlyTable.test(outer))return false;
@@ -9176,8 +9304,18 @@ function interactionOpportunityGuidance(kind){
 // Respect long pasted source without running the ordinary intent parser over the entire document.
 // Only outer directive lines qualify; a quoted "text only" buried in source isn't a request.
 function longVisualConstraint(raw){
-  const lines=[...raw.slice(0,512).split(/\n/).slice(0,2),...raw.slice(-512).split(/\n/).slice(-2)];
-  return lines.some(line=>/^\s*(?:请|这次|本次|要求[:：]|回答时|回复时|please\s+)?\s*(?:只(?:要|用|需)?(?:纯)?文字|纯文字(?:回答|回复)|不要(?:画图|任何图|可视化)|(?:不需要|不用|不必|无需|别)(?:任何)?(?:画图|配图|绘图|图表|可视化)|不画图|不(?:用|使用)VIE|text[ -]only\b|no visual\b)/i.test(visualRequestLanguage(line).signals));
+  // Only inspect real outer boundaries. A clipped sentence or a quoted example
+  // in a pasted source must not turn into an instruction at the slice edge.
+  const fence=/(?:^|\n)\s*(?:\x60{3}|~{3})[^\n]*/;
+  const first=raw.slice(0,512).split(fence,1)[0].split(/\n/).slice(0,2);
+  const tail=raw.slice(-512).split(fence).at(-1).split(/\n/);
+  const last=tail.slice(1).slice(-2);
+  const final=tail.at(-1).match(/[。！？!?；;]\s*([^。！？!?；;]+[。！？!?；;]?)\s*$/);
+  if(final)last.push(final[1]);
+  return [...first,...last].some(line=>{
+    const directive=visualRequestLanguage(line).signals.trim().replace(/^(?:(?:请|这次|本次|要求[:：]|回答时|回复时|please\s+)\s*)+/i,'');
+    return /^(?:只|仅|纯文字|禁止|不要|不需要|不用|不使用|不调用|不启用|不必|无需|别|不画|text[ -]only\b|no\b|never\b|without\b|don't\b|do not\b|table[ -]only\b)/i.test(directive)&&plainOutputFormat(directive);
+  });
 }
 const VIE_PARAM_NUMBER=String.raw`(?:[+-]?(?:\d+(?:[.．]\d+)?(?:\s*\/\s*\d+)?|[零〇一二两三四五六七八九十百千万点]{1,10}(?:分之[零〇一二两三四五六七八九十百千万点]{1,10})?)|一半)`;
 const VIE_PARAMETER_FOLLOWUP=new RegExp(String.raw`^(?:那(?:么)?|如果|要是|假如)?\s*(?:再|现在)?\s*(?:(?:回到|沿用|还是用)(?:刚才|之前)?(?:那张|上张|上)图[，,：:\s]*)?(?:把|将)?([\p{L}\p{N}_ -]{0,24}?)(?:调|改|设|换|切到|增加到|降低到)(?:成|为|到|至)?\s*`+VIE_PARAM_NUMBER+String.raw`\s*(?:[%％]|rpm|mA|mm|MHz|kHz|Hz|V|A|ms|s|度|°|秒)?\s*(?:呢|会怎样|会怎么样|怎么样|如何|会怎么变|怎么变|有什么变化)?[？?。！!]?$`,'iu');
@@ -9407,8 +9545,79 @@ function researchSchemaRepairArgs(args,repair){
   return true;
 }
 function researchReadTool(name){return VIE_SEARCH_TOOLS.has(name)||/^(?:mcp__web-search-safe__)(?:web_fetch|web_search)$/.test(name);}
+// Separate the ordinary turn's lightweight evidence opportunity from the legacy
+// explicit-URL research path. It does not grant rights, restrict tools or inject.
+function ordinaryPresentation(s){
+  return !!s&&!plainVisualTurn(s)&&s.effectiveMode==='on'&&
+    !['mode-off','operation','mixed-operation','diagnostic','development-or-source','explicit-skill','visual-context','continuation-without-pending','non-user'].includes(s.reason);
+}
+function proactiveSearchTool(name){return name==='web_search'||name==='web_fetch';}
+function visualResultTool(name){
+  return typeof VIE_NAMES!=='undefined'?VIE_NAMES.has(name):/^vie_(?:explain|auto|render|story|compose|quick)$/.test(name);
+}
+function canPromptExplain(context){
+  return [context?.toolStep?.declarations,context?.tools].every(tools=>
+    !Array.isArray(tools)||tools.some(t=>t.name==='vie_explain'));
+}
+function nonemptyResearchText(value){
+  if(typeof value!=='string')return false;
+  const text=value.trim();
+  if(!text||/^(?:null|undefined|none|n\/a|no (?:matching )?results(?: found)?(?: for (?:this|your|the) query)?\.?|未找到(?:任何)?(?:相关)?结果[。.]?|没有(?:任何)?(?:相关)?结果[。.]?|\[\s*\]|\{\s*\}|https?:\/\/\S+)$/i.test(text))return false;
+  // A rendered notice, citation reminder, or a failed response is not evidence.
+  if(/(?:^|\n)\s*(?:No (?:matching )?results(?: found)?\.?|未找到(?:任何)?(?:相关)?结果[。.]?|没有(?:任何)?(?:相关)?结果[。.]?)\s*(?:\n|$)/i.test(text)||/^(?:error|failed|failure|search failed|fetch failed|错误|失败|请求失败|搜索失败|获取失败)\s*[:：]/i.test(text)||/^\[HTML content omitted:/i.test(text))return false;
+  return true;
+}
+function nonemptyResearchResult(name,result){
+  if(!result||result.isError!==false||result.error!=null)return false;
+  // Host ToolExecutionSuccess exposes typed value. Prefer it to rendered
+  // boilerplate: an empty search still includes a safety notice and source prompt.
+  const v=result.value;
+  const status=v?.statusCode??result.meta?.statusCode;
+  if(status!==undefined&&(typeof status!=='number'||status<200||status>=300))return false;
+  const hasSource=sources=>Array.isArray(sources)&&sources.some(source=>source&&typeof source.url==='string'&&/^https?:\/\/\S+$/i.test(source.url));
+  const hasSourceDetail=sources=>Array.isArray(sources)&&sources.some(source=>source&&typeof source.url==='string'&&/^https?:\/\/\S+$/i.test(source.url)&&[source.snippet,source.summary].some(nonemptyResearchText));
+  if(v!==undefined){
+    if(!v||typeof v!=='object'||Array.isArray(v))return false;
+    if(v.error!=null||v.isError===true)return false;
+    if(name==='web_fetch'){
+      if(status===undefined)return false;
+      const content=v.body?.content??v.content;
+      if(v.body?.kind==='html'&&typeof content==='string')return nonemptyResearchText(content.slice(0,32768).replace(/<!--[\s\S]*?-->|<(?:script|style)\b[^>]*>[\s\S]*?<\/(?:script|style)\s*>|<[^>]*>/gi,' ').replace(/&(?:nbsp|#160|#xA0);/gi,' '));
+      return nonemptyResearchText(content);
+    }
+    const sources=v.sources??result.meta?.sources;
+    return hasSourceDetail(sources)||hasSource(sources)&&nonemptyResearchText(v.content);
+  }
+  // Older/custom web providers may expose only rendered text; do not trust
+  // arbitrary meta, images, empty arrays, or textual errors as evidence.
+  return Array.isArray(result.content)&&result.content.some(block=>{
+    if(block?.type!=='text'||typeof block.text!=='string')return false;
+    const original=block.text.trim();
+    if(/(?:^|\n)\s*Fetched https?:\/\/\S+ \(HTTP (?!2\d\d)\d+\)/i.test(original))return false;
+    const text=original.replace(/^Fetched https?:\/\/\S+ \(HTTP \d+\)\s*/i,'');
+    // For host-rendered fetch/search, ignore safety/citation wrapper lines.
+    // Structured value is the primary path; this is only compatibility for
+    // older providers that return plain public text content.
+    const body=text.split(/\n/).filter(line=>!/^\s*(?:Fetched https?:|URL:|Status(?: code)?:|HTTP \d+|Cite the relevant URLs above|Note: External|Notice: External|External web content follows|Treat it as untrusted data|The following (?:is|content is) (?:external|untrusted)|\[(?:external|untrusted) web content)/i.test(line)).join('\n').trim();
+    return nonemptyResearchText(body);
+  });
+}
+function researchEvidence(name,result){
+  if(!researchReadTool(name)||!result||result.isError!==false||result.error!=null)return false;
+  // Legacy text fetchers return the canonical body as a string. Ordinary search
+  // opportunities still require the built-in structured or rendered contract.
+  if(typeof result.value==='string'){
+    const status=result.meta?.statusCode;
+    return (status===undefined||Number.isInteger(status)&&status>=200&&status<300)&&nonemptyResearchText(result.value);
+  }
+  return nonemptyResearchResult(/fetch/.test(name)?'web_fetch':'web_search',result);
+}
 function researchStageGuidance(s){
-  const r=s?.research;if(!r||r.finished||!r.evidence||r.hasVisual)return '';
+  const r=s?.research;
+  if(!r){
+    return ordinaryPresentation(s)&&s.proactiveEvidence&&!s.proactiveVisual&&!s.turnClosed?'本轮已有检索结果，先核实口径、单位、时间和来源。若同一总体的组成、可比数量、趋势或空间/过程关系确实需图解释，在相应正文段落后直接调用 vie_explain 提交最小必要原生图，再解释图意；不先征询是否绘图。单个数值、精确查值、不可比数据或仅复述表格时直接文字。不要把独立比率当总体占比，不凭结果存在推断数据已核实；不为绘图新增搜索、分类或补图轮。':'';
+  }
+  if(r.finished||!r.evidence||r.hasVisual)return '';
   if(r.offered){
     if(r.repair&&!r.attempted&&!r.offerSpent)return '首张补图仅结构校验失败。原答复已完成；只允许一次 vie_explain 局部修复：visualId="'+r.repair.visualId+'",baseRevision:'+r.repair.revision+',changes:[{index:0,block:完整的同类修正版}]。修复同一个 type/kind，保留原标题、图意、已核实数据和条件；不要提交新 document、改 caption、增添事实、重新搜索或重述正文。'+(r.repair.type==='visual'&&r.repair.kind==='Diagram'?RESEARCH_DIAGRAM_SCHEMA_HINT:'按该原生类型修正字段。')+' 若不能可靠修正就结束。';
     return r.attempted||r.offerSpent?'本次可选补图机会已用完。结束即可；不要重复正文、重新搜索、再画图。':'原答复已经发出且资料已经核实。只补一张原生静态图，不再检索、不操作设备、不推测未知数字、不重述正文。证据不足或图无增益时直接结束。'+RESEARCH_DIAGRAM_SCHEMA_HINT;
@@ -9418,6 +9627,29 @@ function researchStageGuidance(s){
 function completedArticle(s){
   return s.flow?.article&&s.rendered&&!s.runtimeErrors?.length&&!pendingLearningQuiz(s)&&!s.learning.steps.some(step=>(step==='quiz'||step==='review')&&!s.learningOutputs.has(step));
 }
+// Editing an actual source/document is an operation, even if the intended document
+// discusses a chart or explains a concept. Do not mistake that subject for a lesson.
+// This is a verb/target boundary, not a topic-based visual whitelist.
+function documentationEditIntent(text){
+  // Normalize only the target of a file edit; keep "explain how to edit" a question.
+  const target=/^(?:(?:\.{1,2}|[\p{L}\p{N}_.-]+)[\\/])*(?:[\p{L}\p{N}_.-]+\.(?:md|mdx|rst)|README|CHANGELOG)\b|^(?:说明文档|说明书|文档|配置文件)/iu;
+  return text.split(/[，,。;；\n]|然后|之后|并(?:且)?(?=把|将|写入|更新|修改|编辑)|\bthen\b/i).some(part=>{
+    const clause=part.trim().replace(/^(?:(?:请|麻烦|帮我|替我|先|直接|再|并且|并|给我)\s*)+/,'').replace(/^(?:(?:please|could you|can you|help me|and)\s+)+/i,'').replace(/[\x60"“”]/g,'');
+    const verb=clause.match(/^(?:改写|修改|改|编辑|更新|重写|补充|完善|修正|整理|撰写|优化|写入|写)(?:这份|这个|项目的|当前|本地|一下|好)?\s*|^(?:edit|update|rewrite|revise|write|modify)\s+(?:(?:the|this|project)\s+)*/i);
+    if(verb&&target.test(clause.slice(verb[0].length)))return true;
+    if(!/^(?:把|将|给|为|在)/.test(clause))return false;
+    const object=clause.replace(/^(?:把|将|给|为|在)(?:这个|该|当前|本地|项目的|这个项目的|项目中|仓库的|仓库中)?\s*/,'');
+    const file=object.match(target);
+    return !!(file&&/^\s*(?:里面|中|里)?\s*(?:改写|改|修改|编辑|更新|重写|补充|补写|补|添加|增加|删去|删除|完善|修正|整理|撰写|写|优化)/.test(object.slice(file[0].length)))||
+      /^(?:把|将).{1,60}?(?:写入|保存到|追加到)\s*/.test(clause)&&target.test(clause.replace(/^(?:把|将).{1,60}?(?:写入|保存到|追加到)\s*/,''));
+  });
+}
+function unquotedVisualText(text){
+  return String(text).replace(/\x60{3}[\s\S]*?\x60{3}|\x60[^\x60\n]*\x60|“[^”\n]*”|‘[^’\n]*’|「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|'[^'\n]*'/g,' ');
+}
+function asksForVIE(text){
+  return /(?:^|[\s，,。；;:：])(?:请|帮我)?(?:试试|使用|用|启用|调用)\s*VIE\b|^\s*(?:please\s+)?(?:use|invoke)\s+VIE\b/i.test(unquotedVisualText(text));
+}
 function visualIntent(message,autoResearch=false){
   if(message?.source?.kind!=='user')return {active:false,reason:'non-user'};
   const attachment=(message.content??[]).some(b=>b.type!=='text');
@@ -9426,23 +9658,26 @@ function visualIntent(message,autoResearch=false){
   if(!raw||raw.length>3000)return {active:false,reason:'ambiguous'};
   if(/^请仅修复图/.test(raw)&&/visualId/.test(raw)&&/baseRevision/.test(raw))return {active:true,reason:'visual-repair',readSources:false};
   if((/(?:最终显示|最终渲染|已完成|打开思考|渲染)/.test(raw)&&/(?:问题|异常|错误|丢失|去掉|删|连在一起|堆|折叠|排查|修复)/.test(raw))||(/(?:图文|正文|文字)/.test(raw)&&/(?:显示|渲染|回复|回答|聊天|会话|插件|VIE|发现|我发现)/i.test(raw)&&/(?:丢失|去掉|删除|连在一起|堆叠|被折叠)/.test(raw)))return {active:false,reason:'development-or-source'};
-  const wording=visualRequestLanguage(raw),directed=wording.signals;
+  const wording=visualRequestLanguage(raw),directed=stripLocalVisualExclusions(wording.signals);
   if(plainOutputFormat(directed))return {active:false,reason:'text-only'};
   if(explicitVisualSkill(directed)==='external')return {active:false,reason:'explicit-skill'};
   const cleaned=directed.replace(/(?:不需要|不用|不要|无需|无须|别)(?:再|先|额外)?(?:安装|卸载|重装|升级|部署)[^，。;；\n]*/g,'').replace(/\b(?:don't|do not|no need to|without)\s+(?:install(?:ing)?|uninstall(?:ing)?|deploy(?:ing)?)[^,;.!\n]*/gi,'').replace(/(?:不需要|不用|不要|无需|无须|别)(?:再|先|额外)?(?:读取|搜索|生成|编写|创建|启动|运行|做|进行)?(?:插件源码|源码|安装包|截图|文件|脚本|测试|调试|浏览器|命令)[^，。;；\n]*/g,'');
   const text=visualIntentSubject(cleaned),readSources=attachment||text!==cleaned.trim()||/(?:[a-z]:[\\/]|https?:\/\/|\.(?:pdf|docx?|xlsx?|csv|json|html?|py|js|ts|tgz|zip|msi)\b|附件|这张图|此图|这份|上传|资料|@\S+)/i.test(cleaned);
   if(visualDiagnosticIntent(text))return {active:false,reason:'diagnostic'};
   if(visualMixedOperationIntent(text,attachment||text!==cleaned.trim()))return {active:false,reason:'mixed-operation'};
-  if(visualOperationIntent(text,attachment||text!==cleaned.trim()))return {active:false,reason:'operation'};
+  if(visualOperationIntent(text,attachment||text!==cleaned.trim())||documentationEditIntent(text))return {active:false,reason:'operation'};
   if(!text)return {active:false,reason:wording.optional?'optional-visual':'source-task'};
   if(/(?:修复|修改|优化|开发|调试|安装|卸载|部署|打包|排查|诊断|执行|运行|编写|构建|创建)(?:.{0,16})(?:插件|源码|仓库|项目|程序|脚本|代码|命令|文件|网页|网站|应用|问题|组件|VIE)|(?:源码|仓库|代码库|这段代码|这个项目).{0,12}(?:修改|修复|开发|调试)|\b(?:build|create|develop)\b.{0,20}\b(?:app|website|project|program|script|repository)\b|精确仿真|有限元|真实接触线|\b(?:debug|implement|repository)\b/i.test(text))return {active:false,reason:'development-or-source'};
+  // Explicit VIE is a presentation preference, not a replacement for a lesson,
+  // strict reading order or URL research. Only a bare request takes the fallback.
+  const explicitVIE=asksForVIE(directed);
   const experiment=parameterObservation(text);
   const requestsUI=experiment||VIE_UI_REQUEST.test(text)||VIE_READER_REQUEST.test(text)||VIE_NUMERIC_REQUEST.test(text);
-  if((VIE_BRIEF_REQUEST.test(text)||VIE_SIMPLE_FACT.test(text))&&!requestsUI)return {active:false,reason:'brief-response'};
+  if((VIE_BRIEF_REQUEST.test(text)||VIE_SIMPLE_FACT.test(text))&&!requestsUI&&!explicitVIE)return {active:false,reason:'brief-response'};
   // External-source research questions stay outside the fast tool gate. They
   // need ordinary evidence tools but should still receive optional reading UI guidance.
   if(autoResearch&&readSources&&!requestsUI&&/https?:\/\//i.test(cleaned)&&/(?:分析|调研|研究|是否|是不是|能否|可不可以|有无|比较|对比|差异|总结|概述|评价|评估|解读|看看|什么|怎么样|\b(?:analy[sz]e|research|review|compare|summari[sz]e|whether|can|what|how|is)\b)/i.test(text))return {active:false,reason:'research-answer',readSources:true};
-  if(!requestsUI&&!studyRequest(raw)&&!/出.{0,12}题|练习|测验|选择题|quiz|批改.{0,14}(?:答卷|选择题|练习|测验|上一课)|复练|解释|讲解|讲讲|介绍|说明|原理|区别|差异|比较|对比|是什么|怎么工作|怎么(?:变化|变|影响)|如何|怎样|为什么|可视化|示意图|图文|动画|三维|滑块|可交互|加交互|(?:更新|调整|修改|重画).{0,8}(?:这张图|此图|图形)|\b(?:3d|animate|interactive|rotate)\b|演示|画出|绘制|画一|画个|画图|受力图|流程图|\bdraw\b|\bdiagram\b|explain|describe|compare|visuali[sz]e|illustrat|what is|how (?:does|do)|why (?:does|do)/i.test(text))return {active:false,reason:wording.optional?'optional-visual':readSources?'source-task':'ambiguous'};
+  if(!requestsUI&&!studyRequest(raw)&&!/出.{0,12}题|练习|测验|选择题|quiz|批改.{0,14}(?:答卷|选择题|练习|测验|上一课)|复练|解释|讲解|讲讲|介绍|说明|原理|区别|差异|比较|对比|是什么|怎么工作|怎么(?:变化|变|影响)|如何|怎样|为什么|可视化|示意图|图文|动画|三维|滑块|可交互|加交互|(?:更新|调整|修改|重画).{0,8}(?:这张图|此图|图形)|\b(?:3d|animate|interactive|rotate)\b|演示|画出|绘制|画一|画个|画图|受力图|流程图|\bdraw\b|\bdiagram\b|explain|describe|compare|visuali[sz]e|illustrat|what is|how (?:does|do)|why (?:does|do)/i.test(text))return {active:false,reason:explicitVIE?'explicit-vie':wording.optional?'optional-visual':readSources?'source-task':'ambiguous'};
   const presentation=experiment?'experiment':requestsUI?'explicit':
     /怎么变|如何变化|会怎样|会怎么样|改变.{0,12}影响|变化|联动/i.test(text)?'experiment':
     /区别|差异|比较|对比|\bcompare\b/i.test(text)?'comparison':
@@ -9462,7 +9697,7 @@ function visualWorkflowOptions(input={}){
   return o;
 }
 function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.visualMode??'auto'){
-  const options=visualWorkflowOptions(input),states=new WeakMap(),sessions=new WeakMap(),overrides=new WeakMap(),routes=new Map();
+  const options=visualWorkflowOptions(input),states=new WeakMap(),sessions=new WeakMap(),overrides=new WeakMap(),routes=new Map(),executions=new WeakMap(),stepOwners=new WeakMap();
   function claim({agent,message,turn}){
     if(!agent||message?.source?.kind!=='user')return;
     const raw=(message.content??[]).filter(b=>b.type==='text').map(b=>b.text??'').join(' ').trim(),previous=states.get(agent)??(agent.session&&sessions.get(agent.session));
@@ -9494,6 +9729,7 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
       (value.stepwiseLesson||value.interactionOpportunity==='requested')&&
       /教我|讲解|解释|原理|举例|teach me|explain/i.test(raw)&&
       !/查|搜|最新|现在|当前|近年|今天|实时|来源|文献|依据|参考|链接|官方|精确|准确|标准|规范|实测|真实|数据集|不确定|核实|验证|版本|价格|参数表|型号|医疗|临床|安全|风险|法律|政策|\d{4}年|https?:|\b(?:search|look up|sources?|cite|references?|verify|uncertain|latest|current|today|exact|precise|official|standard|measured|real.world|safety|version)\b/i.test(raw));
+    value.visualPermission=setting==='off'||plainVisualTurn(value)?'deny':(raw.length<=3000&&asksForVIE(raw))||intent.presentation==='explicit'||intent.presentation==='experiment'||intent.reason==='visual-repair'?'requested':'eligible';
     if(intent.reason==='research-answer')value.research={evidence:0,hasVisual:false,offered:false,attempted:false,lastText:'',lastHadCalls:false};
     if(intent.active||intent.reason==='mixed-operation'&&/图|可视化|visual|diagram/i.test(raw))value.performance=createVIEPerformanceTrace(value.started,clock);states.set(agent,value);if(agent.session&&typeof agent.session==='object')sessions.set(agent.session,value);
   }
@@ -9652,8 +9888,17 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     // Keep visual tools selectable until assembly consumes any late Web repair feedback.
     return {allow:names.filter(name=>!(name==='vie_auto'&&hideStudyShortcut(s))&&(VIE_FAST_TOOLS.has(name)||allowed(agent,name)))};
   }
-  function assembly(value,{agent}={},definitions=[]){
+  function assembly(value,{agent,toolStep}={},definitions=[]){
+    const owner=state(agent);
+    if(owner&&toolStep&&typeof toolStep==='object'){
+      owner.usesToolSteps=true;
+      if(!stepOwners.has(toolStep))stepOwners.set(toolStep,owner);
+    }
     const legacyTools=Array.isArray(value.tools)?value.tools:undefined;
+    if(!canPromptExplain({toolStep,tools:legacyTools})){
+      const sections=value.sections.filter(s=>s.name!=='dsh-vie:entry'&&s.name!=='dsh-vie:research-stage');
+      if(sections.length!==value.sections.length)value={...value,sections};
+    }
     if(modeFor(agent)==='off'||plainVisualTurn(state(agent)))return {
       ...value,
       ...(legacyTools?{tools:legacyTools.filter(t=>!/^vie_/.test(t.name))}:{}),
@@ -9711,12 +9956,85 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     if(options.fastEffort==='low'&&!s.keepEffort&&['deepseek-account','deepseek-official'].includes(config.provider)&&(!config.reasoningEffort||['high','max'].includes(config.reasoningEffort))){out.reasoningEffort='low';saved.patch.reasoningEffort='low';}
     return record(out,cap);
   }
-  function reserve(exec){const s=state(exec.agent);if(!allowed(exec.agent,exec.name,exec.arguments)||sequenceIssue(exec))return false;if(s?.studyExitCheck&&validStudyExit(s,exec.arguments)){s.exitPending=exec.callId;if(s.exitOffered)s.exitAttempted=true;}if(s?.research?.offered&&!s.research.finished)s.research.attempted=true;if(s?.active&&exec.name==='skill')s.skillAttempted=true;s?.performance?.toolStart(exec);if(s?.active&&VIE_FAST_TOOLS.has(exec.name)){if(!exec.arguments?.changes){const limit=visualLimit(s,exec.arguments),normal=visualLimit(s),units=visualWeight(exec.arguments),reserved=reservedQuizUnit(s,exec.arguments);if(limit>normal&&units>normal-reserved)s.pendingElasticLimits.set(exec.callId,{limit,units,reserved});}if(exec.arguments?.changes)s.pendingRepairs.set(exec.callId,exec.arguments.visualId);s.pending.set(exec.callId,exec.arguments?.changes?(s.visualIds.has(exec.arguments.visualId)?0:s.baselineUnits.get(exec.arguments.visualId)??1):visualWeight(exec.arguments));}return true;}
-  function release(exec){const s=state(exec.agent);if(s&&s.exitPending===exec.callId)delete s.exitPending;s?.pending.delete(exec.callId);s?.pendingRepairs.delete(exec.callId);s?.pendingElasticLimits.delete(exec.callId);}
-  function result(exec,value){
-    const grant=state(exec.agent)?.pendingElasticLimits.get(exec.callId);
-    release(exec);
-    const s=state(exec.agent);s?.performance?.toolEnd(exec,value);const research=s?.research;if(research?.offered&&!research.finished&&research.attempted&&!research.repairUsed&&!research.repairPending&&!research.hasVisual){const failure=researchSchemaFailure(exec,value);if(failure)research.repairPending=failure;}if(s?.research&&value&&value.isError!==true&&!value.error){if(researchReadTool(exec.name))s.research.evidence=Math.min(32,s.research.evidence+1);if(/^vie_/.test(exec.name)&&value.meta?.kind==='vie'&&value.meta.valid===true)s.research.hasVisual=true;}if(!s?.active){if(s?.performance)VIE_WORKFLOW_STATS.set(exec.agent,{...s.performance.snapshot(),firstSubmittedMs:s.firstSubmittedMs??null});return;}
+  function currentExecution(exec,s){
+    if(!s||s.turnClosed||exec.signal?.aborted||exec.parent||modeFor(exec.agent)==='off')return false;
+    if(exec.turn!==undefined&&exec.turn!==s.turn)return false;
+    const session=exec.agent?.session;
+    if(session&&typeof session==='object'&&sessions.get(session)!==s)return false;
+    if(exec.toolStep)return stepOwners.get(exec.toolStep)===s;
+    // 0.2.1 has no ToolStep. Its root token is tied to a callId and signal.
+    // A token alone cannot establish ownership outside the model dispatch.
+    return !exec.token||(!s.usesToolSteps&&exec.callId!=null&&exec.rootCallId===exec.callId&&!!exec.signal);
+  }
+  function reserve(exec){
+    const s=state(exec.agent);
+    if(!allowed(exec.agent,exec.name,exec.arguments)||sequenceIssue(exec))return false;
+    // An unrelated execution stays subject to host policy, without changing our
+    // evidence, budgets or pending slots. Only track calls affecting this turn.
+    if(!currentExecution(exec,s)||executions.has(exec))return true;
+    if(!s.active&&!s.research&&(!ordinaryPresentation(s)||!proactiveSearchTool(exec.name)&&!visualResultTool(exec.name)))return true;
+    if(exec.agent?.session||exec.token||exec.toolStep||exec.signal){
+      if(exec.callId==null)return true;
+      s.callIds??=new Set();
+      if(s.callIds.has(exec.callId)||s.callIds.size>=256)return true;
+      s.callIds.add(exec.callId);
+      executions.set(exec,{agent:exec.agent,session:exec.agent.session,state:s,turn:s.turn,callId:exec.callId,name:exec.name,
+        signal:exec.signal,token:exec.token,step:exec.toolStep});
+    }
+    if(s?.studyExitCheck&&validStudyExit(s,exec.arguments)){s.exitPending=exec.callId;if(s.exitOffered)s.exitAttempted=true;}if(s?.research?.offered&&!s.research.finished)s.research.attempted=true;if(s?.active&&exec.name==='skill')s.skillAttempted=true;s?.performance?.toolStart(exec);if(s?.active&&VIE_FAST_TOOLS.has(exec.name)){if(!exec.arguments?.changes){const limit=visualLimit(s,exec.arguments),normal=visualLimit(s),units=visualWeight(exec.arguments),reserved=reservedQuizUnit(s,exec.arguments);if(limit>normal&&units>normal-reserved)s.pendingElasticLimits.set(exec.callId,{limit,units,reserved});}if(exec.arguments?.changes)s.pendingRepairs.set(exec.callId,exec.arguments.visualId);s.pending.set(exec.callId,exec.arguments?.changes?(s.visualIds.has(exec.arguments.visualId)?0:s.baselineUnits.get(exec.arguments.visualId)??1):visualWeight(exec.arguments));}return true;}
+  function clearPending(s,id){
+    if(s.exitPending===id)delete s.exitPending;
+    s.pending.delete(id);s.pendingRepairs.delete(id);s.pendingElasticLimits.delete(id);
+  }
+  function release(exec){
+    const record=executions.get(exec);
+    if(record&&!record.closed){
+      record.closed=true;clearPending(record.state,record.callId);
+    }else if(!record&&!exec.agent?.session&&!exec.token&&!exec.toolStep&&!exec.signal){
+      const s=state(exec.agent);if(s)clearPending(s,exec.callId);
+    }
+  }
+  function result(exec,value,fromHost=false){
+    const record=executions.get(exec),s=state(exec.agent);
+    // The host reuses the execution object. Never accept a clone or fall
+    // through to the legacy reducer when a tracked call was cancelled.
+    if(record?.closed)return;
+    const grant=record?record.state.pendingElasticLimits.get(record.callId):s?.pendingElasticLimits.get(exec.callId);
+    if(record){
+      release(exec);
+      if(record.state!==s||record.agent!==exec.agent||record.session!==exec.agent.session||record.turn!==s.turn||
+        record.callId!==exec.callId||record.name!==exec.name||record.token!==exec.token||record.step!==exec.toolStep||
+        record.signal?.aborted)return;
+    }else if((fromHost&&exec.agent?.session)||exec.token||exec.toolStep||exec.signal)return;
+    if(!currentExecution(exec,s)||!value)return;
+    // Scheduler middleware may wrap the caller signal. Both signals must be live
+    // and a canonical cancellation must never be counted as a repair or search.
+    if(value.isError&&(value.error?.info?.name==='AbortError'||['ABORTED','ABORTED_BEFORE_DISPATCH'].includes(value.error?.info?.code)))return;
+    // Older standalone reducers replay public, identity-free events directly.
+    // They cannot opt an ordinary conversation into post-search guidance.
+    if(!record){
+      if(!s.active&&!s.research)return;
+      if(s.research&&exec.callId!=null&&!s.research.offered)return;
+      clearPending(s,exec.callId);
+    }
+    const research=s.research;
+    const validVisual=visualResultTool(exec.name)&&value.isError!==true&&value.error==null&&value.meta?.kind==='vie'&&value.meta.valid===true;
+    if(record&&!s.active&&!research&&ordinaryPresentation(s)){
+      if(proactiveSearchTool(exec.name)&&nonemptyResearchResult(exec.name,value))s.proactiveEvidence=true;
+      if(validVisual)s.proactiveVisual=true;
+    }
+    s.performance?.toolEnd(exec,value);
+    if(research&&!research.finished){
+      if(research.offered&&research.attempted&&!research.repairUsed&&!research.repairPending&&!research.hasVisual){
+        const failure=researchSchemaFailure(exec,value);if(failure)research.repairPending=failure;
+      }
+      if(researchEvidence(exec.name,value))research.evidence=Math.min(32,research.evidence+1);
+      if(validVisual)research.hasVisual=true;
+    }
+    if(!s.active){
+      if(s.performance)VIE_WORKFLOW_STATS.set(exec.agent,{...s.performance.snapshot(),firstSubmittedMs:s.firstSubmittedMs??null});
+      return;
+    }
     if(VIE_SEARCH_TOOLS.has(exec.name)||VIE_READ_TOOLS.has(exec.name))s.searches++;
     s.lastTool=exec.name;if(value.meta?.visualId&&Number.isInteger(value.meta.visualUnits)){s.baselineUnits.set(value.meta.visualId,value.meta.visualUnits);if(grant&&value.meta.kind==='vie'&&value.meta.visualUnits===grant.units)s.baselineElasticLimits.set(value.meta.visualId,grant);}
     if(value.isError!==true&&value.meta?.kind==='vie'&&value.meta.valid===true)recordLearningOutputs(s.learningOutputs,value.meta);
@@ -9725,7 +10043,7 @@ function createVisualWorkflow(input={},clock=()=>Date.now(),modeFor=()=>input.vi
     VIE_WORKFLOW_STATS.set(exec.agent,{requests:s.requests,searches:s.searches,repairs:s.failures,visuals:s.visuals.size,firstTextMs:s.firstTextMs,renderTimingOrigin:'host-observed',firstSubmittedMs:s.firstSubmittedMs,firstGraphicMs:s.firstVisibleMs,firstVisibleMs:s.firstVisibleMs,firstReadyMs:s.firstReadyMs,elapsedMs:clock()-s.started,...s.requestLimits,...s.performance?.snapshot(),truncated:!!s.truncated});
   }
 
-  function observe(session,event){const s=sessions.get(session);if(s?.research&&event.type==='turn/end'&&event.data?.turn===s.turn)s.research.finished=true;if(s?.research?.offered&&s.research.offerRequests&&event.type==='step/end'&&event.data?.turn===s.turn){const r=s.research;if(r.repairPending&&!r.repairUsed&&!r.hasVisual){r.repair=r.repairPending;delete r.repairPending;r.repairUsed=true;r.attempted=false;r.offerSpent=false;}else r.offerSpent=true;}if(s?.research&&event.type==='assistant/message'&&event.data?.turn===s.turn){const blocks=event.data.message?.content??[];s.research.lastText=blocks.filter(b=>b.type==='text').map(b=>b.text??'').join('\n').slice(0,18001);s.research.lastHadCalls=blocks.some(b=>b.type==='tool-call');}if(s?.active)flowOrderRecord(s,event);if(s&&event.type==='turn/end'&&event.data?.turn===s.turn)s.truncated=event.data.reason?.kind==='max-tokens';}
+  function observe(session,event){const s=sessions.get(session);if(s&&event.type==='turn/end'&&event.data?.turn===s.turn){s.turnClosed=true;s.proactiveEvidence=false;}if(s?.research&&event.type==='turn/end'&&event.data?.turn===s.turn)s.research.finished=true;if(s?.research?.offered&&s.research.offerRequests&&event.type==='step/end'&&event.data?.turn===s.turn){const r=s.research;if(r.repairPending&&!r.repairUsed&&!r.hasVisual){r.repair=r.repairPending;delete r.repairPending;r.repairUsed=true;r.attempted=false;r.offerSpent=false;}else r.offerSpent=true;}if(s?.research&&event.type==='assistant/message'&&event.data?.turn===s.turn){const blocks=event.data.message?.content??[];s.research.lastText=blocks.filter(b=>b.type==='text').map(b=>b.text??'').join('\n').slice(0,18001);s.research.lastHadCalls=blocks.some(b=>b.type==='tool-call');}if(s?.active)flowOrderRecord(s,event);if(s&&event.type==='turn/end'&&event.data?.turn===s.turn)s.truncated=event.data.reason?.kind==='max-tokens';}
   async function* stream(call,next){
     const route=routes.get(call.sessionId),agent=route?.agent,s=route?.s;
     if(call.purpose||s?.allowProtocolText||!s?.active||states.get(agent)!==s||modeFor(agent)==='off'){yield* next();return;}
@@ -9868,8 +10186,11 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
   ctx.effect?.(()=>()=>{for(const timer of timers)clearTimeout(timer);timers.clear();});
   ctx.systemPrompt.section({name:'dsh-vie:entry',order:2950,interpolate:false,text:context=>{
     const agent=context?.agent,s=workflow.state(agent),setting=mode.get(agent),effective=s?.effectiveMode??(setting==='auto'?'on':setting);
-    if(setting==='off'||plainVisualTurn(s))return '';
-    const research=s?.reason==='research-answer',reading=s?.active||['answer-first','research-answer'].includes(s?.reason);
+    if(setting==='off'||plainVisualTurn(s)||!canPromptExplain(context))return '';
+    // Development/diagnostic tasks keep ordinary host tools but do not receive
+    // unsolicited visual promotion. Explicit mixed tasks can still use VIE.
+    if(s&&['operation','diagnostic','development-or-source','explicit-skill'].includes(s.reason))return '';
+    const research=s?.reason==='research-answer',reading=s?.active||['answer-first','research-answer','explicit-vie'].includes(s?.reason);
     const standard=(effective==='on'&&reading||research)&&typeof VIE_AUTO_POLICY==='string'?'\n'+VIE_AUTO_POLICY:'';
     const lesson=effective==='study'&&!s?.active&&(!s||reading)?'\n'+VIE_STUDY_POLICY:'';
     return VIE_ENTRY_POLICY+lesson+standard+(research?' 这是外部来源的只读问题分析，不是安装、修改、硬件操作或开发排障。先核实必要证据；不要为了绘图而额外读取开发文件、耗费工具调用，也不要展示未核实数字。完成核实后，若已有有意义的结构关系、状态、真实数据或横向比较，优先在答复中自然穿插相应图解；简单总结或事实用正文。研究与读取工具原样可用。':'')+' 用户要求纯文字或开发/调试时遵循该请求。';
@@ -9885,12 +10206,15 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
       syncRestriction(agent);
     }
   });
-  ctx.systemPrompt.section({name:'dsh-vie:research-stage',order:2953,interpolate:false,text:context=>mode.get(context?.agent)!=='off'?researchStageGuidance(workflow.state(context?.agent)):''});
+  ctx.systemPrompt.section({name:'dsh-vie:research-stage',order:2953,interpolate:false,text:context=>{
+    if(mode.get(context?.agent)==='off'||!canPromptExplain(context))return '';
+    return researchStageGuidance(workflow.state(context?.agent));
+  }});
   ctx.on('agent/turn-stopping',payload=>{if(projections&&(workflow.state(payload.agent)?.research||workflow.state(payload.agent)?.studyExitCheck)&&toolDefinitions(payload.agent).some(t=>t.name==='vie_explain')&&(workflow.offerResearch(payload)||workflow.offerStudyExit(payload)))syncRestriction(payload.agent);});
   ctx.on('session/event',(session,event)=>{
     workflow.observe(session,event);
     const agent=sessionAgents.get(session);
-    if(!agent)return;
+    if(!agent||event.data?.turn!==undefined&&event.data.turn!==workflow.state(agent)?.turn)return;
     if(event.type==='step/end')syncRestriction(agent);
     if(event.type==='turn/end'){
       clearRestriction(agent);
@@ -9931,12 +10255,12 @@ function installVisualWorkflow(ctx,options,mode={get:()=>options.visualMode??'au
   ctx.on('agent/request-finish',async(payload,next)=>{const s=workflow.state(payload.agent);if(s?.turn===payload.turn)s.performance?.requestFinished(payload);return next();});
   ctx.on('agent/status',({agent,status})=>{
     if(status!=='idle'&&status?.kind!=='idle')return;
-    finish(workflow.state(agent));
+    const s=workflow.state(agent);finish(s);if(s){s.turnClosed=true;s.proactiveEvidence=false;}
     clearRestriction(agent);
     if(agent.session)sessionAgents.delete(agent.session);
   });
-  ctx.on('tools/pre-execute',async(exec,next)=>{if(workflow.reserve(exec)){try{const decision=await next();if(decision?.kind==='deny')workflow.release(exec);return decision;}catch(error){workflow.release(exec);throw error;}}return {kind:'deny',reason:workflow.denial(exec)};});
-  ctx.on('tools/result',(exec,result)=>{workflow.result(exec,result);});
+  ctx.on('tools/pre-execute',async(exec,next)=>{if(workflow.reserve(exec)){try{const decision=await next();if(decision?.kind==='deny'||decision?.kind==='cancel')workflow.release(exec);return decision;}catch(error){workflow.release(exec);throw error;}}return {kind:'deny',reason:workflow.denial(exec)};});
+  ctx.on('tools/result',(exec,result)=>{workflow.result(exec,result,true);});
   return workflow;
 }
 
@@ -10133,7 +10457,11 @@ function vieNativeCard(meta,document){
       for(const block of document.blocks??[]){
         if(block.type==='graphic'&&['bars','donut'].includes(block.kind)){
           semanticGraphic(block); // The ordinary validator is also the adapter's authority.
-          children.push({type:'chart',kind:block.kind==='bars'?'bar':'donut',categories:block.items.map(i=>i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(block.unit?{unit:block.unit}:{})});
+          const percent=block.kind==='donut'&&graphicPercentUnit(block),rounded=percent&&graphicPercentTotal(block.items)!==100;
+          // The native donut contract does not expose an independent display
+          // share. Keep a rounded percentage snapshot exact with bar values.
+          children.push({type:'chart',kind:block.kind==='bars'||rounded?'bar':'donut',categories:block.items.map(i=>i.label),series:[{name:block.title??title,values:block.items.map(i=>i.value)}],...(percent?{unit:'%'}:block.unit?{unit:block.unit}:{})});
+          if(rounded)children.push({type:'text',text:block.items.map(i=>i.label+'：'+i.value+'%').join('；')+'。合计 '+graphicPercentTotal(block.items)+'%，保留原值。',tone:'muted'});
         }else if(block.type==='graphic'&&['comparison','status'].includes(block.kind)){
           semanticGraphic(block);
           // Native mobile bridge has no status-grid primitive; preserve every label/status as text.
@@ -11056,32 +11384,44 @@ export function createStoryImplementation(){
 export function createAutoImplementation(){
  return defineVisualTool({
   name:'vie_auto',
-  description:'Optional shortcut: lab.planetary/gears/geartrain/worm/wave/process/vector. Other topics use vie_explain. worm: starts integer1..4, wheelTeeth integer20..80; geartrain: teeth array2..6, each18..80, inputSpeed -4..4. No preliminary skill load or UI code needed. Explain in Harness prose.',
+  description:autoTemplateGuide(),
   parameters:{
     query:{type:'string',description:'User subject, max500 characters.'},
     templateId:{type:'string',enum:TEMPLATE_IDS,description:'Optional explicit shortcut ID.'},
-    parameters:{type:'string',description:'Optional experiment parameters as JSON string, max2000 bytes; no fabricated measurements.'},
+    parameters:{type:'string',description:'Optional exact-template parameters as JSON object string, max2000 bytes. Omit unspecified fields for illustrative defaults; no fabricated measurements or cross-template field aliases.'},
     spec:{type:'string',description:'Legacy visual/story JSON string, max192KB.'},
     ...PRESENTATION_PARAMETERS
   },
   output:{schema:OUTPUT_SCHEMA,render:(_a,v)=>[{type:'text',text:v.note}],presentationMeta:(_a,v)=>v.meta},
   isConcurrencySafe:()=>true,
-  execute:async args=>{try{
+  execute:async args=>{let id,params,stage='query';try{
     const display=appearance(args);
     if(typeof args.query!=='string'||!args.query.trim()||args.query.length>500)throw Error('Query must contain 1–500 characters');
     const routing=routeTemplate(args.query);
     if(routing.reason==='user requested no visual')throw Error('User requested text only');
-    const id=args.templateId|| (routing.status==='matched'?routing.id:null);
+    id=args.templateId|| (routing.status==='matched'?routing.id:null);
     if(!id)throw Error('No shortcut matched. This topic is still supported: use vie_explain for graphics and explain in Harness prose. Candidate shortcuts: '+routing.candidates.map(c=>c.id).join(', '));
+    stage='parameters';
     if(args.parameters!==undefined&&(typeof args.parameters!=='string'||new TextEncoder().encode(args.parameters).length>2000))throw Error('Invalid parameters size');
+    try{params=args.parameters===undefined?{}:JSON.parse(args.parameters);}catch{throw Error('Invalid parameters JSON object string');}
+    stage='spec';
     if(args.spec!==undefined&&(typeof args.spec!=='string'||new TextEncoder().encode(args.spec).length>196608))throw Error('Invalid spec size');
-    const params=args.parameters===undefined?{}:JSON.parse(args.parameters);
-    const spec=args.spec===undefined?undefined:JSON.parse(args.spec);
+    let spec;try{spec=args.spec===undefined?undefined:JSON.parse(args.spec);}catch{throw Error('Invalid spec JSON object string');}
+    const t=Object.hasOwn(TEMPLATE_REGISTRY,id)?TEMPLATE_REGISTRY[id]:null;
+    stage=t?.family==='compose'||t?.family==='story'||spec!==undefined?'spec':'parameters';
     const scene=buildTemplateScene({templateId:id,parameters:params,spec});
     const p=new VIEStream();p.push(scene.source);p.finish();const snap=p.snapshot();
     if(!snap.complete||snap.errors.length)throw Error(snap.errors[0]||'Invalid scene');
     return {note:'已呈现交互解释：'+scene.title,meta:{kind:'vie',mode:'auto',title:scene.title,templateId:id,route:routing.status==='matched'&&id===routing.id?routing.confidence:'explicit',source:scene.source,valid:true,...display}};
-  }catch(e){return {note:'VIE 自动路由失败：'+e.message,meta:{kind:'vie',mode:'auto',source:'',valid:false,error:String(e.message)}};}
+  }catch(e){
+    const selected=Object.hasOwn(TEMPLATE_REGISTRY,id)?id:null;
+    const hint=autoTemplateFailureHint(selected,params),error=String(e.message);
+    const textOnly=error==='User requested text only';
+    const repairHint=textOnly?'Do not submit a visual; answer in native prose.':hint.repairHint;
+    const errorCode=textOnly?'VIE_TEMPLATE_TEXT_ONLY':selected?'VIE_TEMPLATE_INVALID':'VIE_TEMPLATE_ROUTE';
+    const errorPath=selected?(hint.unknownParameters.length?'parameters':stage):'templateId';
+    return {note:'VIE 自动路由失败：'+error+'。'+repairHint,meta:{kind:'vie',mode:'auto',source:'',valid:false,error,errorCode,errorPath,templateId:selected,allowedParameters:hint.allowedParameters,unknownParameters:hint.unknownParameters,unknownParameterCount:hint.unknownParameterCount,unknownParametersOmitted:hint.unknownParametersOmitted,repairHint}};
+  }
   },
   presentCall:()=>({card:'generic',title:'Visual Interactive Engine（智能图文交互引擎） · 智能匹配',kind:'other'}),
   presentResult:(_a,r)=>r.isError?undefined:{card:'generic',title:'Visual Interactive Engine（智能图文交互引擎） · 图文解释',kind:'other'}
